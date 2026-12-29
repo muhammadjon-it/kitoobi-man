@@ -1,0 +1,9 @@
+<!doctype html><html lang="tg" data-kind="app"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Китоби ман</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400..900&display=swap"><link rel="stylesheet" href="style.css"></head><body><div id="root"></div>
+<script src="data.js"></script><script src="core.js"></script><script>
+const chips = (k,lab,o) => `<h3>${lab}</h3><div class="chips">${Object.entries(o).map(([v,x])=>`<button data-a="chip" data-chip="${k}" data-v="${v}" aria-pressed="${String(S[k])===v}">${Array.isArray(x)?nm(x):x}</button>`).join('')}</div>`;
+const V_home = () => `<div class="board"><h1 class="vh" tabindex="-1">${t('books')}</h1>${nums()}</div>${noteBar()}<div class="wrap cat">${cats()}<div id="res">${results()}</div></div>`;
+const shell = (body,r) => {const tabs=[['','book',t('books')],['saved','down',t('saved')],['profile','me',t('me')]];const cur=r==='saved'?'saved':['profile','owner'].includes(r)?'profile':'';const full=['login','register','recover'].includes(r);
+ return `<div class="scr r-${r||'home'}"><main>${body}</main></div>${full?'':`<div class="dock">${!r?`<div class="ds">${searchBox()}<button class="icb" data-a="sheet" aria-label="${t('filter')}">${ic('sliders',26)}<span class="fcount">${nf()?` (${nf()})`:''}</span></button></div>`:''}<nav class="tabs">${tabs.map(x=>`<a href="#/${x[0]}" ${cur===x[0]?'aria-current="page"':''}>${ic(x[1],26)}<span>${x[2]}</span></a>`).join('')}</nav></div>`}${S.sheet?`<div class="ov" data-a="sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('filter')}">${chips('subj',t('subject'),SUBJ)}${chips('blang',t('lang'),LANGN)}${chips('age',t('age'),AGES)}<button class="btn big showb" data-a="sheet">${t('show',{n:list().length})}</button></div>`:''}`;};
+render();
+</script></body></html>
