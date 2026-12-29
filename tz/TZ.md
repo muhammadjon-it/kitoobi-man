@@ -1,6 +1,6 @@
 ---
-status: draft
-version: 0.14
+status: approved
+version: 1.0
 ---
 
 # ТЗ — kitobi-man (стартап)
