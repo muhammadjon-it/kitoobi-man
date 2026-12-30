@@ -29,3 +29,9 @@ export const sessions = pgTable(
   },
   (table) => [index("sessions_user").on(table.userId)],
 );
+
+export const loginAttempts = pgTable("login_attempts", {
+  identifierHash: text("identifier_hash").primaryKey(),
+  fails: integer("fails").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+});
