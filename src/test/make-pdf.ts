@@ -1,0 +1,45 @@
+// Tiny generated PDFs for tests. Any Unicode text works: each letter gets its own code and a ToUnicode map.
+export function makePdf(pages: string[], options: { padMb?: number } = {}): Buffer {
+  const letters = [...new Set(pages.join("").replace(/\n/g, ""))];
+  if (letters.length > 220) throw new Error("Too many different letters for a fixture");
+  const code = new Map(letters.map((letter, index) => [letter, (index + 33).toString(16).padStart(2, "0")]));
+  const hex = (value: number) => value.toString(16).padStart(4, "0");
+
+  const objects: (string | Buffer)[] = [];
+  const add = (body: string | Buffer) => objects.push(body);
+  const stream = (content: Buffer | string) => {
+    const bytes = Buffer.from(content);
+    return Buffer.concat([Buffer.from(`<< /Length ${bytes.length} >>\nstream\n`), bytes, Buffer.from("\nendstream")]);
+  };
+
+  const cmap = [
+    "/CIDInit /ProcSet findresource begin 12 dict begin begincmap",
+    "/CMapName /Fixture def /CMapType 2 def 1 begincodespacerange <00> <FF> endcodespacerange",
+    ...letters.map((letter) => `1 beginbfchar <${code.get(letter)}> <${hex(letter.codePointAt(0)!)}> endbfchar`),
+    "endcmap CMapName currentdict /CMap defineresource pop end end",
+  ].join("\n");
+
+  add("<< /Type /Catalog /Pages 2 0 R >>");
+  add(`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${5 + i * 2} 0 R`).join(" ")}] >>`);
+  add(stream(cmap));
+  add(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /FirstChar 33 /LastChar 255 /Widths [${Array(223).fill(500).join(" ")}] /ToUnicode 3 0 R >>`);
+  pages.forEach((text, index) => {
+    const lines = text.split("\n").map((line, row) => `BT /F1 14 Tf 40 ${780 - row * 22} Td <${[...line].map((letter) => code.get(letter)).join("")}> Tj ET`);
+    add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents ${6 + index * 2} 0 R >>`);
+    add(stream(lines.join("\n")));
+  });
+  if (options.padMb) add(stream(Buffer.alloc(options.padMb * 1024 * 1024, 0x20)));
+
+  const parts: Buffer[] = [Buffer.from("%PDF-1.7\n")];
+  let length = parts[0]!.length;
+  const offsets: number[] = [];
+  objects.forEach((body, index) => {
+    const part = Buffer.concat([Buffer.from(`${index + 1} 0 obj\n`), Buffer.from(body), Buffer.from("\nendobj\n")]);
+    offsets.push(length);
+    parts.push(part);
+    length += part.length;
+  });
+  const xref = offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
+  parts.push(Buffer.from(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${xref}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${length}\n%%EOF\n`));
+  return Buffer.concat(parts);
+}
