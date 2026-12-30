@@ -1,2 +1,2 @@
 // Each area adds its tables in its own file and exports them here.
-export {};
+export * from "./accounts";

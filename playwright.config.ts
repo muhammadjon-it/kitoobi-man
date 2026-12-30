@@ -17,5 +17,5 @@ export default defineConfig({
       ? [{ name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 360, height: 740 } } }]
       : []),
   ],
-  webServer: { command: "npm run dev", url: "http://localhost:3000", reuseExistingServer: true, timeout: 180_000 },
+  webServer: { command: "npm run db:start && npm run db:migrate && npm run dev", url: "http://localhost:3000", reuseExistingServer: true, timeout: 180_000 },
 });

@@ -1,11 +1,11 @@
 import { getTranslations } from "next-intl/server";
-import { Shell } from "@/ui/shell";
+import { AppShell } from "@/ui/app-shell";
 
 export default async function HomePage() {
   const t = await getTranslations("common");
   return (
-    <Shell>
+    <AppShell>
       <h1>{t("catalog")}</h1>
-    </Shell>
+    </AppShell>
   );
 }
