@@ -12,7 +12,7 @@ test("[001-AC20] shows the data, the chapters and the history with the first ver
   await expect(page.getByRole("listitem").filter({ hasText: "Боби якум" })).toContainText("p. 2");
   await expect(page.getByRole("listitem").filter({ hasText: "Version 1" })).toContainText("First version");
   for (const [name, value] of [["Grade", "4"], ["Subject", "Mathematics"], ["Year", "2024"], ["Pages", "3"], ["Age", "6+"], ["Language", "Tajik"]]) {
-    await expect(page.locator("dl > div").filter({ hasText: name! })).toContainText(value!);
+    await expect(page.locator("dl > div").filter({ has: page.getByText(name!, { exact: true }) })).toContainText(value!);
   }
   const cover = page.getByRole("img", { name: `Cover of ${book.title}` });
   await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);

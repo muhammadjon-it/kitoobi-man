@@ -1,0 +1,130 @@
+/* The page of a book in design v5 (.bh, .c2, .chs, .fx2). */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 44px;
+  margin: -36px -48px 0;
+  padding: 36px 48px;
+  background: #0f4f3b;
+  border-bottom: 10px solid rgb(0 0 0 / 0.3);
+  color: #fff;
+}
+
+.head img {
+  flex: none;
+  height: auto;
+  border-radius: 2px 5px 5px 2px;
+  box-shadow:
+    0 1px 2px rgb(12 16 34 / 0.3),
+    0 6px 14px rgb(12 16 34 / 0.2);
+}
+
+.head > div {
+  flex: 1;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.head h1 {
+  font-size: 54px;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.head p {
+  color: #e3f0ea;
+}
+
+.head .note {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 1.5px solid rgb(255 255 255 / 0.45);
+  border-radius: var(--radius);
+  color: #fff;
+  font-weight: 600;
+}
+
+.head .signIn {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--ink);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 40px 56px;
+}
+
+.columns section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chapters li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  border-bottom: 1px solid var(--line);
+}
+
+.chapters li span:first-child {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 0 0 14px;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+
+.facts dt {
+  font-size: 14px;
+  color: var(--mut);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.back {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .head {
+    flex-direction: column;
+    gap: 22px;
+    margin: -22px -20px 0;
+    padding: 24px 20px;
+  }
+
+  .head img {
+    width: 176px;
+  }
+
+  .head > div {
+    align-self: stretch;
+  }
+
+  .head h1 {
+    font-size: 34px;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}

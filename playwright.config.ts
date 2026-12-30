@@ -25,7 +25,8 @@ export default defineConfig({
   webServer: {
     command: "npm run db:start && npm run db:migrate && npm run dev",
     url: "http://localhost:3000",
-    reuseExistingServer: false,
+    // E2E_REUSE=1 uses a server that is already warm; it must have been started with the same settings as below.
+    reuseExistingServer: process.env.E2E_REUSE === "1",
     timeout: 180_000,
     env: { DATABASE_URL: E2E_DATABASE_URL, FILE_DIR: ".data/e2e-files", AI_PROVIDER: "off" },
   },

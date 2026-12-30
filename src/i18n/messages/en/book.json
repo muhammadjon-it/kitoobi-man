@@ -2,5 +2,26 @@
   "versions": "Versions",
   "version": "Version {n}",
   "firstVersion": "First version",
-  "versionWaiting": "Readers see it after you confirm its chapters"
+  "versionWaiting": "Readers see it after you confirm its chapters",
+  "chapters": "Chapters",
+  "page": "p. {n}",
+  "category": "Category",
+  "grade": "Grade",
+  "subject": "Subject",
+  "year": "Year",
+  "pages": "Pages",
+  "age": "Age",
+  "language": "Language",
+  "languages": {
+    "tg": "Tajik",
+    "ru": "Russian",
+    "en": "English",
+    "other": "Other"
+  },
+  "coverOf": "Cover of {title}",
+  "soon": "Reading comes soon",
+  "closed": "This book is for {age}+, it is closed for now",
+  "signInToRead": "Sign in to read",
+  "notFound": "Book not found",
+  "toCatalog": "To the catalogue"
 }
