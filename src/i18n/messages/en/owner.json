@@ -1,0 +1,10 @@
+{
+  "findByLogin": "The person's phone or e-mail",
+  "appoint": "Make admin",
+  "remove": "Remove",
+  "appointed": "{name} is now an admin",
+  "removed": "{name} is no longer an admin",
+  "personNotFound": "Person not found",
+  "isOwner": "This is the owner of the site",
+  "noAdmins": "There are no admins yet"
+}
