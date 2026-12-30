@@ -61,5 +61,23 @@
     "broken": "The file is damaged and does not open",
     "tooLarge": "The file is too large. The limit is {mb} MB",
     "cut": "The file did not upload completely. Try again"
+  },
+  "chapters": "Chapters",
+  "loading": "Loading…",
+  "aiWaiting": "AI is looking for the chapters. You can also type them yourself.",
+  "aiNothing": "AI found no chapters. Type them yourself or ask again.",
+  "aiFailed": "AI did not answer. Type the chapters yourself or ask again.",
+  "askAgain": "Ask again",
+  "chapterTitle": "Title of chapter {n}",
+  "chapterPage": "Page of chapter {n}",
+  "removeChapter": "Remove",
+  "addChapter": "Add chapter",
+  "confirmChapters": "The chapters are right",
+  "chaptersConfirmed": "Chapters confirmed",
+  "saved": "Saved",
+  "noChapters": "At least one chapter is needed",
+  "chapterErrors": {
+    "title": "Write the title of the chapter",
+    "page": "The page must be from 1 to {pages}"
   }
 }

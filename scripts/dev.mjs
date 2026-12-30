@@ -4,7 +4,8 @@ import { existsSync } from "node:fs";
 
 const children = [spawn("npx next dev", { stdio: "inherit", shell: true })];
 if (existsSync("src/worker/index.ts")) {
-  children.push(spawn("npx tsx watch src/worker/index.ts", { stdio: "inherit", shell: true }));
+  // No input: on Windows a child waiting on a shared input pipe stops the other one from starting.
+  children.push(spawn("npx tsx watch --clear-screen=false src/worker/index.ts", { stdio: ["ignore", "inherit", "inherit"], shell: true }));
 }
 
 const stop = () => children.forEach((child) => child.kill());

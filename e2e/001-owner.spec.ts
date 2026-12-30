@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { inEnglish, signedIn } from "./helpers/account";
 import { expectNoSideScroll } from "./helpers/walk";
 import { makePdf } from "../src/test/make-pdf";
@@ -69,4 +69,47 @@ test("[001-AC30] saves an uploaded PDF as a draft with a cover from its first pa
   const cover = page.getByRole("img", { name: `Cover of ${title}` });
   await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await expectNoSideScroll(page);
+});
+
+async function uploadDraft(page: Page, title: string) {
+  await page.goto("/owner/books/new");
+  await page.getByLabel("PDF file").setInputFiles({ name: "book.pdf", mimeType: "application/pdf", buffer: makePdf([title, "Page two", "Page three"]) });
+  await expect(page.getByText("File uploaded: 3 pages")).toBeVisible();
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("Author").fill("Муаллиф");
+  await page.getByLabel("Year of publication").fill("2024");
+  await page.getByLabel("Age", { exact: true }).selectOption("6");
+  await page.getByLabel("Category").selectOption({ label: "Literature" });
+  await page.getByLabel("Book language").selectOption("tg");
+  await page.getByRole("button", { name: "Save as draft" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+}
+
+test("[001-AC35] says that AI found nothing, offers a retry and lets the owner type the chapters", async ({ page }) => {
+  await signedIn(page, "owner");
+  await uploadDraft(page, `Бе боб ${Date.now()}`);
+  // The worker of the screen tests runs with AI switched off.
+  await expect(page.getByText("AI found no chapters")).toBeVisible({ timeout: 30_000 });
+  await expectNoSideScroll(page);
+  await page.getByRole("button", { name: "Ask again" }).click();
+  await expect(page.getByText("AI found no chapters")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Add chapter" }).click();
+  await page.getByLabel("Title of chapter 1").fill("Муқаддима");
+  await page.getByLabel("Page of chapter 1").fill("1");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+});
+
+test("[001-AC36] saves edits, refuses a page outside the book and shows readers the list only after confirmation", async ({ page }) => {
+  await signedIn(page, "owner");
+  await uploadDraft(page, `Боб ${Date.now()}`);
+  await page.getByRole("button", { name: "Add chapter" }).click();
+  await page.getByLabel("Title of chapter 1").fill("Якум");
+  await page.getByLabel("Page of chapter 1").fill("9");
+  await page.getByRole("button", { name: "The chapters are right" }).click();
+  await expect(page.getByText("The page must be from 1 to 3")).toBeVisible();
+  await page.getByLabel("Page of chapter 1").fill("2");
+  await expectNoSideScroll(page);
+  await page.getByRole("button", { name: "The chapters are right" }).click();
+  await expect(page.getByText("Chapters confirmed")).toBeVisible();
 });
