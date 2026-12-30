@@ -23,5 +23,16 @@
   "closed": "This book is for {age}+, it is closed for now",
   "signInToRead": "Sign in to read",
   "notFound": "Book not found",
-  "toCatalog": "To the catalogue"
+  "toCatalog": "To the catalogue",
+  "search": "Search for a book",
+  "searchHint": "Title or author",
+  "count": "{count, plural, one {# book} other {# books}}, by the alphabet",
+  "gradeOf": "Grade {n}",
+  "lockedAge": "{age}+, closed for now",
+  "nothingFound": "Nothing was found",
+  "nothingFoundHint": "Write the title in another way or reset the filters.",
+  "reset": "Reset search and filters",
+  "noBooks": "Books will appear here soon",
+  "uploadFirst": "Upload the first book",
+  "all": "All"
 }

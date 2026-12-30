@@ -88,7 +88,7 @@ test("[001-AC13] says that nothing was found and resets the search", async ({ pa
   await inEnglish(page);
   await page.goto("/");
   await page.getByRole("searchbox").fill("no such book");
-  await page.getByLabel("Age").selectOption("18");
+  await page.getByLabel("Age", { exact: true }).selectOption("18");
   await expect(page.getByRole("heading", { name: "Nothing was found" })).toBeVisible();
   await expectNoSideScroll(page);
   await page.getByRole("button", { name: "Reset search and filters" }).click();

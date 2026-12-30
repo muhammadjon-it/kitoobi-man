@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { inEnglish, signedIn } from "./helpers/account";
+import { publishedBook } from "./helpers/book";
 import { expectNoSideScroll } from "./helpers/walk";
 import { makePdf } from "../src/test/make-pdf";
 
@@ -163,4 +164,27 @@ test("[001-AC40] keeps the old version for readers until the chapters of the new
   await expect(page.getByText("Readers see it after you confirm its chapters")).toHaveCount(0);
   await expect(page.getByText("Three mistakes corrected")).toBeVisible();
   await expect(page.getByText("First version")).toBeVisible();
+});
+
+test("[001-AC42] shows a new or renamed category or subject in the book form and the filters", async ({ page }) => {
+  await signedIn(page, "owner");
+  await publishedBook();
+  await signedIn(page, "owner");
+  const name = `Cat ${Date.now()}`;
+  await page.goto("/owner/dictionaries");
+  const categories = page.getByRole("region", { name: "Categories" });
+  for (const label of ["Name in Tajik", "Name in Russian", "Name in English"]) await categories.getByLabel(label).fill(name);
+  await categories.getByRole("button", { name: "Add" }).click();
+  await categories.getByRole("listitem").filter({ hasText: name }).getByRole("button", { name: "Rename" }).click();
+  await categories.getByLabel("Name in English").first().fill(`${name} new`);
+  await expectNoSideScroll(page);
+  await categories.getByRole("button", { name: "Save" }).click();
+  await expect(categories.getByText(`${name} new`)).toBeVisible();
+
+  await page.goto("/owner/books/new");
+  await expect(page.getByLabel("Category").getByRole("option", { name: `${name} new` })).toBeAttached();
+  await page.goto("/");
+  await page.getByRole("button", { name: `${name} new` }).click();
+  await expect(page.getByRole("heading", { name: "Nothing was found" })).toBeVisible();
+  await expectNoSideScroll(page);
 });
