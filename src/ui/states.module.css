@@ -1,0 +1,23 @@
+.state {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 28px 24px;
+  border-radius: 16px;
+  background: var(--pale);
+}
+
+.error {
+  background: #fbeae8;
+}
+
+.notice {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: #fbeae8;
+  color: var(--danger);
+  font-weight: 500;
+}

@@ -1,12 +1,11 @@
 import { getTranslations } from "next-intl/server";
-import { LanguageSwitch } from "@/ui/language-switch";
+import { Shell } from "@/ui/shell";
 
 export default async function HomePage() {
   const t = await getTranslations("common");
   return (
-    <main>
-      <LanguageSwitch />
+    <Shell>
       <h1>{t("catalog")}</h1>
-    </main>
+    </Shell>
   );
 }

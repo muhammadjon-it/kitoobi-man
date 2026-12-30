@@ -1,0 +1,32 @@
+.dialog {
+  width: min(480px, calc(100vw - 32px));
+  border: 0;
+  border-radius: 18px;
+  padding: 24px;
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(12 16 34 / 0.45);
+}
+
+.dialog header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dialog h2 {
+  flex: 1;
+}
+
+.close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  font-size: 28px;
+  color: var(--mut);
+  cursor: pointer;
+}
