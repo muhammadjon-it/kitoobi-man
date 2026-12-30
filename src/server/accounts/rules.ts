@@ -3,8 +3,8 @@ import { normalizeEmail, normalizePhone } from "./identifiers";
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 200;
 
-export type RegistrationInput = { login: string; password: string; birthDate: string };
-export type Registration = { phone: string | null; email: string | null; password: string; birthDate: string };
+export type RegistrationInput = { firstName: string; lastName: string; login: string; password: string; birthDate: string };
+export type Registration = { firstName: string; lastName: string; phone: string | null; email: string | null; password: string; birthDate: string };
 export type Checked<T> = { ok: true; value: T } | { ok: false; fields: Record<string, string> };
 
 export function passwordProblem(password: string): string | null {
@@ -24,6 +24,13 @@ export function birthDateProblem(text: string, today: string): string | null {
 
 export function checkRegistration(input: RegistrationInput, today: string): Checked<Registration> {
   const fields: Record<string, string> = {};
+  const firstName = input.firstName.trim();
+  const lastName = input.lastName.trim();
+  for (const [key, text] of [["firstName", firstName], ["lastName", lastName]] as const) {
+    if (!text) fields[key] = "required";
+    else if (text.length > 60) fields[key] = "long";
+  }
+
   const login = input.login.trim();
   const isEmail = login.includes("@");
   const value = isEmail ? normalizeEmail(login) : normalizePhone(login);
@@ -38,6 +45,6 @@ export function checkRegistration(input: RegistrationInput, today: string): Chec
   if (Object.keys(fields).length > 0) return { ok: false, fields };
   return {
     ok: true,
-    value: { phone: isEmail ? null : value, email: isEmail ? value : null, password: input.password, birthDate: input.birthDate },
+    value: { firstName, lastName, phone: isEmail ? null : value, email: isEmail ? value : null, password: input.password, birthDate: input.birthDate },
   };
 }
