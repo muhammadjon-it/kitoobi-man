@@ -79,5 +79,13 @@
   "chapterErrors": {
     "title": "Write the title of the chapter",
     "page": "The page must be from 1 to {pages}"
+  },
+  "publishing": "Publishing",
+  "permission": "There is permission for this book",
+  "publish": "Publish",
+  "hide": "Hide",
+  "publishErrors": {
+    "chapters": "Confirm the chapters first",
+    "permission": "Tick that the book is allowed"
   }
 }

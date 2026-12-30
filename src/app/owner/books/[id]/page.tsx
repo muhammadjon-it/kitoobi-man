@@ -4,6 +4,7 @@ import { hasRole } from "@/server/access/roles";
 import { currentUser } from "@/server/accounts/current-user";
 import { findBook } from "@/server/catalog/books";
 import { ChapterEditor } from "@/ui/chapter-editor";
+import { PublishPanel } from "@/ui/publish-panel";
 
 export default async function OwnerBookPage({ params }: { params: Promise<{ id: string }> }) {
   if (!hasRole(await currentUser(), "owner")) return null;
@@ -19,6 +20,7 @@ export default async function OwnerBookPage({ params }: { params: Promise<{ id: 
       {/* eslint-disable-next-line @next/next/no-img-element -- served by our own checked route */}
       <img src={`/api/books/${book.id}/cover`} alt={t("coverOf", { title: book.title })} width={240} style={{ borderRadius: 10, border: "1px solid var(--line)" }} />
       <ChapterEditor bookId={book.id} />
+      <PublishPanel bookId={book.id} status={book.status} hasPermission={book.hasPermission} />
     </>
   );
 }
