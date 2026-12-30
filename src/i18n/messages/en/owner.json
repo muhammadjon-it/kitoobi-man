@@ -6,5 +6,20 @@
   "removed": "{name} is no longer an admin",
   "personNotFound": "Person not found",
   "isOwner": "This is the owner of the site",
-  "noAdmins": "There are no admins yet"
+  "noAdmins": "There are no admins yet",
+  "dictionaries": "Categories and subjects",
+  "categories": "Categories",
+  "subjects": "Subjects",
+  "nameTg": "Name in Tajik",
+  "nameRu": "Name in Russian",
+  "nameEn": "Name in English",
+  "add": "Add",
+  "save": "Save",
+  "cancel": "Cancel",
+  "rename": "Rename",
+  "dictionaryErrors": {
+    "required": "Fill this in",
+    "long": "Too long",
+    "taken": "This name already exists"
+  }
 }
