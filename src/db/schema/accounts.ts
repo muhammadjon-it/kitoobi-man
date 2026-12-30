@@ -35,3 +35,20 @@ export const loginAttempts = pgTable("login_attempts", {
   fails: integer("fails").notNull().default(0),
   lockedUntil: timestamp("locked_until", { withTimezone: true }),
 });
+
+// One row per request, also for phones and e-mails without an account, so both are limited alike.
+export const recoveryRequests = pgTable(
+  "recovery_requests",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    identifierHash: text("identifier_hash").notNull(),
+    kind: text("kind", { enum: ["phone", "email"] }).notNull(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
+    secretHash: text("secret_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    tries: integer("tries").notNull().default(0),
+    day: date("day", { mode: "string" }).notNull(),
+  },
+  (table) => [index("recovery_identifier").on(table.identifierHash, table.day), index("recovery_secret").on(table.secretHash)],
+);

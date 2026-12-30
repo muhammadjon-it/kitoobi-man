@@ -7,6 +7,8 @@ Nothing here is needed on the developer's computer; every value has a local defa
 | `DATABASE_URL` | PostgreSQL address | `postgres://kitobi@127.0.0.1:5439/kitobi` |
 | `PG_BIN` | Folder with `initdb` and `postgres` | newest under `C:/Program Files/PostgreSQL` |
 | `FILE_DIR` | Folder for books and pictures | `.data/files` |
+| `SITE_URL` | Address of the site, used in e-mail links | `http://localhost:3000` |
+| `OUTBOX_DIR` | Folder of the local SMS and mail stand-ins | `.data/outbox` |
 | `MAX_PDF_MB` | Largest book that can be uploaded | `100` |
 | `ANTHROPIC_API_KEY` | Access to Claude; without it chapters are typed by hand | none |
 | `AI_MODEL` | Claude model | `claude-opus-5-6` |

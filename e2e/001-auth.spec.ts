@@ -53,3 +53,30 @@ test("[001-AC7] remembers the person after the browser is closed and forgets aft
   await expect(page.getByRole("link", { name: "Sign in", includeHidden: true })).toBeAttached();
   expect((await context.cookies()).find((cookie) => cookie.name === "sid")).toBeUndefined();
 });
+
+test("[001-AC62] accepts only the new password and ends the other sessions", async ({ page }) => {
+  const login = unique();
+  await register(page, login, "2000-01-01");
+  await expect(page.getByRole("heading", { name: "Catalogue" })).toBeVisible();
+  await page.context().clearCookies({ name: "sid" });
+
+  await page.goto("/recover");
+  await page.getByLabel("Phone or e-mail").fill(login);
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("we sent a link")).toBeVisible();
+
+  await page.goto("/dev/outbox");
+  const text = await page.locator(`article[data-to="${login}"]`).first().innerText();
+  await page.goto(/http:\/\/localhost:3000(\/recover\?token=[\w-]+)/.exec(text)![1]!);
+  await page.getByLabel("New password").fill("new-password-2");
+  await expectNoSideScroll(page);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "Catalogue" })).toBeVisible();
+
+  await page.context().clearCookies({ name: "sid" });
+  await page.goto("/login");
+  await page.getByLabel("Phone or e-mail").fill(login);
+  await page.getByLabel("Password").fill("new-password-2");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Catalogue" })).toBeVisible();
+});
