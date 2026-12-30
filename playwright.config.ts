@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { webkit } from "@playwright/test";
+import { E2E_DATABASE_URL } from "./e2e/helpers/db";
 
 const hasWebKit = existsSync(webkit.executablePath());
 
@@ -17,5 +18,12 @@ export default defineConfig({
       ? [{ name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 360, height: 740 } } }]
       : []),
   ],
-  webServer: { command: "npm run db:start && npm run db:migrate && npm run dev", url: "http://localhost:3000", reuseExistingServer: true, timeout: 180_000 },
+  // The screen tests have their own database and files, so they never touch the developer's data.
+  webServer: {
+    command: "npm run db:start && npm run db:migrate && npm run dev",
+    url: "http://localhost:3000",
+    reuseExistingServer: false,
+    timeout: 180_000,
+    env: { DATABASE_URL: E2E_DATABASE_URL, FILE_DIR: ".data/e2e-files" },
+  },
 });

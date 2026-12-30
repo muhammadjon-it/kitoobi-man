@@ -12,5 +12,10 @@
   "signIn": "Sign in",
   "signUp": "Sign up",
   "signOut": "Sign out",
-  "profile": "My profile"
+  "profile": "My profile",
+  "ownerOnly": "This page is for the owner of the site",
+  "adminOnly": "This page is for admins and the owner",
+  "ownerSection": "Owner",
+  "adminSection": "Admin",
+  "admins": "Admins"
 }

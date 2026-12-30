@@ -1,0 +1,22 @@
+import { expect, type Page } from "@playwright/test";
+import { setRole } from "./db";
+
+export const uniqueEmail = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+export const PASSWORD = "secret-pass-1";
+
+export async function inEnglish(page: Page): Promise<void> {
+  await page.context().addCookies([{ name: "lang", value: "en", url: "http://localhost:3000" }]);
+}
+
+/** A new account signed in on this page, made through the site's own API. */
+export async function signedIn(page: Page, role: "reader" | "admin" | "owner" = "reader", birthDate = "2000-01-01"): Promise<string> {
+  await inEnglish(page);
+  const login = uniqueEmail();
+  const response = await page.request.post("/api/auth/register", {
+    headers: { origin: "http://localhost:3000" },
+    data: { firstName: "Али", lastName: "Раҳимов", birthDate, login, password: PASSWORD, lang: "en" },
+  });
+  expect(response.ok()).toBe(true);
+  if (role !== "reader") await setRole(login, role);
+  return login;
+}
