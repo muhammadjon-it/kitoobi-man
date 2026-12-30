@@ -188,3 +188,17 @@ test("[001-AC42] shows a new or renamed category or subject in the book form and
   await expect(page.getByRole("heading", { name: "Nothing was found" })).toBeVisible();
   await expectNoSideScroll(page);
 });
+
+test("[001-AC44] changes the data of a book on its own page", async ({ page }) => {
+  await signedIn(page, "owner");
+  const title = `Таҳрир ${Date.now()}`;
+  await uploadDraft(page, title);
+  await page.getByRole("link", { name: "Change the data" }).click();
+  await expect(page.getByLabel("Title")).toHaveValue(title);
+  await page.getByLabel("Title").fill(`${title} нав`);
+  await page.getByLabel("Age", { exact: true }).selectOption("12");
+  await expectNoSideScroll(page);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: `${title} нав` })).toBeVisible();
+  await expect(page.getByText("12+")).toBeVisible();
+});

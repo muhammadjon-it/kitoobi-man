@@ -4,6 +4,8 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as coverRoute } from "@/app/api/books/[id]/cover/route";
+import { PATCH as editRoute } from "@/app/api/owner/books/[id]/route";
+import { GET as catalogueRoute } from "@/app/api/books/route";
 import { POST as createRoute } from "@/app/api/owner/books/route";
 import { POST as fileRoute } from "@/app/api/owner/books/file/route";
 import { getDb } from "@/db/client";
@@ -15,6 +17,8 @@ import { register } from "../accounts/register";
 import { createSession } from "../accounts/sessions";
 import { SESSION_COOKIE } from "../http";
 import { listBooks } from "./books";
+import { confirmChapters, saveDraft } from "./chapters";
+import { publishBook } from "./publish";
 import { saveEntry } from "./dictionaries";
 import { setQueueForTests } from "../jobs";
 
@@ -50,6 +54,11 @@ const book = (over: Record<string, unknown> = {}) => ({
 
 const create = async (body: object, cookie = owner) => {
   const response = await createRoute(request("/api/owner/books", { body, cookie }));
+  return { status: response.status, body: await response.json() };
+};
+
+const edit = async (id: number, body: object, cookie = owner) => {
+  const response = await editRoute(request("/x", { method: "PATCH", body, cookie }), { params: Promise.resolve({ id: String(id) }) });
   return { status: response.status, body: await response.json() };
 };
 
@@ -117,5 +126,35 @@ describe("uploading a book", () => {
       }),
     );
     expect(await response.json()).toMatchObject({ ok: false, error: { code: "validation", fields: { file: "notPdf" } } });
+  });
+
+  it("[001-AC32] refuses the same title, year, language and grade on edit", async () => {
+    const first = (await create(book({ uploadId: await uploadFile() }))).body.data.id;
+    const second = (await create(book({ uploadId: await uploadFile(), grade: "2" }))).body.data.id;
+    const clash = await edit(second, book({ title: " алифбо", grade: "1" }));
+    expect(clash.status).toBe(409);
+    expect(clash.body.error).toMatchObject({ code: "conflict", fields: { title: "exists" }, bookId: first });
+    // Saving a book without a change is not a clash with itself.
+    expect((await edit(second, book({ grade: "2" }))).status).toBe(200);
+  });
+
+  it("[001-AC44] shows changed data at once and applies the new age to readers", async () => {
+    const id = (await create(book({ uploadId: await uploadFile() }))).body.data.id;
+    await saveDraft(id, [{ title: "Якум", startPage: 1 }]);
+    await confirmChapters(id);
+    await publishBook(id, true);
+    const { userId } = await register({ firstName: "Далер", lastName: "Назаров", birthDate: `${new Date().getFullYear() - 13}-01-01`, login: "903333333", password: "secret-pass-1", lang: "tg" });
+    const reader = `${SESSION_COOKIE}=${await createSession(userId)}`;
+    const seen = async (q: string) => (await (await catalogueRoute(request(`/api/books?q=${encodeURIComponent(q)}`, { cookie: reader }))).json()).data.books;
+    expect(await seen("алифбо")).toMatchObject([{ title: "Алифбо", age: 6, locked: false }]);
+
+    expect((await edit(id, book({ title: "Ҳикояҳо", age: "16", categoryId: String(literature) }))).status).toBe(200);
+    expect(await seen("алифбо")).toEqual([]);
+    expect(await seen("хикоя")).toMatchObject([{ title: "Ҳикояҳо", age: 16, grade: null, subject: null, locked: true }]);
+
+    expect((await edit(id, book({ age: "" }))).body.error.fields).toEqual({ age: "required" });
+    expect((await edit(999, book({ title: "Нест" }))).status).toBe(404);
+    expect((await edit(id, book(), reader)).status).toBe(403);
+    expect(await seen("хикоя")).toHaveLength(1);
   });
 });
