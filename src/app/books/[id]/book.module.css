@@ -22,6 +22,7 @@
 .head > div {
   flex: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 14px;
 }
@@ -33,6 +34,8 @@
 }
 
 .head p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   color: #e3f0ea;
 }
 
