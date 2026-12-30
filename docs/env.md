@@ -1,0 +1,15 @@
+# Settings read from the environment
+
+Nothing here is needed on the developer's computer; every value has a local default.
+
+| Name | Meaning | Default |
+|---|---|---|
+| `DATABASE_URL` | PostgreSQL address | `postgres://kitobi@127.0.0.1:5439/kitobi` |
+| `PG_BIN` | Folder with `initdb` and `postgres` | newest under `C:/Program Files/PostgreSQL` |
+| `FILE_DIR` | Folder for books and pictures | `.data/files` |
+| `MAX_PDF_MB` | Largest book that can be uploaded | `100` |
+| `ANTHROPIC_API_KEY` | Access to Claude; without it chapters are typed by hand | none |
+| `AI_MODEL` | Claude model | `claude-opus-5-6` |
+| `SMS_PROVIDER`, `MAIL_PROVIDER` | `outbox` writes messages to `.data/outbox` (not allowed in production) | `outbox` |
+
+Secrets are set in the environment of the server only, never in a file of the repository.

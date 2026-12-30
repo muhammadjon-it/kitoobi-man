@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     environment: "node",
+    globalSetup: ["src/test/global-setup.ts"],
+    maxWorkers: 3,
     testTimeout: 30_000,
     hookTimeout: 60_000,
   },
