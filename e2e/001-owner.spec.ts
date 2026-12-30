@@ -124,7 +124,12 @@ async function confirmChapters(page: Page) {
 
 test("[001-AC37] publishes a book with confirmed chapters and permission", async ({ page }) => {
   await signedIn(page, "owner");
-  await uploadDraft(page, `Нашр ${Date.now()}`);
+  const title = `Нашр ${Date.now()}`;
+  const inCatalogue = async () => {
+    const answer = await page.request.get(`/api/books?q=${encodeURIComponent(title)}`);
+    return (await answer.json()).data.books.length === 1;
+  };
+  await uploadDraft(page, title);
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("Confirm the chapters first")).toBeVisible();
   await expect(page.getByText("Tick that the book is allowed")).toBeVisible();
@@ -134,8 +139,10 @@ test("[001-AC37] publishes a book with confirmed chapters and permission", async
   await page.getByLabel("There is permission for this book").check();
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("· In the catalogue")).toBeVisible();
+  expect(await inCatalogue()).toBe(true);
   await page.getByRole("button", { name: "Hide" }).click();
   await expect(page.getByText("· Hidden")).toBeVisible();
+  expect(await inCatalogue()).toBe(false);
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("· In the catalogue")).toBeVisible();
 });
