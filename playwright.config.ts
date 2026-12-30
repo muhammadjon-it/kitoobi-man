@@ -13,7 +13,8 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   timeout: 60_000,
   reporter: [["list"]],
-  use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },
+  // The service worker is allowed only where a test is about it: requests that pass it cannot be broken on purpose.
+  use: { baseURL: "http://localhost:3000", trace: "retain-on-failure", serviceWorkers: "block" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "phone", use: { ...devices["Desktop Chrome"], viewport: { width: 360, height: 740 }, hasTouch: true } },
