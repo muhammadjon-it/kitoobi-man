@@ -87,5 +87,12 @@
   "publishErrors": {
     "chapters": "Confirm the chapters first",
     "permission": "Tick that the book is allowed"
+  },
+  "newVersion": "New version of the book",
+  "note": "What has changed",
+  "addVersion": "Add version",
+  "noteErrors": {
+    "required": "Write what has changed",
+    "long": "Too long"
   }
 }
