@@ -27,6 +27,24 @@ export async function createBook(input: BookInput & { uploadId: string }): Promi
   return { id: id.id };
 }
 
+const isClash = (error: unknown): boolean => {
+  const cause = error instanceof Error ? (error.cause ?? error) : null;
+  return (cause as { code?: string } | null)?.code === "23505";
+};
+
+/** Who may open the book is always counted from these data, so a new age works at once (AC44). */
+export async function updateBook(id: number, input: BookInput): Promise<{ id: number }> {
+  if (!(await findBook(id))) throw new AppError("not_found");
+  const row = await checkBook(input);
+  try {
+    await getDb().update(books).set(row).where(eq(books.id, id));
+  } catch (error) {
+    if (isClash(error)) throw await existing(row.dedupeKey);
+    throw error;
+  }
+  return { id };
+}
+
 const view = {
   id: books.id,
   title: books.title,

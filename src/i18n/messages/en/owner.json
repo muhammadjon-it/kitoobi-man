@@ -94,5 +94,6 @@
   "noteErrors": {
     "required": "Write what has changed",
     "long": "Too long"
-  }
+  },
+  "editBook": "Change the data"
 }

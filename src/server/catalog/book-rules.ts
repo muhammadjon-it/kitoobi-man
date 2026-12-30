@@ -3,12 +3,18 @@ import { getDb } from "@/db/client";
 import { categories, subjects } from "@/db/schema";
 import { dushanbeDay, now } from "../clock";
 import { AppError } from "../errors";
+import { text } from "../http";
 import { foldText } from "../text/fold";
 
 export const AGES = [6, 12, 16, 18] as const;
 export const BOOK_LANGUAGES = ["tg", "ru", "en", "other"] as const;
 
 export type BookInput = Record<"title" | "author" | "year" | "categoryId" | "lang" | "age" | "grade" | "subjectId", string>;
+
+const FIELDS = ["title", "author", "year", "categoryId", "lang", "age", "grade", "subjectId"] as const;
+
+/** The form as it came over the API; anything that is not text counts as empty. */
+export const bookInput = (body: Record<string, unknown>) => Object.fromEntries(FIELDS.map((name) => [name, text(body[name])])) as BookInput;
 
 const whole = (value: string) => (/^\d{1,9}$/.test(value) ? Number(value) : NaN);
 const clean = (value: string) => value.trim().replace(/\s+/g, " ");
