@@ -42,7 +42,7 @@ export function BookForm(props: {
   const choose = <option value="">{t("choose")}</option>;
 
   return (
-    <form onSubmit={form.submit} noValidate style={{ display: "grid", gap: 16, maxWidth: 560 }}>
+    <form {...form.form} style={{ display: "grid", gap: 16, maxWidth: 560 }}>
       {problem("file") && <p role="alert" style={{ color: "var(--danger)" }}>{problem("file")}</p>}
       <Field label={t("title")} error={problem("title")} {...form.field("title")} />
       <Field label={t("author")} error={problem("author")} {...form.field("author")} />

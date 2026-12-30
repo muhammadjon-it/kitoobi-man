@@ -6,7 +6,7 @@ import { useApiForm } from "./use-api-form";
 function Form() {
   const form = useApiForm({ url: "/api/x", initial: { login: "", password: "" }, secret: ["password"] });
   return (
-    <form onSubmit={form.submit}>
+    <form {...form.form}>
       <input aria-label="login" {...form.field("login")} />
       <input aria-label="password" type="password" {...form.field("password")} />
       <button>send</button>

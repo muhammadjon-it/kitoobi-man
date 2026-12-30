@@ -7,6 +7,7 @@ import { callApi } from "@/ui/api";
 import { Button } from "@/ui/button";
 import { Field } from "@/ui/field";
 import { SendFailed } from "@/ui/states";
+import { useTypedEarly } from "@/ui/typed-early";
 
 type Person = { id: number; firstName: string; lastName: string; phone: string | null; email: string | null };
 
@@ -14,6 +15,7 @@ export function Admins({ admins }: { admins: Person[] }) {
   const t = useTranslations("owner");
   const router = useRouter();
   const [login, setLogin] = useState("");
+  const box = useTypedEarly<HTMLFormElement>((typed) => setLogin(typed.login ?? ""));
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState<(() => void) | null>(null);
 
@@ -33,13 +35,15 @@ export function Admins({ admins }: { admins: Person[] }) {
   return (
     <>
       <form
+        ref={box}
+        method="post"
         onSubmit={(event) => {
           event.preventDefault();
           void change(login, true);
         }}
         style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "end" }}
       >
-        <Field label={t("findByLogin")} value={login} onChange={(event) => setLogin(event.target.value)} />
+        <Field label={t("findByLogin")} name="login" value={login} onChange={(event) => setLogin(event.target.value)} />
         <Button type="submit">{t("appoint")}</Button>
       </form>
       {message && <p role="status">{message}</p>}

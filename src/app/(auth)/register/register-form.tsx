@@ -42,7 +42,7 @@ export function RegisterForm() {
   return (
     <>
       <h1>{t("register")}</h1>
-      <form onSubmit={form.submit} noValidate style={{ display: "grid", gap: 18 }}>
+      <form {...form.form} style={{ display: "grid", gap: 18 }}>
         <Field label={t("firstName")} autoComplete="given-name" error={problem("firstName")} {...form.field("firstName")} />
         <Field label={t("lastName")} autoComplete="family-name" error={problem("lastName")} {...form.field("lastName")} />
         <Field label={t("birthDate")} type="date" hint={t("birthDateHint")} error={problem("birthDate")} {...form.field("birthDate")} />

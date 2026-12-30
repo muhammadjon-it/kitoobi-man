@@ -27,7 +27,7 @@ function NewPassword({ login, token, onAgain }: { login: string; token: string; 
   const password = form.fieldError("password");
 
   return (
-    <form onSubmit={form.submit} noValidate style={column}>
+    <form {...form.form} style={column}>
       {!token && <Field label={t("code")} inputMode="numeric" autoComplete="one-time-code" {...form.field("code")} />}
       <Field label={t("newPassword")} type="password" autoComplete="new-password" hint={t("passwordHint")} error={password ? t(`errors.${password}`) : undefined} {...form.field("password")} />
       {form.fieldError("code") && (
@@ -70,7 +70,7 @@ export function RecoverForm({ token }: { token: string }) {
           {sent === "phone" && <NewPassword login={form.values.login ?? ""} token="" onAgain={() => setSent(null)} />}
         </>
       ) : (
-        <form onSubmit={form.submit} noValidate style={column}>
+        <form {...form.form} style={column}>
           <Field label={t("login")} autoComplete="username" hint={t("recoverHint")} error={problem ? t(`errors.${problem}`) : undefined} {...form.field("login")} />
           {form.error?.code === "limit" && (
             <p role="alert" style={red}>

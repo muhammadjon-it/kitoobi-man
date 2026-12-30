@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { type ApiError, callApi } from "./api";
+import { changedBy, useTypedEarly } from "./typed-early";
 
 // A failure that is not about what the person typed: the input stays and they may retry.
 const RETRYABLE = new Set(["network", "service_down", "internal"]);
@@ -19,6 +20,11 @@ export function useApiForm<V extends Record<string, string>, T = unknown>(option
   const [values, setValues] = useState<V>(options.initial);
   const [error, setError] = useState<ApiError | null>(null);
   const [pending, setPending] = useState(false);
+
+  const box = useTypedEarly<HTMLFormElement>((typed) => {
+    const early = changedBy(typed, options.initial);
+    if (early) setValues((current) => ({ ...current, ...early }));
+  });
 
   const set = (name: keyof V & string, value: string) => setValues((current) => ({ ...current, [name]: value }));
 
@@ -52,9 +58,15 @@ export function useApiForm<V extends Record<string, string>, T = unknown>(option
       value: values[name] ?? "",
       onChange: (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => set(name, event.target.value),
     }),
-    submit: (event?: FormEvent) => {
-      event?.preventDefault();
-      void send();
+    /** For the <form>. "post" matters while the scripts are not there yet: "get" would put a password into the address. */
+    form: {
+      ref: box,
+      method: "post",
+      noValidate: true,
+      onSubmit: (event: FormEvent) => {
+        event.preventDefault();
+        void send();
+      },
     },
     retry: () => void send(),
   };

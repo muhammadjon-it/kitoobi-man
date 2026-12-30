@@ -25,7 +25,7 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <>
       <h1>{t("signInTitle")}</h1>
-      <form onSubmit={form.submit} noValidate style={{ display: "grid", gap: 18 }}>
+      <form {...form.form} style={{ display: "grid", gap: 18 }}>
         <Field label={t("login")} autoComplete="username" {...form.field("login")} />
         <Field label={t("password")} type="password" autoComplete="current-password" {...form.field("password")} />
         {form.error?.code === "auth_required" && <p role="alert" style={{ color: "var(--danger)" }}>{t("wrongLogin")}</p>}

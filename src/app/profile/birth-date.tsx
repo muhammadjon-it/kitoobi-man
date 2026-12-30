@@ -21,7 +21,7 @@ function AskForm() {
     return code ? t(`errors.${code}`) : undefined;
   };
   return (
-    <form onSubmit={form.submit} noValidate style={{ display: "grid", gap: 14, justifyItems: "stretch" }}>
+    <form {...form.form} style={{ display: "grid", gap: 14, justifyItems: "stretch" }}>
       <p className="muted">{t("askHint")}</p>
       <Field label={t("rightDate")} type="date" error={problem("birthDate")} {...form.field("birthDate")} />
       <TextareaField label={t("reason")} maxLength={500} error={problem("reason")} {...form.field("reason")} />

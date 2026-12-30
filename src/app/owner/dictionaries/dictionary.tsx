@@ -30,7 +30,7 @@ function EntryForm({ kind, entry, onDone }: { kind: string; entry?: Entry; onDon
   };
 
   return (
-    <form onSubmit={form.submit} noValidate style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "start" }}>
+    <form {...form.form} style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "start" }}>
       {field("nameTg")}
       {field("nameRu")}
       {field("nameEn")}

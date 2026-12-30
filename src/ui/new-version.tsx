@@ -25,7 +25,7 @@ export function NewVersion({ bookId }: { bookId: number }) {
   const file = form.error?.fields?.file;
 
   return (
-    <form onSubmit={form.submit} noValidate style={{ display: "grid", gap: 12, maxWidth: 560 }}>
+    <form {...form.form} style={{ display: "grid", gap: 12, maxWidth: 560 }}>
       <h3>{t("newVersion")}</h3>
       <FileUpload onUploaded={setUpload} />
       {file && !upload && <p role="alert" style={{ color: "var(--danger)" }}>{t(`fileErrors.${file}`, { mb: 0 })}</p>}

@@ -6,21 +6,26 @@ import type { Dictionaries } from "./book-form";
 import styles from "./catalogue.module.css";
 import type { FilterValues } from "./filter-values";
 import { nameIn } from "./names";
+import { changedBy, useTypedEarly } from "./typed-early";
 
 export function CatalogFilters({ values, dictionaries, onChange }: { values: FilterValues; dictionaries: Dictionaries; onChange: (values: FilterValues) => void }) {
   const t = useTranslations("book");
   const locale = useLocale();
   const set = (name: keyof FilterValues, value: string) => onChange({ ...values, [name]: value });
+  const box = useTypedEarly<HTMLElement>((typed) => {
+    const early = changedBy(typed, values);
+    if (early) onChange({ ...values, ...early });
+  });
   const select = (name: keyof FilterValues, label: string, options: ReactNode) => (
-    <select aria-label={label} value={values[name]} onChange={(event) => set(name, event.target.value)}>
+    <select name={name} aria-label={label} value={values[name]} onChange={(event) => set(name, event.target.value)}>
       <option value="">{label}</option>
       {options}
     </select>
   );
 
   return (
-    <search className={styles.filters}>
-      <input type="search" aria-label={t("search")} placeholder={t("searchHint")} maxLength={200} value={values.q} onChange={(event) => set("q", event.target.value)} />
+    <search ref={box} className={styles.filters}>
+      <input type="search" name="q" aria-label={t("search")} placeholder={t("searchHint")} maxLength={200} value={values.q} onChange={(event) => set("q", event.target.value)} />
       <div className={styles.chips} role="group" aria-label={t("category")}>
         {[{ id: "", name: t("all") }, ...dictionaries.categories.map((entry) => ({ id: String(entry.id), name: nameIn(entry, locale) }))].map((entry) => (
           <button key={entry.id} type="button" aria-pressed={values.category === entry.id} onClick={() => set("category", entry.id)}>
