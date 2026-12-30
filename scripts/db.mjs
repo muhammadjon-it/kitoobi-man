@@ -1,6 +1,6 @@
 // The project's own PostgreSQL cluster in .data/pg (ADR-0002): `npm run db:start` / `npm run db:stop`.
-import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, openSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -32,13 +32,13 @@ function start() {
   }
   if (running()) return console.log(`PostgreSQL already runs on 127.0.0.1:${port}`);
 
-  // Detached with its output in a file: a server attached to our pipes keeps the shell waiting.
-  const log = openSync(path.join(root, ".data", "pg.log"), "a");
-  spawn(tool("postgres"), ["-D", data, "-h", "127.0.0.1", "-p", port], {
-    detached: true,
-    stdio: ["ignore", log, log],
+  // pg_ctl leaves the server running after this script ends. Not `detached`: on Windows that cancels
+  // `windowsHide`, and then every PostgreSQL process opens a terminal window of its own.
+  const log = path.join(root, ".data", "pg.log");
+  spawnSync(tool("pg_ctl"), ["-D", data, "-l", log, "-o", `-h 127.0.0.1 -p ${port}`, "-W", "start"], {
+    stdio: "ignore",
     windowsHide: true,
-  }).unref();
+  });
 
   const until = Date.now() + 30_000;
   while (!running()) {
