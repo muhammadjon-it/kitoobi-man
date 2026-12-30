@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { inEnglish, signedIn } from "./helpers/account";
 import { expectNoSideScroll } from "./helpers/walk";
+import { makePdf } from "../src/test/make-pdf";
 
 test("[001-AC50] refuses guests, readers and admins on the server and says who the page is for", async ({ page }) => {
   await inEnglish(page);
@@ -38,4 +39,34 @@ test("[001-AC74] gives and takes the admin role at once and reports an unknown p
   await other.goto("/admin");
   await expect(other.getByRole("heading", { name: "This page is for admins and the owner" })).toBeVisible();
   await other.close();
+});
+
+test("[001-AC30] saves an uploaded PDF as a draft with a cover from its first page", async ({ page }) => {
+  await signedIn(page, "owner");
+  const title = `Алифбо ${Date.now()}`;
+
+  await page.goto("/owner/books/new");
+  await page.getByLabel("PDF file").setInputFiles({ name: "note.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });
+  await expect(page.getByRole("alert").filter({ hasText: "This is not a PDF file" })).toBeVisible();
+
+  await page.getByLabel("PDF file").setInputFiles({ name: "alifbo.pdf", mimeType: "application/pdf", buffer: makePdf([title]) });
+  await expect(page.getByText("File uploaded: 1 pages")).toBeVisible();
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("Author").fill("М. Лутфуллозода");
+  await page.getByLabel("Year of publication").fill("2025");
+  await page.getByLabel("Category").selectOption({ label: "Textbook" });
+  await page.getByLabel("Book language").selectOption("tg");
+  await page.getByRole("button", { name: "Save as draft" }).click();
+  await expect(page.getByText("Fill this in").first()).toBeVisible();
+
+  await page.getByLabel("Age", { exact: true }).selectOption("6");
+  await page.getByLabel("Grade").selectOption("1");
+  await page.getByLabel("Subject").selectOption({ label: "Tajik language" });
+  await expectNoSideScroll(page);
+  await page.getByRole("button", { name: "Save as draft" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page.getByText("· Draft")).toBeVisible();
+  const cover = page.getByRole("img", { name: `Cover of ${title}` });
+  await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expectNoSideScroll(page);
 });

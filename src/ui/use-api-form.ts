@@ -12,6 +12,8 @@ export function useApiForm<V extends Record<string, string>, T = unknown>(option
   initial: V;
   /** Fields that are emptied after a failure, such as passwords. */
   secret?: (keyof V & string)[];
+  /** Sent with the values but not typed by the person, such as the id of an uploaded file. */
+  extra?: Record<string, string>;
   onSuccess?: (data: T) => void;
 }) {
   const [values, setValues] = useState<V>(options.initial);
@@ -23,7 +25,7 @@ export function useApiForm<V extends Record<string, string>, T = unknown>(option
   async function send() {
     if (pending) return;
     setPending(true);
-    const result = await callApi<T>(options.url, { method: options.method ?? "POST", body: values });
+    const result = await callApi<T>(options.url, { method: options.method ?? "POST", body: { ...values, ...options.extra } });
     setPending(false);
     if (result.ok) {
       setError(null);

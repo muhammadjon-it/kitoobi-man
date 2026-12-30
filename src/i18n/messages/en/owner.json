@@ -21,5 +21,45 @@
     "required": "Fill this in",
     "long": "Too long",
     "taken": "This name already exists"
+  },
+  "newBook": "New book",
+  "title": "Title",
+  "author": "Author",
+  "year": "Year of publication",
+  "age": "Age",
+  "category": "Category",
+  "bookLanguage": "Book language",
+  "grade": "Grade",
+  "subject": "Subject",
+  "choose": "Choose",
+  "file": "PDF file",
+  "sending": "Uploading the file…",
+  "uploaded": "File uploaded: {pages} pages",
+  "saveDraft": "Save as draft",
+  "addVersionInstead": "This book exists. Add a new version to it",
+  "coverOf": "Cover of {title}",
+  "languages": {
+    "tg": "Tajik",
+    "ru": "Russian",
+    "en": "English",
+    "other": "Other"
+  },
+  "status": {
+    "draft": "Draft",
+    "published": "In the catalogue",
+    "hidden": "Hidden"
+  },
+  "bookErrors": {
+    "required": "Fill this in",
+    "long": "Too long",
+    "invalid": "Check this",
+    "exists": "A book with this title, year, language and grade exists"
+  },
+  "fileErrors": {
+    "required": "Choose a PDF file",
+    "notPdf": "This is not a PDF file",
+    "broken": "The file is damaged and does not open",
+    "tooLarge": "The file is too large. The limit is {mb} MB",
+    "cut": "The file did not upload completely. Try again"
   }
 }
