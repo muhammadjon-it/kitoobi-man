@@ -52,3 +52,21 @@ export const recoveryRequests = pgTable(
   },
   (table) => [index("recovery_identifier").on(table.identifierHash, table.day), index("recovery_secret").on(table.secretHash)],
 );
+
+// The birth date changes only through a request that an admin or the owner allows.
+export const birthChangeRequests = pgTable(
+  "birth_change_requests",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    oldDate: date("old_date", { mode: "string" }).notNull(),
+    newDate: date("new_date", { mode: "string" }).notNull(),
+    reason: text("reason").notNull(),
+    status: text("status", { enum: ["pending", "approved", "rejected", "applied"] }).notNull().default("pending"),
+    answer: text("answer"),
+    decidedBy: integer("decided_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  // One open request per person, also when two are sent at the same moment.
+  (table) => [uniqueIndex("birth_requests_one_open").on(table.userId).where(sql`${table.status} in ('pending', 'approved')`)],
+);

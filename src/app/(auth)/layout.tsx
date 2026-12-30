@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { currentUser } from "@/server/accounts/current-user";
 import { LanguageSwitch } from "@/ui/language-switch";
 import { LogoMark } from "@/ui/logo";
 import styles from "./auth.module.css";
@@ -19,7 +20,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
       </section>
       <main className={styles.form}>
         <div>
-          <LanguageSwitch />
+          <LanguageSwitch signedIn={!!(await currentUser())} />
           {children}
         </div>
       </main>

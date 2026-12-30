@@ -1,0 +1,42 @@
+{
+  "myData": "My data",
+  "phone": "Phone",
+  "email": "E-mail",
+  "birthDate": "Date of birth",
+  "siteLanguage": "Site language",
+  "languages": {
+    "tg": "Tajik",
+    "ru": "Russian",
+    "en": "English"
+  },
+  "roleAndAge": "{role}, {age} years old",
+  "roles": {
+    "reader": "Reader",
+    "admin": "Admin",
+    "owner": "Owner of the site"
+  },
+  "wrongDate": "Is the date wrong?",
+  "askHint": "Write the right date and the reason. An admin checks it and gives permission.",
+  "rightDate": "Right date",
+  "reason": "Reason",
+  "send": "Send",
+  "pending": "The request is sent: {date}. An admin will check it.",
+  "approved": "Allowed: {date}.",
+  "setDate": "Set the new date",
+  "rejected": "An admin refused the request. Reason:",
+  "alreadyAsked": "You already have a request. Reload the page.",
+  "errors": {
+    "required": "Fill this in",
+    "long": "Too long",
+    "invalid": "Check the date",
+    "future": "The date of birth cannot be in the future",
+    "same": "This is your present date"
+  },
+  "requests": "Birth date requests",
+  "noRequests": "There are no new requests",
+  "allow": "Allow",
+  "refuse": "Refuse",
+  "refuseTitle": "Refuse the request",
+  "refuseReason": "Reason of the refusal",
+  "decidedAlready": "This request has already been answered"
+}

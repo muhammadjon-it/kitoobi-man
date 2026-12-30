@@ -1,7 +1,7 @@
 import type { Language } from "./choose-language";
 
 // One file per area; add the name here when a new area appears.
-export const AREAS = ["common", "auth", "owner", "book"] as const;
+export const AREAS = ["common", "auth", "owner", "book", "profile"] as const;
 
 export async function loadMessages(language: Language): Promise<Record<string, unknown>> {
   const loaded = await Promise.all(

@@ -43,7 +43,7 @@ export function Shell({ children, user, extra = [] }: { children: ReactNode; use
             </Link>
           ))}
         </nav>
-        <LanguageSwitch />
+        <LanguageSwitch signedIn={!!user} />
         {user ? (
           <div className={styles.me}>
             <span>{user.name}</span>

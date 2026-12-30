@@ -10,9 +10,14 @@ export function hasRole(user: { role: Role } | null, needed: Needed): boolean {
   return needed === "admin" ? user.role !== "reader" : user.role === "owner";
 }
 
-async function require(request: Request, needed: Needed): Promise<SessionUser> {
+export async function requireUser(request: Request, needs?: Needed): Promise<SessionUser> {
   const user = await sessionUserOf(request);
-  if (!user) throw new AppError("auth_required", undefined, { needs: needed });
+  if (!user) throw new AppError("auth_required", undefined, needs && { needs });
+  return user;
+}
+
+async function require(request: Request, needed: Needed): Promise<SessionUser> {
+  const user = await requireUser(request, needed);
   if (!hasRole(user, needed)) throw new AppError("forbidden", undefined, { needs: needed });
   return user;
 }
