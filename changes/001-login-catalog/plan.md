@@ -63,7 +63,7 @@ This part also builds the base for the other twelve: the application, the databa
 - [x] T22 — Add the catalogue: list in Tajik alphabet order, search, filters, empty states · AC: 001-AC10, 001-AC11, 001-AC12, 001-AC13, 001-AC14 · files: src/server/catalog/search.ts, src/app/api/books/route.ts, src/app/page.tsx, src/ui/book-card.tsx, src/ui/catalog-filters.tsx, src/server/catalog/search.test.ts, e2e/001-catalog.spec.ts
 - [x] T23 — Let the owner change book data and recount who may open it · AC: 001-AC44, 001-AC32 · files: src/app/api/owner/books/[id]/route.ts, src/app/owner/books/[id]/edit/page.tsx, src/server/catalog/books.test.ts
 - [x] T24 — Add the profile with the birth-date request, and the page where an admin or the owner answers it · AC: 001-AC70, 001-AC71, 001-AC72, 001-AC73, 001-AC75 · files: src/server/accounts/birth-date.ts, src/app/api/me/birth-date/route.ts, src/app/api/me/birth-date/apply/route.ts, src/app/api/admin/birth-requests/route.ts, src/app/profile/page.tsx, src/app/admin/requests/page.tsx, src/server/accounts/birth-date.test.ts
-- [ ] T25 — Walk every screen of this part: 360 px and desktop, Chromium and WebKit, three languages, network failure; prove Must NOT (no file, no password in logs, no personal data in answers) · AC: 001-AC53, 001-AC52, 001-AC15 · files: e2e/001-walk.spec.ts, src/server/must-not.001.test.ts
+- [x] T25 — Walk every screen of this part: 360 px and desktop, Chromium and WebKit, three languages, network failure; prove Must NOT (no file, no password in logs, no personal data in answers) · AC: 001-AC53, 001-AC52, 001-AC15 · files: e2e/001-walk.spec.ts, src/server/must-not.001.test.ts
 
 ## Coverage matrix
 | AC | Task | Proven by |
