@@ -24,6 +24,6 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: false,
     timeout: 180_000,
-    env: { DATABASE_URL: E2E_DATABASE_URL, FILE_DIR: ".data/e2e-files" },
+    env: { DATABASE_URL: E2E_DATABASE_URL, FILE_DIR: ".data/e2e-files", AI_PROVIDER: "off" },
   },
 });

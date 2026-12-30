@@ -15,3 +15,5 @@ Nothing here is needed on the developer's computer; every value has a local defa
 | `SMS_PROVIDER`, `MAIL_PROVIDER` | `outbox` writes messages to `.data/outbox` (not allowed in production) | `outbox` |
 
 Secrets are set in the environment of the server only, never in a file of the repository.
+| `AI_PROVIDER` | `claude` asks Claude for chapters; `off` finds nothing (tests) | `claude` |
+| `ANTHROPIC_API_KEY` | Access to Claude; `ant auth login` also works on your own computer | none |

@@ -16,6 +16,7 @@ import { createSession } from "../accounts/sessions";
 import { SESSION_COOKIE } from "../http";
 import { listBooks } from "./books";
 import { saveEntry } from "./dictionaries";
+import { setQueueForTests } from "../jobs";
 
 let owner = "";
 let textbook = 0;
@@ -56,6 +57,7 @@ describe("uploading a book", () => {
   useTestDb();
   beforeEach(async () => {
     vi.stubEnv("FILE_DIR", mkdtempSync(path.join(tmpdir(), "files-")));
+    setQueueForTests({ send: async () => {} });
     const { userId } = await register({ firstName: "Соҳиб", lastName: "Сайт", birthDate: "1990-01-01", login: "901111111", password: "secret-pass-1", lang: "tg" });
     await getDb().update(users).set({ role: "owner" }).where(eq(users.id, userId));
     owner = `${SESSION_COOKIE}=${await createSession(userId)}`;
@@ -67,6 +69,7 @@ describe("uploading a book", () => {
   });
   afterEach(() => {
     vi.unstubAllEnvs();
+    setQueueForTests(null);
   });
 
   it("[001-AC30] saves an uploaded PDF as a draft with a cover from its first page", async () => {

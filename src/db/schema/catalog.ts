@@ -64,6 +64,31 @@ export const bookVersions = pgTable(
     note: text("note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    // What became of asking AI for the chapters of this file.
+    chaptersState: text("chapters_state", { enum: ["waiting", "found", "nothing", "failed"] }).notNull().default("waiting"),
   },
   (table) => [uniqueIndex("book_versions_n").on(table.bookId, table.n)],
+);
+
+// Readers see the last confirmed set; edits go to a draft (D8).
+export const chapterSets = pgTable(
+  "chapter_sets",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    versionId: integer("version_id").notNull().references(() => bookVersions.id, { onDelete: "cascade" }),
+    status: text("status", { enum: ["draft", "confirmed"] }).notNull(),
+  },
+  (table) => [uniqueIndex("chapter_sets_one").on(table.versionId, table.status)],
+);
+
+export const chapters = pgTable(
+  "chapters",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    setId: integer("set_id").notNull().references(() => chapterSets.id, { onDelete: "cascade" }),
+    n: integer("n").notNull(),
+    title: text("title").notNull(),
+    startPage: integer("start_page").notNull(),
+  },
+  (table) => [uniqueIndex("chapters_n").on(table.setId, table.n)],
 );

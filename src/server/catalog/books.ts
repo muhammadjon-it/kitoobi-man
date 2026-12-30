@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { bookVersions, books } from "@/db/schema";
 import { AppError } from "../errors";
+import { requestChapters } from "../ai/find-chapters";
 import { checkBook, type BookInput } from "./book-rules";
 import { findUpload } from "./uploads";
 
@@ -19,10 +20,11 @@ export async function createBook(input: BookInput & { uploadId: string }): Promi
     if (!book) return null;
     const [version] = await tx.insert(bookVersions).values({ bookId: book.id, n: 1, ...upload }).returning({ id: bookVersions.id });
     await tx.update(books).set({ currentVersionId: version!.id }).where(eq(books.id, book.id));
-    return book.id;
+    return { id: book.id, versionId: version!.id };
   });
   if (id === null) throw await existing(row.dedupeKey);
-  return { id };
+  await requestChapters(id.versionId);
+  return { id: id.id };
 }
 
 const view = {
