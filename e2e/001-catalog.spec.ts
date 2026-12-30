@@ -96,6 +96,23 @@ test("[001-AC13] says that nothing was found and resets the search", async ({ pa
   await expect(page.getByRole("searchbox")).toHaveValue("");
 });
 
+test("[001-AC12] keeps the search and the filters when the address is opened again", async ({ page }) => {
+  await emptyCatalogue();
+  const { title } = await publishedBook({ age: "12" });
+  await publishedBook({ age: "16" });
+  await inEnglish(page);
+  await page.goto("/");
+  await page.getByLabel("Age", { exact: true }).selectOption("12");
+  await expect(page).toHaveURL("/?age=12");
+  await page.reload();
+  await expect(page.getByLabel("Age", { exact: true })).toHaveValue("12");
+  await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading") })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await page.goto("/?q=no-such-book");
+  await expect(page.getByRole("searchbox")).toHaveValue("no-such-book");
+  await expect(page.getByRole("heading", { name: "Nothing was found" })).toBeVisible();
+});
+
 test("[001-AC14] tells readers that books come soon and offers the owner the first upload", async ({ page }) => {
   await emptyCatalogue();
   await inEnglish(page);
