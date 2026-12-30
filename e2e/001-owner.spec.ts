@@ -139,3 +139,21 @@ test("[001-AC37] publishes a book with confirmed chapters and permission", async
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("· In the catalogue")).toBeVisible();
 });
+
+test("[001-AC40] keeps the old version for readers until the chapters of the new one are confirmed", async ({ page }) => {
+  await signedIn(page, "owner");
+  await uploadDraft(page, `Версия ${Date.now()}`);
+  await confirmChapters(page);
+  await page.getByLabel("PDF file").setInputFiles({ name: "new.pdf", mimeType: "application/pdf", buffer: makePdf(["New", "Two", "Three", "Four", "Five"]) });
+  await expect(page.getByText("File uploaded: 5 pages")).toBeVisible();
+  await page.getByRole("button", { name: "Add version" }).click();
+  await expect(page.getByText("Write what has changed")).toBeVisible();
+  await page.getByLabel("What has changed").fill("Three mistakes corrected");
+  await page.getByRole("button", { name: "Add version" }).click();
+  await expect(page.getByText("Readers see it after you confirm its chapters")).toBeVisible();
+  await expectNoSideScroll(page);
+  await confirmChapters(page);
+  await expect(page.getByText("Readers see it after you confirm its chapters")).toHaveCount(0);
+  await expect(page.getByText("Three mistakes corrected")).toBeVisible();
+  await expect(page.getByText("First version")).toBeVisible();
+});
