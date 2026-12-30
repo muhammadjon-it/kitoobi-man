@@ -10,7 +10,12 @@ let dummy: Promise<string> | undefined;
 
 /** Only a path on our own site; anything else goes to the front page. */
 export function safeNext(next: unknown): string {
-  return typeof next === "string" && /^\/(?![/\\])/.test(next) ? next : "/";
+  if (typeof next !== "string" || !next.startsWith("/")) return "/";
+  // Read as a browser reads it: "/\\evil", "//evil" and "/<tab>/evil" are all addresses of another site.
+  const own = "http://own.invalid";
+  const url = URL.canParse(next, own) ? new URL(next, own) : null;
+  if (url?.origin !== own || url.pathname.startsWith("//")) return "/";
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 export async function login(input: { login: string; password: string }): Promise<{ userId: number; lang: string }> {

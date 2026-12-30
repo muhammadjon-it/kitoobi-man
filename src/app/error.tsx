@@ -2,10 +2,10 @@
 
 import { ErrorState } from "@/ui/states";
 
-export default function ErrorPage({ reset }: { reset: () => void }) {
+export default function ErrorPage({ retry }: { retry: () => void }) {
   return (
     <main style={{ padding: 20 }}>
-      <ErrorState onRetry={reset} />
+      <ErrorState onRetry={retry} />
     </main>
   );
 }

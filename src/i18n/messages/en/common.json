@@ -17,5 +17,6 @@
   "adminOnly": "This page is for admins and the owner",
   "ownerSection": "Owner",
   "adminSection": "Admin",
-  "admins": "Admins"
+  "admins": "Admins",
+  "noConnection": "Check the internet and try again."
 }

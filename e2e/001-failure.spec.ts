@@ -97,7 +97,7 @@ test("[001-AC15] shows a clear failure with retry on every page", async ({ page 
       await sql("alter table categories_away rename to categories");
     }
     await page.getByRole("button", { name: "Try again" }).click();
-    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
   };
   await broken("/", "Catalogue");
   await broken(`/books/${id}`, title);
