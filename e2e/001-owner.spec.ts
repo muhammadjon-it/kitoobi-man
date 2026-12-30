@@ -113,3 +113,29 @@ test("[001-AC36] saves edits, refuses a page outside the book and shows readers 
   await page.getByRole("button", { name: "The chapters are right" }).click();
   await expect(page.getByText("Chapters confirmed")).toBeVisible();
 });
+
+async function confirmChapters(page: Page) {
+  await page.getByRole("button", { name: "Add chapter" }).click();
+  await page.getByLabel("Title of chapter 1").fill("Якум");
+  await page.getByLabel("Page of chapter 1").fill("1");
+  await page.getByRole("button", { name: "The chapters are right" }).click();
+  await expect(page.getByText("Chapters confirmed")).toBeVisible();
+}
+
+test("[001-AC37] publishes a book with confirmed chapters and permission", async ({ page }) => {
+  await signedIn(page, "owner");
+  await uploadDraft(page, `Нашр ${Date.now()}`);
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByText("Confirm the chapters first")).toBeVisible();
+  await expect(page.getByText("Tick that the book is allowed")).toBeVisible();
+  await expectNoSideScroll(page);
+
+  await confirmChapters(page);
+  await page.getByLabel("There is permission for this book").check();
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByText("· In the catalogue")).toBeVisible();
+  await page.getByRole("button", { name: "Hide" }).click();
+  await expect(page.getByText("· Hidden")).toBeVisible();
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByText("· In the catalogue")).toBeVisible();
+});
