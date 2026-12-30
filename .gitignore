@@ -1,2 +1,10 @@
 .workflow/local/
 node_modules/
+.next/
+.data/
+.env
+.env.*
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
