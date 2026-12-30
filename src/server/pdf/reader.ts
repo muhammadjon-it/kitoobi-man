@@ -10,6 +10,8 @@ export type Pdf = {
   /** Fails when a page cannot be opened. */
   check(): Promise<void>;
   image(page: number, width: number): Promise<Buffer>;
+  /** The raw text of a page, one line per line of the page. */
+  text(page: number): Promise<string>;
   close(): Promise<void>;
 };
 
@@ -35,6 +37,12 @@ export async function openPdf(data: Uint8Array): Promise<Pdf> {
       await page.render({ canvas: canvas as unknown as HTMLCanvasElement, viewport }).promise;
       page.cleanup();
       return sharp(canvas.toBuffer("image/png")).resize({ width }).webp({ quality: 80 }).toBuffer();
+    },
+    async text(n) {
+      const page = await document.getPage(n);
+      const content = await page.getTextContent();
+      page.cleanup();
+      return content.items.map((item) => ("str" in item ? item.str + (item.hasEOL ? "\n" : "") : "")).join("");
     },
     close: () => task.destroy(),
   };
