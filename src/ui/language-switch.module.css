@@ -1,0 +1,21 @@
+.group {
+  display: flex;
+  gap: 4px;
+}
+
+.group button {
+  min-width: 44px;
+  min-height: 40px;
+  border: 0;
+  background: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mut);
+  cursor: pointer;
+}
+
+.group button[aria-pressed="true"] {
+  background: var(--pale);
+  color: var(--navy);
+}

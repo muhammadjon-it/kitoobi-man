@@ -1,0 +1,16 @@
+{
+  "appName": "Kitobi man",
+  "catalog": "Catalogue",
+  "language": "Site language",
+  "menu": "Menu",
+  "close": "Close",
+  "retry": "Try again",
+  "loadFailed": "The page did not load",
+  "sendFailed": "Not sent. Check the connection or the service and try again.",
+  "notFound": "Page not found",
+  "toCatalog": "To the catalogue",
+  "signIn": "Sign in",
+  "signUp": "Sign up",
+  "signOut": "Sign out",
+  "profile": "My profile"
+}
