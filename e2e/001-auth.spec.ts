@@ -26,3 +26,30 @@ test("[001-AC25] tells a reader under 18 about closed books and the parent link"
   await expect(page.getByText("parental control arrives")).toBeVisible();
   await expectNoSideScroll(page);
 });
+
+test("[001-AC5] signs in with phone or e-mail and returns to the previous page", async ({ page }) => {
+  const login = unique();
+  await register(page, login, "2000-01-01");
+  await expect(page.getByRole("heading", { name: "Catalogue" })).toBeVisible();
+  await page.context().clearCookies({ name: "sid" });
+
+  await page.goto("/login?next=%2Fregister");
+  await page.getByLabel("Phone or e-mail").fill(login);
+  await page.getByLabel("Password").fill("secret-pass-1");
+  await expectNoSideScroll(page);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/register");
+});
+
+test("[001-AC7] remembers the person after the browser is closed and forgets after sign-out", async ({ page, context, isMobile }) => {
+  await register(page, unique(), "2000-01-01");
+  await expect(page.getByRole("heading", { name: "Catalogue" })).toBeVisible();
+  const session = (await context.cookies()).find((cookie) => cookie.name === "sid");
+  expect(session!.expires).toBeGreaterThan(Date.now() / 1000 + 360 * 24 * 60 * 60);
+
+  const menu = page.getByRole("button", { name: "Menu" });
+  if (isMobile || (await menu.isVisible())) await menu.click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("link", { name: "Sign in", includeHidden: true })).toBeAttached();
+  expect((await context.cookies()).find((cookie) => cookie.name === "sid")).toBeUndefined();
+});
