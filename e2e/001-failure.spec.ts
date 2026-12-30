@@ -63,7 +63,8 @@ test("[001-AC15] keeps the typed values and offers a retry on the forms of the o
   await page.getByLabel("Title").fill(`${title} 2`);
   await failsThenRetries(page, "Save", () => expect(page.getByLabel("Title")).toHaveValue(`${title} 2`));
 
-  await page.goto(`/owner/books/${id}`);
+  // The site itself goes back to the book after the save.
+  await expect(page).toHaveURL(`/owner/books/${id}`);
   await page.getByLabel("Title of chapter 1").fill("Боби нав");
   await failsThenRetries(page, "Save", () => expect(page.getByLabel("Title of chapter 1")).toHaveValue("Боби нав"));
   await failsThenRetries(page, "Hide", async () => {});
