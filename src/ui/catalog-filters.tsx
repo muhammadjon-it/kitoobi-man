@@ -4,10 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { Dictionaries } from "./book-form";
 import styles from "./catalogue.module.css";
+import type { FilterValues } from "./filter-values";
 import { nameIn } from "./names";
-
-export type FilterValues = Record<"q" | "category" | "grade" | "subject" | "lang" | "age", string>;
-export const NO_FILTERS: FilterValues = { q: "", category: "", grade: "", subject: "", lang: "", age: "" };
 
 export function CatalogFilters({ values, dictionaries, onChange }: { values: FilterValues; dictionaries: Dictionaries; onChange: (values: FilterValues) => void }) {
   const t = useTranslations("book");

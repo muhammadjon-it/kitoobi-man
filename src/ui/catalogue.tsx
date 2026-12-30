@@ -7,8 +7,9 @@ import { callApi } from "./api";
 import { BookCard } from "./book-card";
 import type { Dictionaries } from "./book-form";
 import { Button, ButtonLink } from "./button";
-import { CatalogFilters, NO_FILTERS, type FilterValues } from "./catalog-filters";
+import { CatalogFilters } from "./catalog-filters";
 import styles from "./catalogue.module.css";
+import { NO_FILTERS, type FilterValues } from "./filter-values";
 import { EmptyState, ErrorState } from "./states";
 
 type Found = { books: Card[]; empty: boolean };

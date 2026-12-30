@@ -4,7 +4,7 @@ import { listDictionaries } from "@/server/catalog/dictionaries";
 import { searchBooks } from "@/server/catalog/search";
 import { AppShell } from "@/ui/app-shell";
 import { Catalogue } from "@/ui/catalogue";
-import { NO_FILTERS, type FilterValues } from "@/ui/catalog-filters";
+import { NO_FILTERS, type FilterValues } from "@/ui/filter-values";
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = await searchParams;
