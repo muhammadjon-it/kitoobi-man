@@ -1,0 +1,287 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-29T12:00:00Z"
+ },
+ "title": "Китоби ман: дизайн",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [
+  {
+   "id": "web",
+   "name": "Веб дар компютер"
+  },
+  {
+   "id": "phone",
+   "name": "Веб дар телефон"
+  },
+  {
+   "id": "app",
+   "name": "Барномаи мобилӣ"
+  },
+  {
+   "id": "all",
+   "name": "Ҳама якҷоя"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3249,
+   "title": "Саҳифаи асосӣ",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Catalog.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1388,
+   "title": "Каталог",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Book.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1094,
+   "title": "Саҳифаи китоб",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Login.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Даромадан",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Register.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Сабти ном",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Profile.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Профил",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Owner.dc.html": {
+   "x": 9120,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Соҳиб: илова кардани китоб",
+   "page": "web",
+   "is_interactive": true
+  },
+  "PhoneHome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 3938,
+   "title": "Асосӣ",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneCatalog.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 2392,
+   "title": "Каталог",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneBook.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1696,
+   "title": "Китоб",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneLogin.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 715,
+   "title": "Даромадан",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneRegister.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 977,
+   "title": "Сабти ном",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Recover.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 566,
+   "title": "Рамз аз SMS",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneProfile.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 931,
+   "title": "Профил",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "AppStart.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Оғоз",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppHome.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Асосӣ",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppSearch.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Каталог",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppBook.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Китоб",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppLocked.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Китоби қулф",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppSaved.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Захира",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppProfile.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Профил",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "All.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 2560,
+   "h": 6322,
+   "title": "Ҳама якҷоя",
+   "page": "all",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Catalog.dc.html",
+  "Book.dc.html",
+  "Login.dc.html",
+  "Register.dc.html",
+  "Profile.dc.html",
+  "Owner.dc.html",
+  "PhoneHome.dc.html",
+  "PhoneCatalog.dc.html",
+  "PhoneBook.dc.html",
+  "PhoneLogin.dc.html",
+  "PhoneRegister.dc.html",
+  "Recover.dc.html",
+  "PhoneProfile.dc.html",
+  "AppStart.dc.html",
+  "AppHome.dc.html",
+  "AppSearch.dc.html",
+  "AppBook.dc.html",
+  "AppLocked.dc.html",
+  "AppSaved.dc.html",
+  "AppProfile.dc.html",
+  "All.dc.html"
+ ],
+ "notes": {
+  "n-web": {
+   "x": 0,
+   "y": -320,
+   "text": "Веб дар компютер",
+   "kind": "title1",
+   "maxW": 10560,
+   "page": "web"
+  },
+  "n-phone": {
+   "x": 0,
+   "y": -320,
+   "text": "Веб дар телефон",
+   "kind": "title1",
+   "maxW": 3210,
+   "page": "phone"
+  },
+  "n-app": {
+   "x": 0,
+   "y": -320,
+   "text": "Барномаи мобилӣ",
+   "kind": "title1",
+   "maxW": 3210,
+   "page": "app"
+  }
+ },
+ "designSystems": []
+}

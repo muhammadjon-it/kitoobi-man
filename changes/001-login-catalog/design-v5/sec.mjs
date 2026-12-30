@@ -1,0 +1,2 @@
+import {chromium} from 'file:///D:/kitobi-man/node_modules/playwright/index.mjs';const b=await chromium.launch();
+for(const [k,w] of [['Main',1440],['PhoneHome',390]]){const p=await b.newPage({viewport:{width:w,height:844}});await p.goto('file:///'+process.cwd().replace(/\\/g,'/')+`/prev/${k}.html`);console.log(k,await p.evaluate(()=>[...document.querySelectorAll('.r section')].map(s=>s.className+' '+s.offsetHeight+' pad '+getComputedStyle(s).paddingTop).join('; ')))}await b.close();

@@ -1,0 +1,2 @@
+import {chromium} from 'file:///D:/kitobi-man/node_modules/playwright/index.mjs';const b=await chromium.launch();
+for(const k of ['All','AllPhone','AllApp']){const p=await b.newPage({viewport:{width:2560,height:1000},deviceScaleFactor:1.5});await p.goto('file:///'+process.cwd().replace(/\\/g,'/')+`/prev/${k}.html`);await p.locator('.r h2').locator('xpath=../following-sibling::div').screenshot({path:`out/sh-${k}.png`});await p.close()}await b.close();

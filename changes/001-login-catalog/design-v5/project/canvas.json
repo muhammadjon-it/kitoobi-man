@@ -1,0 +1,1530 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-29T12:00:00Z"
+ },
+ "title": "Китоби ман: дизайн",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [
+  {
+   "id": "web",
+   "name": "Веб дар компютер"
+  },
+  {
+   "id": "phone",
+   "name": "Веб дар телефон"
+  },
+  {
+   "id": "app",
+   "name": "Барномаи мобилӣ"
+  },
+  {
+   "id": "all",
+   "name": "Ҳама якҷоя"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 7931,
+   "title": "Саҳифаи асосӣ",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Login.dc.html": {
+   "x": 1640,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Вуруд",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Register.dc.html": {
+   "x": 3160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Сабти ном",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Recover.dc.html": {
+   "x": 4680,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Пароли нав",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Home.dc.html": {
+   "x": 1640,
+   "y": 1340,
+   "w": 1440,
+   "h": 997,
+   "title": "Китобҳои ман",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Catalog.dc.html": {
+   "x": 3160,
+   "y": 1340,
+   "w": 1440,
+   "h": 1374,
+   "title": "Каталог",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Book.dc.html": {
+   "x": 4680,
+   "y": 1340,
+   "w": 1440,
+   "h": 1108,
+   "title": "Саҳифаи китоб",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Reader.dc.html": {
+   "x": 6200,
+   "y": 1340,
+   "w": 1440,
+   "h": 900,
+   "title": "Хондан: варақзанӣ",
+   "page": "web",
+   "is_interactive": true
+  },
+  "ReaderNight.dc.html": {
+   "x": 7720,
+   "y": 1340,
+   "w": 1440,
+   "h": 900,
+   "title": "Хондан: худгард ва шабона",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Listen.dc.html": {
+   "x": 9240,
+   "y": 1340,
+   "w": 1440,
+   "h": 900,
+   "title": "Гӯш кардан",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Translate.dc.html": {
+   "x": 10760,
+   "y": 1340,
+   "w": 1440,
+   "h": 900,
+   "title": "Тарҷума",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Notes.dc.html": {
+   "x": 12280,
+   "y": 1340,
+   "w": 1440,
+   "h": 900,
+   "title": "Дафтари иқтибос",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Learn.dc.html": {
+   "x": 1640,
+   "y": 3154,
+   "w": 1440,
+   "h": 900,
+   "title": "Омӯзиш",
+   "page": "web",
+   "is_interactive": true
+  },
+  "AI.dc.html": {
+   "x": 3160,
+   "y": 3154,
+   "w": 1440,
+   "h": 900,
+   "title": "Устоди AI",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Photo.dc.html": {
+   "x": 4680,
+   "y": 3154,
+   "w": 1440,
+   "h": 900,
+   "title": "Акси масъала",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Quiz.dc.html": {
+   "x": 6200,
+   "y": 3154,
+   "w": 1440,
+   "h": 900,
+   "title": "Викторина ва интихоби тест",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Test.dc.html": {
+   "x": 7720,
+   "y": 3154,
+   "w": 1440,
+   "h": 900,
+   "title": "Тест",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Result.dc.html": {
+   "x": 9240,
+   "y": 3154,
+   "w": 1440,
+   "h": 900,
+   "title": "Натиҷаи тест",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Exam.dc.html": {
+   "x": 10760,
+   "y": 3154,
+   "w": 1440,
+   "h": 900,
+   "title": "Омодагӣ ба имтиҳон",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Lang.dc.html": {
+   "x": 12280,
+   "y": 3154,
+   "w": 1440,
+   "h": 900,
+   "title": "Омӯзиши забон",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Video.dc.html": {
+   "x": 13800,
+   "y": 3154,
+   "w": 1440,
+   "h": 900,
+   "title": "Видеодарсҳо",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Rating.dc.html": {
+   "x": 1640,
+   "y": 4494,
+   "w": 1440,
+   "h": 900,
+   "title": "Рейтинг",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Duel.dc.html": {
+   "x": 3160,
+   "y": 4494,
+   "w": 1440,
+   "h": 900,
+   "title": "Дуэл",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Month.dc.html": {
+   "x": 4680,
+   "y": 4494,
+   "w": 1440,
+   "h": 900,
+   "title": "Китоби моҳ",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Clubs.dc.html": {
+   "x": 6200,
+   "y": 4494,
+   "w": 1440,
+   "h": 1225,
+   "title": "Клубҳо",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Tree.dc.html": {
+   "x": 7720,
+   "y": 4494,
+   "w": 1440,
+   "h": 900,
+   "title": "Дарахти дониш",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Year.dc.html": {
+   "x": 9240,
+   "y": 4494,
+   "w": 1440,
+   "h": 900,
+   "title": "Натиҷаи сол",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Market.dc.html": {
+   "x": 1640,
+   "y": 6159,
+   "w": 1440,
+   "h": 963,
+   "title": "Бозори китоб",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Ad.dc.html": {
+   "x": 3160,
+   "y": 6159,
+   "w": 1440,
+   "h": 900,
+   "title": "Эълон",
+   "page": "web",
+   "is_interactive": true
+  },
+  "NewAd.dc.html": {
+   "x": 4680,
+   "y": 6159,
+   "w": 1440,
+   "h": 900,
+   "title": "Эълони нав",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Travel.dc.html": {
+   "x": 6200,
+   "y": 6159,
+   "w": 1440,
+   "h": 900,
+   "title": "Китоби мусофир",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Buy.dc.html": {
+   "x": 7720,
+   "y": 6159,
+   "w": 1440,
+   "h": 900,
+   "title": "Харид бо чек",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Link.dc.html": {
+   "x": 1640,
+   "y": 7562,
+   "w": 1440,
+   "h": 950,
+   "title": "Пайваст бо рамз",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Parent.dc.html": {
+   "x": 3160,
+   "y": 7562,
+   "w": 1440,
+   "h": 1233,
+   "title": "Фарзандон",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Access.dc.html": {
+   "x": 4680,
+   "y": 7562,
+   "w": 1440,
+   "h": 900,
+   "title": "Иҷозати китобҳо",
+   "page": "web",
+   "is_interactive": true
+  },
+  "ChildChat.dc.html": {
+   "x": 6200,
+   "y": 7562,
+   "w": 1440,
+   "h": 900,
+   "title": "Гуфтугӯ бо AI",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Family.dc.html": {
+   "x": 7720,
+   "y": 7562,
+   "w": 1440,
+   "h": 900,
+   "title": "Оила мехонад",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Report.dc.html": {
+   "x": 9240,
+   "y": 7562,
+   "w": 1440,
+   "h": 807,
+   "title": "Ҳисобот бо линк",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Profile.dc.html": {
+   "x": 1640,
+   "y": 9235,
+   "w": 1440,
+   "h": 900,
+   "title": "Профили ман",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Notices.dc.html": {
+   "x": 3160,
+   "y": 9235,
+   "w": 1440,
+   "h": 900,
+   "title": "Огоҳиҳо",
+   "page": "web",
+   "is_interactive": true
+  },
+  "States.dc.html": {
+   "x": 4680,
+   "y": 9235,
+   "w": 1440,
+   "h": 900,
+   "title": "Ҳолатҳои махсус",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Owner.dc.html": {
+   "x": 1640,
+   "y": 10575,
+   "w": 1440,
+   "h": 900,
+   "title": "Китоби нав",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Receipts.dc.html": {
+   "x": 3160,
+   "y": 10575,
+   "w": 1440,
+   "h": 981,
+   "title": "Чекҳо",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Media.dc.html": {
+   "x": 4680,
+   "y": 10575,
+   "w": 1440,
+   "h": 900,
+   "title": "Аудио ва видео",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Complaints.dc.html": {
+   "x": 6200,
+   "y": 10575,
+   "w": 1440,
+   "h": 900,
+   "title": "Шикоятҳо",
+   "page": "web",
+   "is_interactive": true
+  },
+  "Admins.dc.html": {
+   "x": 7720,
+   "y": 10575,
+   "w": 1440,
+   "h": 900,
+   "title": "Админҳо",
+   "page": "web",
+   "is_interactive": true
+  },
+  "PhoneHome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 7934,
+   "title": "Саҳифаи асосӣ",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneLogin.dc.html": {
+   "x": 590,
+   "y": 0,
+   "w": 390,
+   "h": 715,
+   "title": "Вуруд",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneRegister.dc.html": {
+   "x": 1060,
+   "y": 0,
+   "w": 390,
+   "h": 977,
+   "title": "Сабти ном",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneRecover.dc.html": {
+   "x": 1530,
+   "y": 0,
+   "w": 390,
+   "h": 741,
+   "title": "Пароли нав",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneMenu.dc.html": {
+   "x": 2000,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Меню",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneMy.dc.html": {
+   "x": 590,
+   "y": 1417,
+   "w": 390,
+   "h": 1479,
+   "title": "Китобҳои ман",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneCatalog.dc.html": {
+   "x": 1060,
+   "y": 1417,
+   "w": 390,
+   "h": 2378,
+   "title": "Каталог",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneBook.dc.html": {
+   "x": 1530,
+   "y": 1417,
+   "w": 390,
+   "h": 2056,
+   "title": "Саҳифаи китоб",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneReader.dc.html": {
+   "x": 2000,
+   "y": 1417,
+   "w": 390,
+   "h": 844,
+   "title": "Хондан: варақзанӣ",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneReaderNight.dc.html": {
+   "x": 2470,
+   "y": 1417,
+   "w": 390,
+   "h": 1007,
+   "title": "Хондан: худгард ва шабона",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneListen.dc.html": {
+   "x": 2940,
+   "y": 1417,
+   "w": 390,
+   "h": 1454,
+   "title": "Гӯш кардан",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneTranslate.dc.html": {
+   "x": 3410,
+   "y": 1417,
+   "w": 390,
+   "h": 1250,
+   "title": "Тарҷума",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneNotes.dc.html": {
+   "x": 3880,
+   "y": 1417,
+   "w": 390,
+   "h": 1034,
+   "title": "Дафтари иқтибос",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneLearn.dc.html": {
+   "x": 590,
+   "y": 4235,
+   "w": 390,
+   "h": 1040,
+   "title": "Омӯзиш",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneAI.dc.html": {
+   "x": 1060,
+   "y": 4235,
+   "w": 390,
+   "h": 1740,
+   "title": "Устоди AI",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhonePhoto.dc.html": {
+   "x": 1530,
+   "y": 4235,
+   "w": 390,
+   "h": 1138,
+   "title": "Акси масъала",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneQuiz.dc.html": {
+   "x": 2000,
+   "y": 4235,
+   "w": 390,
+   "h": 1328,
+   "title": "Викторина ва интихоби тест",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneTest.dc.html": {
+   "x": 2470,
+   "y": 4235,
+   "w": 390,
+   "h": 1124,
+   "title": "Тест",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneResult.dc.html": {
+   "x": 2940,
+   "y": 4235,
+   "w": 390,
+   "h": 1115,
+   "title": "Натиҷаи тест",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneExam.dc.html": {
+   "x": 3410,
+   "y": 4235,
+   "w": 390,
+   "h": 1439,
+   "title": "Омодагӣ ба имтиҳон",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneLang.dc.html": {
+   "x": 3880,
+   "y": 4235,
+   "w": 390,
+   "h": 1329,
+   "title": "Омӯзиши забон",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneVideo.dc.html": {
+   "x": 4350,
+   "y": 4235,
+   "w": 390,
+   "h": 1073,
+   "title": "Видеодарсҳо",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneRating.dc.html": {
+   "x": 590,
+   "y": 6415,
+   "w": 390,
+   "h": 1173,
+   "title": "Рейтинг",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneDuel.dc.html": {
+   "x": 1060,
+   "y": 6415,
+   "w": 390,
+   "h": 1387,
+   "title": "Дуэл",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneMonth.dc.html": {
+   "x": 1530,
+   "y": 6415,
+   "w": 390,
+   "h": 1376,
+   "title": "Китоби моҳ",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneClubs.dc.html": {
+   "x": 2000,
+   "y": 6415,
+   "w": 390,
+   "h": 2060,
+   "title": "Клубҳо",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneTree.dc.html": {
+   "x": 2470,
+   "y": 6415,
+   "w": 390,
+   "h": 1254,
+   "title": "Дарахти дониш",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneYear.dc.html": {
+   "x": 2940,
+   "y": 6415,
+   "w": 390,
+   "h": 1012,
+   "title": "Натиҷаи сол",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneMarket.dc.html": {
+   "x": 590,
+   "y": 8915,
+   "w": 390,
+   "h": 1607,
+   "title": "Бозори китоб",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneAd.dc.html": {
+   "x": 1060,
+   "y": 8915,
+   "w": 390,
+   "h": 1200,
+   "title": "Эълон",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneNewAd.dc.html": {
+   "x": 1530,
+   "y": 8915,
+   "w": 390,
+   "h": 1264,
+   "title": "Эълони нав",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneTravel.dc.html": {
+   "x": 2000,
+   "y": 8915,
+   "w": 390,
+   "h": 1273,
+   "title": "Китоби мусофир",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneBuy.dc.html": {
+   "x": 2470,
+   "y": 8915,
+   "w": 390,
+   "h": 1391,
+   "title": "Харид бо чек",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneLink.dc.html": {
+   "x": 590,
+   "y": 10962,
+   "w": 390,
+   "h": 1463,
+   "title": "Пайваст бо рамз",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneParent.dc.html": {
+   "x": 1060,
+   "y": 10962,
+   "w": 390,
+   "h": 2008,
+   "title": "Фарзандон",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneAccess.dc.html": {
+   "x": 1530,
+   "y": 10962,
+   "w": 390,
+   "h": 1001,
+   "title": "Иҷозати китобҳо",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneChildChat.dc.html": {
+   "x": 2000,
+   "y": 10962,
+   "w": 390,
+   "h": 1064,
+   "title": "Гуфтугӯ бо AI",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneFamily.dc.html": {
+   "x": 2470,
+   "y": 10962,
+   "w": 390,
+   "h": 1217,
+   "title": "Оила мехонад",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneReport.dc.html": {
+   "x": 2940,
+   "y": 10962,
+   "w": 390,
+   "h": 1014,
+   "title": "Ҳисобот бо линк",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneProfile.dc.html": {
+   "x": 590,
+   "y": 13410,
+   "w": 390,
+   "h": 1188,
+   "title": "Профили ман",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneNotices.dc.html": {
+   "x": 1060,
+   "y": 13410,
+   "w": 390,
+   "h": 1115,
+   "title": "Огоҳиҳо",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneStates.dc.html": {
+   "x": 1530,
+   "y": 13410,
+   "w": 390,
+   "h": 1872,
+   "title": "Ҳолатҳои махсус",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneOwner.dc.html": {
+   "x": 590,
+   "y": 15722,
+   "w": 390,
+   "h": 1522,
+   "title": "Китоби нав",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneReceipts.dc.html": {
+   "x": 1060,
+   "y": 15722,
+   "w": 390,
+   "h": 1212,
+   "title": "Чекҳо",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneMedia.dc.html": {
+   "x": 1530,
+   "y": 15722,
+   "w": 390,
+   "h": 1435,
+   "title": "Аудио ва видео",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneComplaints.dc.html": {
+   "x": 2000,
+   "y": 15722,
+   "w": 390,
+   "h": 916,
+   "title": "Шикоятҳо",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "PhoneAdmins.dc.html": {
+   "x": 2470,
+   "y": 15722,
+   "w": 390,
+   "h": 800,
+   "title": "Админҳо",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "AppStart.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Вуруд",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppHome.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Китобҳои ман",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppSearch.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Каталог",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppBook.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Саҳифаи китоб",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppLocked.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Китоби қулф",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppReader.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Хондан",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppNight.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Шабона ва худгард",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppListen.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 1486,
+   "title": "Гӯш кардан",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppNotes.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 1094,
+   "title": "Дафтари иқтибос",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppSaved.dc.html": {
+   "x": 4230,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Захира, бе интернет",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppLearn.dc.html": {
+   "x": 0,
+   "y": 1926,
+   "w": 390,
+   "h": 1100,
+   "title": "Омӯзиш",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppAI.dc.html": {
+   "x": 470,
+   "y": 1926,
+   "w": 390,
+   "h": 844,
+   "title": "Устоди AI",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppPhoto.dc.html": {
+   "x": 940,
+   "y": 1926,
+   "w": 390,
+   "h": 1184,
+   "title": "Акси масъала",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppQuiz.dc.html": {
+   "x": 1410,
+   "y": 1926,
+   "w": 390,
+   "h": 1346,
+   "title": "Викторина",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppTest.dc.html": {
+   "x": 1880,
+   "y": 1926,
+   "w": 390,
+   "h": 844,
+   "title": "Тест",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppResult.dc.html": {
+   "x": 2350,
+   "y": 1926,
+   "w": 390,
+   "h": 1147,
+   "title": "Натиҷа",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppExam.dc.html": {
+   "x": 2820,
+   "y": 1926,
+   "w": 390,
+   "h": 1453,
+   "title": "Омодагӣ ба имтиҳон",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppLang.dc.html": {
+   "x": 3290,
+   "y": 1926,
+   "w": 390,
+   "h": 1347,
+   "title": "Омӯзиши забон",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppVideo.dc.html": {
+   "x": 3760,
+   "y": 1926,
+   "w": 390,
+   "h": 1116,
+   "title": "Видеодарсҳо",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppRating.dc.html": {
+   "x": 0,
+   "y": 3819,
+   "w": 390,
+   "h": 1233,
+   "title": "Рейтинг",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppDuel.dc.html": {
+   "x": 470,
+   "y": 3819,
+   "w": 390,
+   "h": 1405,
+   "title": "Дуэл",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppMonth.dc.html": {
+   "x": 940,
+   "y": 3819,
+   "w": 390,
+   "h": 1408,
+   "title": "Китоби моҳ",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppClubs.dc.html": {
+   "x": 1410,
+   "y": 3819,
+   "w": 390,
+   "h": 871,
+   "title": "Клубҳо",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppTree.dc.html": {
+   "x": 1880,
+   "y": 3819,
+   "w": 390,
+   "h": 1272,
+   "title": "Дарахти дониш",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppYear.dc.html": {
+   "x": 2350,
+   "y": 3819,
+   "w": 390,
+   "h": 992,
+   "title": "Натиҷаи сол",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppMarket.dc.html": {
+   "x": 0,
+   "y": 5667,
+   "w": 390,
+   "h": 1618,
+   "title": "Бозори китоб",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppAd.dc.html": {
+   "x": 470,
+   "y": 5667,
+   "w": 390,
+   "h": 1238,
+   "title": "Эълон",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppTravel.dc.html": {
+   "x": 940,
+   "y": 5667,
+   "w": 390,
+   "h": 1273,
+   "title": "Китоби мусофир",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppBuy.dc.html": {
+   "x": 1410,
+   "y": 5667,
+   "w": 390,
+   "h": 1423,
+   "title": "Харид бо чек",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppParent.dc.html": {
+   "x": 1880,
+   "y": 5667,
+   "w": 390,
+   "h": 870,
+   "title": "Волидон",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppAccess.dc.html": {
+   "x": 2350,
+   "y": 5667,
+   "w": 390,
+   "h": 1033,
+   "title": "Иҷозати китобҳо",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppFamily.dc.html": {
+   "x": 2820,
+   "y": 5667,
+   "w": 390,
+   "h": 1249,
+   "title": "Оила мехонад",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppNotices.dc.html": {
+   "x": 3290,
+   "y": 5667,
+   "w": 390,
+   "h": 844,
+   "title": "Огоҳиҳо",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "AppProfile.dc.html": {
+   "x": 3760,
+   "y": 5667,
+   "w": 390,
+   "h": 844,
+   "title": "Профили ман",
+   "page": "app",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "All.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 2560,
+   "h": 3970,
+   "title": "Веб дар компютер",
+   "page": "all",
+   "is_interactive": true
+  },
+  "AllPhone.dc.html": {
+   "x": 0,
+   "y": 4130,
+   "w": 2560,
+   "h": 5102,
+   "title": "Веб дар телефон",
+   "page": "all",
+   "is_interactive": true
+  },
+  "AllApp.dc.html": {
+   "x": 0,
+   "y": 9392,
+   "w": 2560,
+   "h": 3234,
+   "title": "Барномаи мобилӣ",
+   "page": "all",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Login.dc.html",
+  "Register.dc.html",
+  "Recover.dc.html",
+  "Home.dc.html",
+  "Catalog.dc.html",
+  "Book.dc.html",
+  "Reader.dc.html",
+  "ReaderNight.dc.html",
+  "Listen.dc.html",
+  "Translate.dc.html",
+  "Notes.dc.html",
+  "Learn.dc.html",
+  "AI.dc.html",
+  "Photo.dc.html",
+  "Quiz.dc.html",
+  "Test.dc.html",
+  "Result.dc.html",
+  "Exam.dc.html",
+  "Lang.dc.html",
+  "Video.dc.html",
+  "Rating.dc.html",
+  "Duel.dc.html",
+  "Month.dc.html",
+  "Clubs.dc.html",
+  "Tree.dc.html",
+  "Year.dc.html",
+  "Market.dc.html",
+  "Ad.dc.html",
+  "NewAd.dc.html",
+  "Travel.dc.html",
+  "Buy.dc.html",
+  "Link.dc.html",
+  "Parent.dc.html",
+  "Access.dc.html",
+  "ChildChat.dc.html",
+  "Family.dc.html",
+  "Report.dc.html",
+  "Profile.dc.html",
+  "Notices.dc.html",
+  "States.dc.html",
+  "Owner.dc.html",
+  "Receipts.dc.html",
+  "Media.dc.html",
+  "Complaints.dc.html",
+  "Admins.dc.html",
+  "PhoneHome.dc.html",
+  "PhoneLogin.dc.html",
+  "PhoneRegister.dc.html",
+  "PhoneRecover.dc.html",
+  "PhoneMenu.dc.html",
+  "PhoneMy.dc.html",
+  "PhoneCatalog.dc.html",
+  "PhoneBook.dc.html",
+  "PhoneReader.dc.html",
+  "PhoneReaderNight.dc.html",
+  "PhoneListen.dc.html",
+  "PhoneTranslate.dc.html",
+  "PhoneNotes.dc.html",
+  "PhoneLearn.dc.html",
+  "PhoneAI.dc.html",
+  "PhonePhoto.dc.html",
+  "PhoneQuiz.dc.html",
+  "PhoneTest.dc.html",
+  "PhoneResult.dc.html",
+  "PhoneExam.dc.html",
+  "PhoneLang.dc.html",
+  "PhoneVideo.dc.html",
+  "PhoneRating.dc.html",
+  "PhoneDuel.dc.html",
+  "PhoneMonth.dc.html",
+  "PhoneClubs.dc.html",
+  "PhoneTree.dc.html",
+  "PhoneYear.dc.html",
+  "PhoneMarket.dc.html",
+  "PhoneAd.dc.html",
+  "PhoneNewAd.dc.html",
+  "PhoneTravel.dc.html",
+  "PhoneBuy.dc.html",
+  "PhoneLink.dc.html",
+  "PhoneParent.dc.html",
+  "PhoneAccess.dc.html",
+  "PhoneChildChat.dc.html",
+  "PhoneFamily.dc.html",
+  "PhoneReport.dc.html",
+  "PhoneProfile.dc.html",
+  "PhoneNotices.dc.html",
+  "PhoneStates.dc.html",
+  "PhoneOwner.dc.html",
+  "PhoneReceipts.dc.html",
+  "PhoneMedia.dc.html",
+  "PhoneComplaints.dc.html",
+  "PhoneAdmins.dc.html",
+  "AppStart.dc.html",
+  "AppHome.dc.html",
+  "AppSearch.dc.html",
+  "AppBook.dc.html",
+  "AppLocked.dc.html",
+  "AppReader.dc.html",
+  "AppNight.dc.html",
+  "AppListen.dc.html",
+  "AppNotes.dc.html",
+  "AppSaved.dc.html",
+  "AppLearn.dc.html",
+  "AppAI.dc.html",
+  "AppPhoto.dc.html",
+  "AppQuiz.dc.html",
+  "AppTest.dc.html",
+  "AppResult.dc.html",
+  "AppExam.dc.html",
+  "AppLang.dc.html",
+  "AppVideo.dc.html",
+  "AppRating.dc.html",
+  "AppDuel.dc.html",
+  "AppMonth.dc.html",
+  "AppClubs.dc.html",
+  "AppTree.dc.html",
+  "AppYear.dc.html",
+  "AppMarket.dc.html",
+  "AppAd.dc.html",
+  "AppTravel.dc.html",
+  "AppBuy.dc.html",
+  "AppParent.dc.html",
+  "AppAccess.dc.html",
+  "AppFamily.dc.html",
+  "AppNotices.dc.html",
+  "AppProfile.dc.html",
+  "All.dc.html",
+  "AllPhone.dc.html",
+  "AllApp.dc.html"
+ ],
+ "notes": {
+  "n-web-0": {
+   "x": 1640,
+   "y": -240,
+   "text": "Меҳмон",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "web"
+  },
+  "n-web-1": {
+   "x": 1640,
+   "y": 1100,
+   "text": "Хондан",
+   "kind": "title1",
+   "maxW": 12080,
+   "page": "web"
+  },
+  "n-web-2": {
+   "x": 1640,
+   "y": 2914,
+   "text": "Омӯзиш",
+   "kind": "title1",
+   "maxW": 13600,
+   "page": "web"
+  },
+  "n-web-3": {
+   "x": 1640,
+   "y": 4254,
+   "text": "Мусобиқа ва одат",
+   "kind": "title1",
+   "maxW": 9040,
+   "page": "web"
+  },
+  "n-web-4": {
+   "x": 1640,
+   "y": 5919,
+   "text": "Бозор ва харид",
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "web"
+  },
+  "n-web-5": {
+   "x": 1640,
+   "y": 7322,
+   "text": "Волидон",
+   "kind": "title1",
+   "maxW": 9040,
+   "page": "web"
+  },
+  "n-web-6": {
+   "x": 1640,
+   "y": 8995,
+   "text": "Профил",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "web"
+  },
+  "n-web-7": {
+   "x": 1640,
+   "y": 10335,
+   "text": "Соҳиб ва админ",
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "web"
+  },
+  "n-phone-0": {
+   "x": 590,
+   "y": -240,
+   "text": "Меҳмон",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "phone"
+  },
+  "n-phone-1": {
+   "x": 590,
+   "y": 1177,
+   "text": "Хондан",
+   "kind": "title1",
+   "maxW": 3680,
+   "page": "phone"
+  },
+  "n-phone-2": {
+   "x": 590,
+   "y": 3995,
+   "text": "Омӯзиш",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "phone"
+  },
+  "n-phone-3": {
+   "x": 590,
+   "y": 6175,
+   "text": "Мусобиқа ва одат",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "phone"
+  },
+  "n-phone-4": {
+   "x": 590,
+   "y": 8675,
+   "text": "Бозор ва харид",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "phone"
+  },
+  "n-phone-5": {
+   "x": 590,
+   "y": 10722,
+   "text": "Волидон",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "phone"
+  },
+  "n-phone-6": {
+   "x": 590,
+   "y": 13170,
+   "text": "Профил",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "phone"
+  },
+  "n-phone-7": {
+   "x": 590,
+   "y": 15482,
+   "text": "Соҳиб ва админ",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "phone"
+  },
+  "n-app-0": {
+   "x": 0,
+   "y": -240,
+   "text": "Хондан",
+   "kind": "title1",
+   "maxW": 4620,
+   "page": "app"
+  },
+  "n-app-1": {
+   "x": 0,
+   "y": 1686,
+   "text": "Омӯзиш",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "app"
+  },
+  "n-app-2": {
+   "x": 0,
+   "y": 3579,
+   "text": "Мусобиқа ва одат",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app"
+  },
+  "n-app-3": {
+   "x": 0,
+   "y": 5427,
+   "text": "Бозор, волидон, профил",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "app"
+  }
+ },
+ "designSystems": []
+}
