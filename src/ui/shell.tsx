@@ -17,7 +17,7 @@ export function Shell({ children, user, extra = [] }: { children: ReactNode; use
   const t = useTranslations("common");
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const items: NavItem[] = [{ href: "/", label: t("catalog") }, ...(user ? [{ href: "/profile", label: t("profile") }] : []), ...extra];
+  const items: NavItem[] = [{ href: "/catalog", label: t("catalog") }, ...(user ? [{ href: "/profile", label: t("profile") }] : []), ...extra];
 
   const logo = (
     <Link href="/" className={styles.logo}>

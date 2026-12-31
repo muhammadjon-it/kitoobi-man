@@ -84,7 +84,7 @@ export default async function BookPage({ params }: Props) {
           <h2>{t("versions")}</h2>
           <VersionList versions={history} />
           <p>
-            <Link href="/" className={styles.back}>
+            <Link href="/catalog" className={styles.back}>
               {t("toCatalog")}
             </Link>
           </p>

@@ -9,7 +9,7 @@ export default async function BookNotFound() {
     <AppShell>
       <div style={{ display: "grid", gap: 16, justifyItems: "start" }}>
         <h1>{t("notFound")}</h1>
-        <ButtonLink href="/">{t("toCatalog")}</ButtonLink>
+        <ButtonLink href="/catalog">{t("toCatalog")}</ButtonLink>
       </div>
     </AppShell>
   );

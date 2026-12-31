@@ -6,7 +6,7 @@ export default async function NotFound() {
   return (
     <main style={{ padding: 20, display: "grid", gap: 16, justifyItems: "start" }}>
       <h1>{t("notFound")}</h1>
-      <ButtonLink href="/">{t("toCatalog")}</ButtonLink>
+      <ButtonLink href="/catalog">{t("toCatalog")}</ButtonLink>
     </main>
   );
 }

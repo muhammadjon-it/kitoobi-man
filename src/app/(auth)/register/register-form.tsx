@@ -34,7 +34,7 @@ export function RegisterForm() {
       <>
         <h1>{t("underAgeTitle")}</h1>
         <p>{t("underAge")}</p>
-        <ButtonLink href="/">{t("continue")}</ButtonLink>
+        <ButtonLink href="/catalog">{t("continue")}</ButtonLink>
       </>
     );
   }

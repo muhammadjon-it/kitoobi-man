@@ -9,7 +9,7 @@ import type { Dictionaries } from "./book-form";
 import { Button, ButtonLink } from "./button";
 import { CatalogFilters } from "./catalog-filters";
 import styles from "./catalogue.module.css";
-import { NO_FILTERS, type FilterValues } from "./filter-values";
+import { catalogAddress, NO_FILTERS, type FilterValues } from "./filter-values";
 import { EmptyState, ErrorState } from "./states";
 
 type Found = { books: Card[]; empty: boolean };
@@ -35,7 +35,7 @@ export function Catalogue({ initial, initialFilters, dictionaries, owner }: { in
     setFailed(!result.ok);
     if (!result.ok) return;
     setFound(result.data);
-    window.history.replaceState(null, "", query.size > 0 ? `/?${query}` : "/");
+    window.history.replaceState(null, "", catalogAddress(values));
   }
 
   function change(values: FilterValues, wait = 0) {

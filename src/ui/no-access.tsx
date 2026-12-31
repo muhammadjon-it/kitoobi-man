@@ -8,7 +8,7 @@ export async function NoAccess({ signedIn, needs }: { signedIn: boolean; needs: 
     <div style={{ display: "grid", gap: 16, justifyItems: "start" }}>
       <h1>{t(needs === "owner" ? "ownerOnly" : "adminOnly")}</h1>
       {!signedIn && <ButtonLink href="/login">{t("signIn")}</ButtonLink>}
-      <ButtonLink href="/" look="outline">
+      <ButtonLink href="/catalog" look="outline">
         {t("toCatalog")}
       </ButtonLink>
     </div>
