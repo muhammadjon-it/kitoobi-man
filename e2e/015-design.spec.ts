@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { inEnglish, signedIn, uniqueEmail } from "./helpers/account";
 import { emptyCatalogue, publishedBook } from "./helpers/book";
+import { makePdf } from "../src/test/make-pdf";
 
 const isPhone = (page: Page) => page.viewportSize()!.width < 900;
 
@@ -133,4 +134,53 @@ test("[015-AC6] shows the person, their data and the sign-out button", async ({ 
   await expect(main.getByRole("button", { name: "Send" })).toBeVisible();
   await main.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Find your book" })).toBeVisible();
+});
+
+test("[015-AC7] lets the owner confirm the chapters with a tick and publish from the top of the page", async ({ page }) => {
+  const book = await publishedBook({ paint: "0.1 0.3 0.7" });
+  await signedIn(page, "owner");
+  await page.goto(`/owner/books/${book.id}`);
+  const right = page.getByRole("checkbox", { name: "The chapters are right" });
+  await expect(right).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "There is permission for this book" })).toBeChecked();
+
+  // The cover and two columns of data stand on the left, the chapters on the right.
+  const box = async (locator: ReturnType<Page["getByRole"]>) => (await locator.boundingBox())!;
+  const cover = await box(page.getByRole("img", { name: `Cover of ${book.title}` }));
+  const chapters = await box(page.getByRole("heading", { name: "Chapters" }));
+  const title = await box(page.getByLabel("Title", { exact: true }));
+  const author = await box(page.getByLabel("Author"));
+  expect(author.y).toBe(title.y);
+  expect(author.x).toBeGreaterThan(title.x);
+  if (isPhone(page)) expect(chapters.y).toBeGreaterThan(author.y);
+  else expect(chapters.x).toBeGreaterThan(cover.x + cover.width);
+  expect((await box(page.getByRole("button", { name: "Hide" }))).y).toBeLessThan(cover.y);
+
+  await page.getByRole("button", { name: "Edit chapter 1" }).click();
+  await expect(page.getByLabel("Title of chapter 1")).toBeFocused();
+  await page.getByLabel("Title of chapter 1").fill("Боби нав");
+  await expect(right).not.toBeChecked();
+  await right.click();
+  await expect(page.getByText("Chapters confirmed")).toBeVisible();
+  await expect(right).toBeChecked();
+
+  await page.getByRole("button", { name: "Hide" }).click();
+  await expect(page.getByText("Hidden, not in the catalogue")).toBeVisible();
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByText("In the catalogue", { exact: true })).toBeVisible();
+});
+
+test("[015-AC7] shows the books of the owner with covers, and the same form for a new one", async ({ page }) => {
+  const book = await publishedBook();
+  await signedIn(page, "owner");
+  await page.goto("/owner");
+  const row = page.getByRole("main").getByRole("listitem").filter({ hasText: book.title });
+  await expect(row.locator("img")).toBeVisible();
+  await expect(row).toContainText("In the catalogue");
+  await page.getByRole("link", { name: "New book" }).click();
+  await expect(page.getByRole("heading", { name: "New book" })).toBeVisible();
+  await page.getByLabel("PDF file").setInputFiles({ name: "book.pdf", mimeType: "application/pdf", buffer: makePdf(["One", "Two"]) });
+  await expect(page.getByText("File uploaded: 2 pages")).toBeVisible();
+  await expect(page.getByText("Another file")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chapters" })).toBeVisible();
 });
