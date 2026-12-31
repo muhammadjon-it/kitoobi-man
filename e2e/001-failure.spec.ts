@@ -100,7 +100,7 @@ test("[001-AC15] shows a clear failure with retry on every page", async ({ page 
     await page.getByRole("button", { name: "Try again" }).click();
     await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
   };
-  await broken("/", "Catalogue");
+  await broken("/catalog", "Catalogue");
   await broken(`/books/${id}`, title);
   await broken("/owner/books/new", "New book");
   await broken("/owner/dictionaries", "Categories");

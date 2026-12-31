@@ -49,7 +49,7 @@ test("[001-AC51] says that a missing book was not found, with a way to the catal
   const answer = await page.goto("/books/999999");
   expect(answer!.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Book not found" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "To the catalogue" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "To the catalogue" })).toHaveAttribute("href", "/catalog");
   await expectNoSideScroll(page);
 });
 
@@ -62,7 +62,7 @@ test("[001-AC10] lists published books by the alphabet with all their data", asy
   const last = await publishedBook({ title: `Ҷашн ${mark}`, author: "Лоиқ Шералӣ", age: "12" });
   await publishedBook({ title: `Чашма ${mark}`, category: "Textbook", subject: "Mathematics", grade: "4" });
   await inEnglish(page);
-  await page.goto("/");
+  await page.goto("/catalog");
   const cards = page.getByRole("listitem").filter({ has: page.getByRole("img") });
   await expect(cards).toHaveCount(2);
   await expect(cards.nth(0)).toContainText(`Чашма ${mark}`);
@@ -78,7 +78,7 @@ test("[001-AC22] shows a lock on a card for a reader who is too young", async ({
   await emptyCatalogue();
   await publishedBook({ age: "16" });
   await signedIn(page, "reader", `${new Date().getFullYear() - 13}-01-01`);
-  await page.goto("/");
+  await page.goto("/catalog");
   await expect(page.getByText("16+, closed for now")).toBeVisible();
 });
 
@@ -86,7 +86,7 @@ test("[001-AC13] says that nothing was found and resets the search", async ({ pa
   await emptyCatalogue();
   const { title } = await publishedBook();
   await inEnglish(page);
-  await page.goto("/");
+  await page.goto("/catalog");
   await page.getByRole("searchbox").fill("no such book");
   await page.getByLabel("Age", { exact: true }).selectOption("18");
   await expect(page.getByRole("heading", { name: "Nothing was found" })).toBeVisible();
@@ -101,14 +101,14 @@ test("[001-AC12] keeps the search and the filters when the address is opened aga
   const { title } = await publishedBook({ age: "12" });
   await publishedBook({ age: "16" });
   await inEnglish(page);
-  await page.goto("/");
+  await page.goto("/catalog");
   await page.getByLabel("Age", { exact: true }).selectOption("12");
-  await expect(page).toHaveURL("/?age=12");
+  await expect(page).toHaveURL("/catalog?age=12");
   await page.reload();
   await expect(page.getByLabel("Age", { exact: true })).toHaveValue("12");
   await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading") })).toHaveCount(1);
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
-  await page.goto("/?q=no-such-book");
+  await page.goto("/catalog?q=no-such-book");
   await expect(page.getByRole("searchbox")).toHaveValue("no-such-book");
   await expect(page.getByRole("heading", { name: "Nothing was found" })).toBeVisible();
 });
@@ -116,11 +116,11 @@ test("[001-AC12] keeps the search and the filters when the address is opened aga
 test("[001-AC14] tells readers that books come soon and offers the owner the first upload", async ({ page }) => {
   await emptyCatalogue();
   await inEnglish(page);
-  await page.goto("/");
+  await page.goto("/catalog");
   await expect(page.getByRole("heading", { name: "Books will appear here soon" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Upload the first book" })).toHaveCount(0);
   await signedIn(page, "owner");
-  await page.goto("/");
+  await page.goto("/catalog");
   await page.getByRole("link", { name: "Upload the first book" }).click();
   await expect(page.getByRole("heading", { name: "New book" })).toBeVisible();
 });
@@ -129,7 +129,7 @@ test("[001-AC15] says that the catalogue did not load and keeps the search for a
   await emptyCatalogue();
   const { title } = await publishedBook();
   await inEnglish(page);
-  await page.goto("/");
+  await page.goto("/catalog");
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await page.route("**/api/books?*", (route) => route.abort());
   await page.getByRole("searchbox").fill(title);

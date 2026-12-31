@@ -183,7 +183,7 @@ test("[001-AC42] shows a new or renamed category or subject in the book form and
 
   await page.goto("/owner/books/new");
   await expect(page.getByLabel("Category").getByRole("option", { name: `${name} new` })).toBeAttached();
-  await page.goto("/");
+  await page.goto("/catalog");
   await page.getByRole("button", { name: `${name} new` }).click();
   await expect(page.getByRole("heading", { name: "Nothing was found" })).toBeVisible();
   await expectNoSideScroll(page);

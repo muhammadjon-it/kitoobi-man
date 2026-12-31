@@ -23,7 +23,7 @@ test("[001-AC5] uses the login and the password that were typed before the page 
   await page.waitForLoadState("load");
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByLabel("Password").press("Enter");
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/catalog");
 });
 
 test("[001-AC5] never puts the password into the address", async ({ page }) => {
@@ -42,10 +42,10 @@ test("[001-AC12] applies a filter that was chosen before the page was ready", as
   const { title } = await publishedBook({ age: "6" });
   await inEnglish(page);
   const arrive = await holdScripts(page);
-  await page.goto("/", { waitUntil: "commit" });
+  await page.goto("/catalog", { waitUntil: "commit" });
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await page.getByLabel("Age", { exact: true }).selectOption("18");
   arrive();
-  await expect(page).toHaveURL("/?age=18");
+  await expect(page).toHaveURL("/catalog?age=18");
   await expect(page.getByRole("heading", { name: title })).toHaveCount(0);
 });
