@@ -12,7 +12,7 @@ type StateProps = { icon: IconName; title: string; page?: boolean; children?: Re
 export function State({ icon, title, page = false, children }: StateProps) {
   const Title = page ? "h1" : "h2";
   return (
-    <div className={styles.state} data-state>
+    <div className={page ? `${styles.state} ${styles.page}` : styles.state} data-state>
       <span className={styles.icon}>
         <Icon name={icon} size={24} />
       </span>

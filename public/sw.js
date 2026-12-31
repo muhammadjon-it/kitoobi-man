@@ -1,6 +1,6 @@
 // Does one thing: when a page cannot be opened for lack of a connection, shows our own page with "try again" (AC15).
 // It stores nothing else, so nobody ever sees an old page.
-const CACHE = "offline-1";
+const CACHE = "offline-2";
 const PAGE = "/offline";
 
 self.addEventListener("install", (event) => {

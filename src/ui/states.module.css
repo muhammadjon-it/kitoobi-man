@@ -9,6 +9,12 @@
   border-top: 1px solid var(--line);
 }
 
+/* Alone on its page it needs no line above. */
+.page {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .icon {
   display: flex;
   align-items: center;
