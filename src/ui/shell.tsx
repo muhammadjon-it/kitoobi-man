@@ -4,52 +4,65 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
+import { Avatar } from "./avatar";
 import { ButtonLink } from "./button";
+import { Icon, type IconName } from "./icon";
 import { LanguageSwitch } from "./language-switch";
 import { LogoMark } from "./logo";
 import styles from "./shell.module.css";
 
-export type ShellUser = { name: string } | null;
-export type NavItem = { href: string; label: string };
+export type ShellUser = { name: string; age: number } | null;
+/** `also` is the beginning of other addresses that belong to the same section. */
+export type NavItem = { href: string; also?: string; label: string; icon: IconName };
 
 /** Sidebar on a computer, a bar with a menu button on a phone (design v5). */
-export function Shell({ children, user, extra = [] }: { children: ReactNode; user?: ShellUser; extra?: NavItem[] }) {
+export function Shell({ children, user, items, colour }: { children: ReactNode; user: ShellUser; items: NavItem[]; colour?: string }) {
   const t = useTranslations("common");
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const items: NavItem[] = [{ href: "/catalog", label: t("catalog") }, ...(user ? [{ href: "/profile", label: t("profile") }] : []), ...extra];
-
-  const logo = (
-    <Link href="/" className={styles.logo}>
-      <LogoMark />
-      {t("appName")}
-    </Link>
-  );
 
   return (
     <div className={styles.shell}>
-      <header className={styles.top}>
-        {logo}
+      <header className={styles.top} style={colour ? { background: colour, borderColor: colour, color: "#fff" } : undefined}>
+        <Link href="/" className={styles.logo}>
+          <LogoMark light={!!colour} />
+          {t("appName")}
+        </Link>
         <button type="button" className={styles.burger} aria-label={t("menu")} aria-expanded={open} onClick={() => setOpen(!open)}>
-          ☰
+          <Icon name={open ? "cross" : "menu"} size={24} />
         </button>
       </header>
       <aside className={open ? `${styles.side} ${styles.open}` : styles.side}>
-        <div className={styles.sideLogo}>{logo}</div>
+        <Link href="/" className={`${styles.logo} ${styles.sideLogo}`}>
+          <LogoMark />
+          {t("appName")}
+        </Link>
         <nav className={styles.nav} aria-label={t("menu")}>
           {items.map((item) => (
-            <Link key={item.href} href={item.href} aria-current={path === item.href ? "page" : undefined} onClick={() => setOpen(false)}>
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={path === item.href || (item.also && path.startsWith(item.also)) ? "page" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              <Icon name={item.icon} />
               {item.label}
             </Link>
           ))}
         </nav>
-        <LanguageSwitch signedIn={!!user} />
+        <div className={styles.language}>
+          <LanguageSwitch signedIn={!!user} />
+        </div>
         {user ? (
           <div className={styles.me}>
-            <span>{user.name}</span>
+            <Avatar name={user.name} />
+            <span className={styles.who}>
+              <b>{user.name}</b>
+              <span>{t("age", { age: user.age })}</span>
+            </span>
             <form action="/api/auth/logout" method="post">
-              <button type="submit" className={styles.out}>
-                {t("signOut")}
+              <button type="submit" className={styles.out} aria-label={t("signOut")} title={t("signOut")}>
+                <Icon name="out" />
               </button>
             </form>
           </div>

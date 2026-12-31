@@ -18,5 +18,9 @@
   "ownerSection": "Owner",
   "adminSection": "Admin",
   "admins": "Admins",
-  "noConnection": "Check the internet and try again."
+  "noConnection": "Check the internet and try again.",
+  "ownerBooks": "Books",
+  "categories": "Categories",
+  "birthDates": "Birth date changes",
+  "age": "{age, plural, one {# year old} other {# years old}}"
 }

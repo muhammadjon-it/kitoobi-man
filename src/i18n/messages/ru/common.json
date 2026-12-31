@@ -18,5 +18,9 @@
   "ownerSection": "Раздел владельца",
   "adminSection": "Раздел админа",
   "admins": "Админы",
-  "noConnection": "Проверьте интернет и попробуйте снова."
+  "noConnection": "Проверьте интернет и попробуйте снова.",
+  "ownerBooks": "Книги",
+  "categories": "Категории",
+  "birthDates": "Смена даты рождения",
+  "age": "{age, plural, one {# год} few {# года} other {# лет}}"
 }
