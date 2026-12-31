@@ -3,5 +3,8 @@
   "lead": "School books and literature in one place.",
   "find": "Find",
   "samples": "Sample covers",
-  "newBooks": "New books"
+  "newBooks": "New books",
+  "chooseGrade": "Choose your grade",
+  "gradeEmpty": "Books of this grade are being added.",
+  "gradeAll": "All books of grade {n}"
 }

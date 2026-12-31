@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNotNull, min } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { books } from "@/db/schema";
 
@@ -16,4 +16,13 @@ export async function newestBooks(): Promise<ShelfBook[]> {
     .orderBy(desc(books.createdAt), desc(books.id))
     .limit(SHELF_MAX);
   return found.length < SHELF_MIN ? [] : found;
+}
+
+/** The class the page starts with: the lowest one that has a book to show. */
+export async function firstGrade(): Promise<number> {
+  const [lowest] = await getDb()
+    .select({ grade: min(books.grade) })
+    .from(books)
+    .where(and(eq(books.status, "published"), isNotNull(books.grade)));
+  return lowest?.grade ?? 1;
 }

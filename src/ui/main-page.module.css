@@ -191,6 +191,68 @@
   color: #d5dcf7;
 }
 
+.section {
+  padding-block: 88px 96px;
+}
+
+.section .in {
+  display: grid;
+  justify-items: start;
+  gap: 30px;
+}
+
+.section h2 {
+  font-size: clamp(32px, 4.4vw, 62px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chips button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.found {
+  width: 100%;
+}
+
+.found[aria-busy="true"] {
+  opacity: 0.5;
+}
+
+.books {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 28px 22px;
+}
+
+.none {
+  padding: 28px 24px;
+  border-radius: 16px;
+  background: var(--pale);
+  font-size: 18px;
+  font-weight: 500;
+}
+
 @media (max-width: 900px) {
   .header {
     padding-block: 10px;
@@ -247,6 +309,19 @@
 
   .find p {
     font-size: 18px;
+  }
+
+  .section {
+    padding-block: 52px;
+  }
+
+  .section .in {
+    gap: 22px;
+  }
+
+  .books {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
   }
 
   .row {
