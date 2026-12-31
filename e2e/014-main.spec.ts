@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { inEnglish, PASSWORD, signedIn } from "./helpers/account";
 import { emptyCatalogue, publishedBook } from "./helpers/book";
+import { expectNoSideScroll } from "./helpers/walk";
 
 test("[014-AC8] takes a signed-in person to the catalogue, or back to the page they came from", async ({ page }) => {
   const login = await signedIn(page);
@@ -123,4 +124,74 @@ test("[014-AC7] keeps the chosen class and retries when its books did not load",
   await page.unroute("**/api/books?*");
   await part.getByRole("button", { name: "Try again" }).click();
   await expect(part.getByRole("heading", { name: title })).toBeVisible();
+});
+
+/** On a phone the links wait under the menu button. */
+async function openMenu(page: Page): Promise<void> {
+  const button = page.getByRole("button", { name: "Menu" });
+  if (await button.isVisible()) await button.click();
+}
+
+test("[014-AC1] shows a guest the title, search, shelf, classes, invitation, language and links", async ({ page }) => {
+  await inEnglish(page);
+  await page.goto("/");
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Find your book" })).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: "Search for a book" })).toBeVisible();
+  await expect(page.getByRole("figure", { name: "Sample covers" }).or(page.getByRole("list", { name: "New books" }))).toBeVisible();
+  await expect(classes(page).getByRole("group").getByRole("button")).toHaveCount(11);
+  await expect(page.getByRole("heading", { name: "Find your first book today" })).toBeVisible();
+  await openMenu(page);
+  const header = page.getByRole("banner");
+  for (const name of ["ТҶ", "РУ", "EN"]) await expect(header.getByRole("button", { name })).toBeVisible();
+  await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await header.getByRole("link", { name: "Catalogue" }).click();
+  await expect(page).toHaveURL("/catalog");
+});
+
+test("[014-AC11] leads to registration and to sign-in", async ({ page }) => {
+  await inEnglish(page);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sign up" }).click();
+  await expect(page).toHaveURL("/register");
+  await page.goto("/");
+  await openMenu(page);
+  await page.getByRole("banner").getByRole("link", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/login");
+});
+
+test("[014-AC10] speaks three languages and has no sideways scroll at 360 px and on a computer", async ({ page }) => {
+  test.setTimeout(120_000);
+  const long = "Ҷ".repeat(60);
+  const walk = async () => {
+    for (const [name, lang, title, invitation] of [
+      ["ТҶ", "tg", "Китоби худро ёбед", "Китоби аввалатонро имрӯз ёбед"],
+      ["РУ", "ru", "Найдите свою книгу", "Найдите первую книгу сегодня"],
+      ["EN", "en", "Find your book", "Find your first book today"],
+    ] as const) {
+      const button = page.getByRole("banner").getByRole("button", { name });
+      if (!(await button.isVisible())) await page.getByRole("banner").getByRole("button").first().click();
+      await button.click();
+      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expect(page.getByRole("heading", { name: invitation })).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      expect(await page.locator("body").innerText()).not.toMatch(/\b(common|book|main)\.[a-z]\w*/);
+      await expectNoSideScroll(page);
+    }
+  };
+  await emptyCatalogue();
+  await page.goto("/");
+  await walk();
+  for (let n = 0; n < 5; n++) await publishedBook({ title: `${long} ${n} ${Date.now()}`, author: long, category: "Textbook", subject: "Mathematics", grade: "1" });
+  await page.reload();
+  await walk();
+});
+
+test("[014-AC1] shows no made-up readers and no parts that do not work yet", async ({ page }) => {
+  await inEnglish(page);
+  await page.goto("/");
+  await page.context().addCookies([{ name: "lang", value: "tg", url: "http://localhost:3000" }]);
+  await page.reload();
+  const text = await page.locator("body").innerText();
+  expect(text).not.toMatch(/AI|Бозор|Клуб|рейтинг|имтиҳон|тест|хонда шуд|саҳифаи \d|%/i);
 });
