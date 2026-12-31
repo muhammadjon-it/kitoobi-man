@@ -3,7 +3,7 @@ import { getDb } from "@/db/client";
 import { books } from "@/db/schema";
 import { literature } from "@/test/catalog";
 import { useTestDb } from "@/test/db";
-import { newestBooks } from "./main-page";
+import { firstGrade, newestBooks } from "./main-page";
 
 let categoryId = 0;
 let made = 0;
@@ -36,5 +36,15 @@ describe("the main page", () => {
     expect(await newestBooks()).toEqual([]);
     await add("5");
     expect(await newestBooks()).toHaveLength(5);
+  });
+
+  it("[014-AC5] starts with the lowest class that has books, else 1", async () => {
+    expect(await firstGrade()).toBe(1);
+    await add("Роман");
+    await add("hidden", { grade: 2, status: "hidden" });
+    expect(await firstGrade()).toBe(1);
+    await add("Химия", { grade: 8 });
+    await add("Математика", { grade: 5 });
+    expect(await firstGrade()).toBe(5);
   });
 });

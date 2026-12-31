@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { inEnglish, PASSWORD, signedIn } from "./helpers/account";
 import { emptyCatalogue, publishedBook } from "./helpers/book";
 
@@ -70,4 +70,57 @@ test("[014-AC3] opens the book of a cover on the shelf", async ({ page }) => {
   await expect(shelf.getByRole("link")).toHaveCount(5);
   await shelf.getByRole("link", { name: books[2]!.title }).click();
   await expect(page).toHaveURL(`/books/${books[2]!.id}`);
+});
+
+/** The part of the main page with the classes. */
+const classes = (page: Page) => page.getByRole("region", { name: "Choose your grade" });
+const textbook = (title: string, grade: string) => publishedBook({ title: `${title} ${Date.now()}`, category: "Textbook", subject: "Mathematics", grade });
+
+test("[014-AC5] shows up to five books of the chosen class and leads to the catalogue of that class", async ({ page }) => {
+  await emptyCatalogue();
+  const fourth = await textbook("Чорум", "4");
+  for (const name of ["Е", "Д", "Г", "В", "Б", "А"]) await textbook(name, "7");
+  await inEnglish(page);
+  await page.goto("/");
+  const part = classes(page);
+  await expect(part.getByRole("button", { name: "4", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(part.getByRole("heading", { name: fourth.title })).toBeVisible();
+  await part.getByRole("button", { name: "7", exact: true }).click();
+  await expect(part.getByRole("heading", { level: 3 })).toHaveCount(5);
+  await expect(part.getByRole("heading", { level: 3 }).first()).toHaveText(/^А /);
+  await part.getByRole("link", { name: "All books of grade 7" }).click();
+  await expect(page).toHaveURL("/catalog?grade=7");
+  await expect(page.getByRole("heading", { level: 3 })).toHaveCount(6);
+});
+
+test("[014-AC6] says that books of an empty class are being added", async ({ page }) => {
+  await emptyCatalogue();
+  const { title } = await textbook("Дуюм", "2");
+  await inEnglish(page);
+  await page.goto("/");
+  const part = classes(page);
+  await part.getByRole("button", { name: "11", exact: true }).click();
+  await expect(part.getByText("Books of this grade are being added")).toBeVisible();
+  await part.getByRole("button", { name: "2", exact: true }).click();
+  await expect(part.getByRole("heading", { name: title })).toBeVisible();
+  await emptyCatalogue();
+  await page.reload();
+  await expect(part.getByRole("button", { name: "1", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(part.getByText("Books of this grade are being added")).toBeVisible();
+});
+
+test("[014-AC7] keeps the chosen class and retries when its books did not load", async ({ page }) => {
+  await emptyCatalogue();
+  const { title } = await textbook("Нӯҳум", "9");
+  await textbook("Сеюм", "3");
+  await inEnglish(page);
+  await page.goto("/");
+  const part = classes(page);
+  await page.route("**/api/books?*", (route) => route.abort());
+  await part.getByRole("button", { name: "9", exact: true }).click();
+  await expect(part.getByRole("alert")).toBeVisible();
+  await expect(part.getByRole("button", { name: "9", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.unroute("**/api/books?*");
+  await part.getByRole("button", { name: "Try again" }).click();
+  await expect(part.getByRole("heading", { name: title })).toBeVisible();
 });
