@@ -8,6 +8,7 @@ import { bookPage } from "@/server/catalog/book-page";
 import { AppError } from "@/server/errors";
 import { AppShell } from "@/ui/app-shell";
 import { ButtonLink } from "@/ui/button";
+import { Icon } from "@/ui/icon";
 import { nameIn } from "@/ui/names";
 import { VersionList } from "@/ui/version-list";
 import styles from "./book.module.css";
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BookPage({ params }: Props) {
-  const { book, access, chapters, history } = await load((await params).id);
+  const { book, colour, access, chapters, history } = await load((await params).id);
   const t = await getTranslations("book");
   const locale = await getLocale();
   const reasons = access.open ? [] : access.reasons;
@@ -44,17 +45,23 @@ export default async function BookPage({ params }: Props) {
   ];
 
   return (
-    <AppShell>
-      <header className={styles.head}>
+    <AppShell colour={colour}>
+      <header className={styles.head} style={{ background: colour }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- served by our own checked route */}
         <img src={`/api/books/${book.id}/cover`} alt={t("coverOf", { title: book.title })} width={240} />
         <div>
-          <h1>{book.title}</h1>
+          <div className={styles.title}>
+            <Link href="/catalog" className={styles.back} aria-label={t("toCatalog")}>
+              <Icon name="back" size={26} />
+            </Link>
+            <h1>{book.title}</h1>
+          </div>
           <p>{book.author}</p>
           {access.open && <p className={styles.note}>{t("soon")}</p>}
-          {tooYoung && <p className={styles.note}>{t("closed", { age: tooYoung.age })}</p>}
+          {tooYoung && <p className={styles.note}><Icon name="lock" size={20} />
+              {t("closed", { age: tooYoung.age })}</p>}
           {reasons.some((reason) => reason.code === "guest") && (
-            <ButtonLink href={`/login?next=${encodeURIComponent(`/books/${book.id}`)}`} className={styles.signIn}>
+            <ButtonLink href={`/login?next=${encodeURIComponent(`/books/${book.id}`)}`} look="amber">
               {t("signInToRead")}
             </ButtonLink>
           )}
@@ -73,6 +80,8 @@ export default async function BookPage({ params }: Props) {
           </ol>
         </section>
         <section>
+          <h2>{t("versions")}</h2>
+          <VersionList versions={history} />
           <dl className={styles.facts}>
             {facts.map(([name, value]) => (
               <div key={name}>
@@ -81,13 +90,6 @@ export default async function BookPage({ params }: Props) {
               </div>
             ))}
           </dl>
-          <h2>{t("versions")}</h2>
-          <VersionList versions={history} />
-          <p>
-            <Link href="/catalog" className={styles.back}>
-              {t("toCatalog")}
-            </Link>
-          </p>
         </section>
       </div>
     </AppShell>

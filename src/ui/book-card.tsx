@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { Card } from "@/server/catalog/search";
 import styles from "./catalogue.module.css";
+import { Icon } from "./icon";
 import { nameIn } from "./names";
 
 // The backgrounds of design v5; a book keeps its own.
@@ -18,10 +19,7 @@ export function BookCard({ book }: { book: Card }) {
         <img src={`/api/books/${book.id}/cover`} alt={t("coverOf", { title: book.title })} width={146} loading="lazy" />
         {book.locked && (
           <span className={styles.lock} aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <rect x="5" y="11" width="14" height="9" rx="2" />
-              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-            </svg>
+            <Icon name="lock" size={22} />
           </span>
         )}
       </span>

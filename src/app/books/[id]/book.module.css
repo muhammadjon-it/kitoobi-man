@@ -5,7 +5,6 @@
   gap: 44px;
   margin: -36px -48px 0;
   padding: 36px 48px;
-  background: #0f4f3b;
   border-bottom: 10px solid rgb(0 0 0 / 0.3);
   color: #fff;
 }
@@ -27,6 +26,22 @@
   gap: 14px;
 }
 
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.back {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 36px;
+  height: 44px;
+  margin-left: -10px;
+}
+
 .head h1 {
   font-size: 54px;
   letter-spacing: -0.04em;
@@ -42,18 +57,13 @@
 .head .note {
   display: inline-flex;
   align-items: center;
+  gap: 9px;
   min-height: 48px;
   padding: 8px 18px;
   border: 1.5px solid rgb(255 255 255 / 0.45);
   border-radius: var(--radius);
   color: #fff;
   font-weight: 600;
-}
-
-.head .signIn {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: var(--ink);
 }
 
 .columns {
@@ -85,8 +95,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px 28px;
-  margin: 0 0 14px;
+  margin: 14px 0 0;
   padding: 12px 0;
+  justify-content: space-between;
   border-block: 1px solid var(--line);
 }
 
@@ -101,17 +112,13 @@
   font-weight: 700;
 }
 
-.back {
-  color: var(--blue);
-  font-weight: 600;
-}
-
 @media (max-width: 900px) {
   .head {
     flex-direction: column;
-    gap: 22px;
+    gap: 18px;
     margin: -22px -20px 0;
-    padding: 24px 20px;
+    padding: 14px 20px 22px;
+    border-bottom: 0;
   }
 
   .head img {
@@ -123,7 +130,22 @@
   }
 
   .head h1 {
-    font-size: 34px;
+    font-size: 32px;
+  }
+
+  .back {
+    width: 32px;
+  }
+
+  .head .note {
+    align-self: stretch;
+    justify-self: stretch;
+    justify-content: center;
+  }
+
+  .facts {
+    justify-content: flex-start;
+    gap: 12px 18px;
   }
 
   .columns {

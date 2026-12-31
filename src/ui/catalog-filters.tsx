@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { Dictionaries } from "./book-form";
 import styles from "./catalogue.module.css";
 import type { FilterValues } from "./filter-values";
+import { Icon } from "./icon";
 import { nameIn } from "./names";
 import { changedBy, useTypedEarly } from "./typed-early";
 
@@ -25,13 +26,18 @@ export function CatalogFilters({ values, dictionaries, onChange }: { values: Fil
 
   return (
     <search ref={box} className={styles.filters}>
-      <input type="search" name="q" aria-label={t("search")} placeholder={t("searchHint")} maxLength={200} value={values.q} onChange={(event) => set("q", event.target.value)} />
-      <div className={styles.chips} role="group" aria-label={t("category")}>
-        {[{ id: "", name: t("all") }, ...dictionaries.categories.map((entry) => ({ id: String(entry.id), name: nameIn(entry, locale) }))].map((entry) => (
-          <button key={entry.id} type="button" aria-pressed={values.category === entry.id} onClick={() => set("category", entry.id)}>
-            {entry.name}
-          </button>
-        ))}
+      <div className={styles.row}>
+        <label className={styles.search}>
+          <Icon name="search" size={22} />
+          <input type="search" name="q" aria-label={t("search")} placeholder={t("searchHint")} maxLength={200} value={values.q} onChange={(event) => set("q", event.target.value)} />
+        </label>
+        <div className={styles.chips} role="group" aria-label={t("category")}>
+          {[{ id: "", name: t("all") }, ...dictionaries.categories.map((entry) => ({ id: String(entry.id), name: nameIn(entry, locale) }))].map((entry) => (
+            <button key={entry.id} type="button" aria-pressed={values.category === entry.id} onClick={() => set("category", entry.id)}>
+              {entry.name}
+            </button>
+          ))}
+        </div>
       </div>
       <div className={styles.selects}>
         {select("grade", t("grade"), Array.from({ length: 11 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>))}

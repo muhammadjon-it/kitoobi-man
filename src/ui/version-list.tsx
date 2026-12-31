@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { showDay } from "./dates";
+import styles from "./version-list.module.css";
 
 type Version = { n: number; note: string | null; date: Date; waiting?: boolean };
 
@@ -7,15 +8,15 @@ type Version = { n: number; note: string | null; date: Date; waiting?: boolean }
 export function VersionList({ versions }: { versions: Version[] }) {
   const t = useTranslations("book");
   return (
-    <ul>
+    <ul className={styles.list}>
       {versions.map((version) => (
-        <li key={version.n} style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", padding: "12px 0", borderBottom: "1px solid var(--line)" }}>
+        <li key={version.n}>
           <b>{t("version", { n: version.n })}</b>
-          <span className="muted" style={{ flex: "1 1 200px", overflowWrap: "anywhere" }}>
+          <span className={styles.note}>
             {version.n === 1 ? t("firstVersion") : version.note}
-            {version.waiting && version.n > 1 && <em style={{ display: "block", fontStyle: "normal", color: "var(--ink)" }}>{t("versionWaiting")}</em>}
+            {version.waiting && version.n > 1 && <em>{t("versionWaiting")}</em>}
           </span>
-          <span className="muted">{showDay(version.date)}</span>
+          <span className={styles.day}>{showDay(version.date)}</span>
         </li>
       ))}
     </ul>

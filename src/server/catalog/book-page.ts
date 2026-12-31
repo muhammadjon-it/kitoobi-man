@@ -4,12 +4,13 @@ import { bookVersions, books, categories, subjects } from "@/db/schema";
 import { requireKnownBook, type Viewer } from "../access/book-access";
 import { AppError } from "../errors";
 import { readerChapters } from "./chapters";
+import { coverColour } from "./cover-colour";
 import { versionHistory } from "./versions";
 
 /** Everything the page of a book shows. The keys of its files stay on the server. */
 export async function bookPage(viewer: Viewer, id: number) {
   const access = await requireKnownBook(viewer, id);
-  const [book] = await getDb()
+  const [found] = await getDb()
     .select({
       id: books.id,
       title: books.title,
@@ -19,6 +20,7 @@ export async function bookPage(viewer: Viewer, id: number) {
       lang: books.lang,
       grade: books.grade,
       pages: bookVersions.pages,
+      coverKey: bookVersions.coverKey,
       category: { nameTg: categories.nameTg, nameRu: categories.nameRu, nameEn: categories.nameEn },
       subject: { nameTg: subjects.nameTg, nameRu: subjects.nameRu, nameEn: subjects.nameEn },
     })
@@ -27,6 +29,7 @@ export async function bookPage(viewer: Viewer, id: number) {
     .innerJoin(categories, eq(categories.id, books.categoryId))
     .leftJoin(subjects, eq(subjects.id, books.subjectId))
     .where(eq(books.id, id));
-  if (!book) throw new AppError("not_found");
-  return { book, access, chapters: await readerChapters(id), history: await versionHistory(id) };
+  if (!found) throw new AppError("not_found");
+  const { coverKey, ...book } = found;
+  return { book, colour: await coverColour(coverKey), access, chapters: await readerChapters(id), history: await versionHistory(id) };
 }
