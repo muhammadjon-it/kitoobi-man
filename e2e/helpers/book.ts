@@ -6,7 +6,7 @@ import { setRole, sql } from "./db";
 const ORIGIN = "http://localhost:3000";
 
 /** A published book made through the site's own API by a new owner, so a screen test can start with it. */
-export async function publishedBook(over: Partial<Record<"title" | "author" | "year" | "age" | "lang" | "grade" | "category" | "subject", string>> = {}): Promise<{ id: number; title: string }> {
+export async function publishedBook(over: Partial<Record<"title" | "author" | "year" | "age" | "lang" | "grade" | "category" | "subject" | "paint", string>> = {}): Promise<{ id: number; title: string }> {
   const api = await request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { origin: ORIGIN } });
   const post = async (url: string, options: object, method: "post" | "put" = "post") => {
     const response = await api[method](url, options);
@@ -18,7 +18,7 @@ export async function publishedBook(over: Partial<Record<"title" | "author" | "y
   await setRole(login, "owner");
 
   const title = over.title ?? `Китоб ${Date.now()}`;
-  const { uploadId } = await post("/api/owner/books/file", { headers: { "content-type": "application/pdf" }, data: makePdf([title, "Two", "Three"]) });
+  const { uploadId } = await post("/api/owner/books/file", { headers: { "content-type": "application/pdf" }, data: makePdf([title, "Two", "Three"], { paint: over.paint }) });
   const [category] = await sql<{ id: number }>("select id from categories where name_en = $1", [over.category ?? "Literature"]);
   const [subject] = over.subject ? await sql<{ id: number }>("select id from subjects where name_en = $1", [over.subject]) : [];
   const { id } = await post("/api/owner/books", {

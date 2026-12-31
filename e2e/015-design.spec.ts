@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { inEnglish, signedIn, uniqueEmail } from "./helpers/account";
+import { emptyCatalogue, publishedBook } from "./helpers/book";
 
 const isPhone = (page: Page) => page.viewportSize()!.width < 900;
 
@@ -74,4 +75,47 @@ test("[015-AC3] shows a reader only the sections that work, and a guest the way 
   const menu = await openMenu(page);
   await expect(menu.getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Sign up" })).toBeVisible();
+});
+
+test("[015-AC4] puts four books in a row on a computer and two on a phone", async ({ page }) => {
+  await emptyCatalogue();
+  for (const title of ["А", "Б", "В", "Г", "Д"]) await publishedBook({ title: `${title} ${Date.now()}` });
+  await inEnglish(page);
+  await page.goto("/catalog");
+  const tops = await page.getByRole("main").getByRole("listitem").evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().top)));
+  expect(tops).toHaveLength(5);
+  expect(tops.filter((top) => top === tops[0])).toHaveLength(isPhone(page) ? 2 : 4);
+  await expect.poll(() => allLoaded(page)).toBe(true);
+
+  const search = page.getByRole("search");
+  await expect(search.locator("label svg")).toBeVisible();
+  const field = (await search.getByRole("searchbox").boundingBox())!;
+  const chip = (await search.getByRole("button", { name: "All" }).boundingBox())!;
+  const filter = (await search.getByRole("combobox").first().boundingBox())!;
+  if (isPhone(page)) expect(chip.y).toBeGreaterThan(field.y + field.height);
+  else expect(chip.y).toBeLessThan(field.y + field.height);
+  expect(filter.y).toBeGreaterThan(chip.y);
+});
+
+test("[015-AC5] shows the book in the colour of its cover and leads back to the catalogue", async ({ page }) => {
+  const book = await publishedBook({ paint: "0.8 0.1 0.1" });
+  await signedIn(page);
+  await page.goto(`/books/${book.id}`);
+  const title = page.getByRole("heading", { level: 1, name: book.title });
+  await expect(title).toBeVisible();
+  const colourOf = (selector: string) => page.locator(selector).evaluate((element) => getComputedStyle(element).backgroundColor.match(/\d+/g)!.map(Number));
+  const [red, green, blue] = await colourOf("main > header");
+  expect(red).toBeGreaterThan(Math.max(green!, blue!) * 2);
+  const cover = page.getByRole("img", { name: `Cover of ${book.title}` });
+  await expect.poll(() => allLoaded(page)).toBe(true);
+  const coverBox = (await cover.boundingBox())!;
+  const titleBox = (await title.boundingBox())!;
+  if (isPhone(page)) {
+    expect(await colourOf("header >> nth=0")).toEqual([red, green, blue]);
+    expect(coverBox.y + coverBox.height).toBeLessThan(titleBox.y);
+    expect(Math.abs(coverBox.x + coverBox.width / 2 - page.viewportSize()!.width / 2)).toBeLessThan(3);
+  } else expect(coverBox.x + coverBox.width).toBeLessThan(titleBox.x);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Chapters", "Versions"]);
+  await page.getByRole("link", { name: "To the catalogue" }).click();
+  await expect(page).toHaveURL("/catalog");
 });
