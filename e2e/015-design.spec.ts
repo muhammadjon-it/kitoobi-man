@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { inEnglish, uniqueEmail } from "./helpers/account";
+import { inEnglish, signedIn, uniqueEmail } from "./helpers/account";
 
 const isPhone = (page: Page) => page.viewportSize()!.width < 900;
 
@@ -36,4 +36,42 @@ test("[015-AC2] shows and hides the typed password", async ({ page }) => {
   await expect(eye).toHaveAttribute("aria-pressed", "true");
   await eye.click();
   await expect(password).toHaveAttribute("type", "password");
+});
+
+const thisYear = new Date().getFullYear();
+
+/** The menu stands at the side on a computer and opens with a button on a phone. */
+async function openMenu(page: Page) {
+  if (isPhone(page)) await page.getByRole("button", { name: "Menu" }).click();
+  return page.getByRole("complementary");
+}
+
+test("[015-AC3] shows icons, the open section, the person and the sign-out in the menu", async ({ page }) => {
+  await signedIn(page, "owner", `${thisYear - 30}-01-01`);
+  await page.goto("/owner/admins");
+  const menu = await openMenu(page);
+  const links = menu.getByRole("navigation").getByRole("link");
+  await expect(links).toHaveText(["Catalogue", "Books", "Categories", "Admins", "My profile"]);
+  await expect(links.locator("svg")).toHaveCount(5);
+  await expect(menu.locator('[aria-current="page"]')).toHaveText("Admins");
+  await expect(menu.getByText("Али Р.")).toBeVisible();
+  await expect(menu.getByText("30 years old")).toBeVisible();
+  await expect(menu.getByText("А", { exact: true })).toBeVisible();
+  await menu.getByRole("link", { name: "My profile" }).click();
+  await expect(page).toHaveURL("/profile");
+
+  await page.goto("/catalog");
+  await (await openMenu(page)).getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("heading", { name: "Find your book" })).toBeVisible();
+});
+
+test("[015-AC3] shows a reader only the sections that work, and a guest the way in", async ({ page }) => {
+  await signedIn(page);
+  await page.goto("/catalog");
+  await expect((await openMenu(page)).getByRole("navigation").getByRole("link")).toHaveText(["Catalogue", "My profile"]);
+  await page.context().clearCookies({ name: "sid" });
+  await page.reload();
+  const menu = await openMenu(page);
+  await expect(menu.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Sign up" })).toBeVisible();
 });
