@@ -1,0 +1,181 @@
+// The tables of the site. Tajik sorting, checks of upper and lower case and the partial indexes are only in the SQL migrations:
+// make a new one with `npx prisma migrate dev --create-only` and read it before use (ADR-0014).
+generator client {
+  provider = "prisma-client"
+  output   = "../api/prisma/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  /// reader, admin or owner; there is one owner
+  role         String   @default("reader")
+  firstName    String   @map("first_name")
+  lastName     String   @map("last_name")
+  phone        String?  @unique(map: "users_phone_unique")
+  email        String?  @unique(map: "users_email_unique")
+  passwordHash String   @map("password_hash")
+  birthDate    DateTime @map("birth_date") @db.Date
+  lang         String   @default("tg")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  sessions         Session[]
+  recoveryRequests RecoveryRequest[]
+  birthRequests    BirthRequest[]    @relation("asked")
+  decidedRequests  BirthRequest[]    @relation("decided")
+
+  @@map("users")
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  tokenHash String   @unique(map: "sessions_token_hash_unique") @map("token_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "sessions_user_id_users_id_fk")
+
+  @@index([userId], map: "sessions_user")
+  @@map("sessions")
+}
+
+model LoginAttempt {
+  identifierHash String    @id @map("identifier_hash")
+  fails          Int       @default(0)
+  lockedUntil    DateTime? @map("locked_until") @db.Timestamptz(6)
+
+  @@map("login_attempts")
+}
+
+/// One row per request, also for phones and e-mails without an account, so both are limited alike.
+model RecoveryRequest {
+  id             Int       @id @default(autoincrement())
+  identifierHash String    @map("identifier_hash")
+  /// phone or email
+  kind           String
+  userId         Int?      @map("user_id")
+  secretHash     String    @map("secret_hash")
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt         DateTime? @map("used_at") @db.Timestamptz(6)
+  tries          Int       @default(0)
+  day            DateTime  @db.Date
+  user           User?     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "recovery_requests_user_id_users_id_fk")
+
+  @@index([identifierHash, day], map: "recovery_identifier")
+  @@index([secretHash], map: "recovery_secret")
+  @@map("recovery_requests")
+}
+
+/// The birth date changes only through a request that an admin or the owner allows. One open request per person.
+model BirthRequest {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  oldDate   DateTime @map("old_date") @db.Date
+  newDate   DateTime @map("new_date") @db.Date
+  reason    String
+  /// pending, approved, rejected or applied
+  status    String   @default("pending")
+  answer    String?
+  decidedBy Int?     @map("decided_by")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User     @relation("asked", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "birth_change_requests_user_id_users_id_fk")
+  admin     User?    @relation("decided", fields: [decidedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "birth_change_requests_decided_by_users_id_fk")
+
+  @@map("birth_change_requests")
+}
+
+/// A book of a textbook category also has a grade and a subject.
+model Category {
+  id       Int     @id @default(autoincrement())
+  nameTg   String  @map("name_tg")
+  nameRu   String  @map("name_ru")
+  nameEn   String  @map("name_en")
+  textbook Boolean @default(false)
+  books    Book[]
+
+  @@map("categories")
+}
+
+model Subject {
+  id     Int    @id @default(autoincrement())
+  nameTg String @map("name_tg")
+  nameRu String @map("name_ru")
+  nameEn String @map("name_en")
+  books  Book[]
+
+  @@map("subjects")
+}
+
+model Book {
+  id               Int           @id @default(autoincrement())
+  title            String
+  author           String
+  year             Int
+  categoryId       Int           @map("category_id")
+  /// tg, ru, en or other
+  lang             String
+  age              Int
+  isTextbook       Boolean       @default(false) @map("is_textbook")
+  grade            Int?
+  subjectId        Int?          @map("subject_id")
+  /// draft, published or hidden
+  status           String        @default("draft")
+  hasPermission    Boolean       @default(false) @map("has_permission")
+  /// The version readers see; a plain number, because versions point back to their book.
+  currentVersionId Int?          @map("current_version_id")
+  searchText       String        @map("search_text")
+  dedupeKey        String        @unique(map: "books_dedupe") @map("dedupe_key")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  category         Category      @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "books_category_id_categories_id_fk")
+  subject          Subject?      @relation(fields: [subjectId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "books_subject_id_subjects_id_fk")
+  versions         BookVersion[]
+
+  @@index([searchText(ops: raw("gin_trgm_ops"))], map: "books_search", type: Gin)
+  @@map("books")
+}
+
+model BookVersion {
+  id            Int          @id @default(autoincrement())
+  bookId        Int          @map("book_id")
+  n             Int
+  fileKey       String       @map("file_key")
+  coverKey      String       @map("cover_key")
+  pages         Int
+  note          String?
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  confirmedAt   DateTime?    @map("confirmed_at") @db.Timestamptz(6)
+  /// What became of asking AI for the chapters of this file: waiting, found, nothing or failed
+  chaptersState String       @default("waiting") @map("chapters_state")
+  book          Book         @relation(fields: [bookId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "book_versions_book_id_books_id_fk")
+  chapterSets   ChapterSet[]
+
+  @@unique([bookId, n], map: "book_versions_n")
+  @@map("book_versions")
+}
+
+/// Readers see the last confirmed set; edits go to a draft.
+model ChapterSet {
+  id        Int         @id @default(autoincrement())
+  versionId Int         @map("version_id")
+  /// draft or confirmed
+  status    String
+  version   BookVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "chapter_sets_version_id_book_versions_id_fk")
+  chapters  Chapter[]
+
+  @@unique([versionId, status], map: "chapter_sets_one")
+  @@map("chapter_sets")
+}
+
+model Chapter {
+  id        Int        @id @default(autoincrement())
+  setId     Int        @map("set_id")
+  n         Int
+  title     String
+  startPage Int        @map("start_page")
+  set       ChapterSet @relation(fields: [setId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "chapters_set_id_chapter_sets_id_fk")
+
+  @@unique([setId, n], map: "chapters_n")
+  @@map("chapters")
+}

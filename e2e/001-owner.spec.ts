@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { inEnglish, signedIn } from "./helpers/account";
 import { publishedBook } from "./helpers/book";
 import { expectNoSideScroll } from "./helpers/walk";
-import { makePdf } from "../src/test/make-pdf";
+import { makePdf } from "../api/test/make-pdf";
 
 test("[001-AC50] refuses guests, readers and admins on the server and says who the page is for", async ({ page }) => {
   await inEnglish(page);

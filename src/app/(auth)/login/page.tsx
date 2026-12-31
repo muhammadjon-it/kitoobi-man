@@ -1,4 +1,4 @@
-import { safeNext } from "@/server/accounts/login";
+import { safeNext } from "@/shared/safe-next";
 import { AuthFrame } from "@/ui/auth-frame";
 import { LoginForm } from "./login-form";
 

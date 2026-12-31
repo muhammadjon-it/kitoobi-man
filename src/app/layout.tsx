@@ -3,6 +3,7 @@ import { Inter, Noto_Serif } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { DataProvider } from "@/data/provider";
 import { OfflineHelper } from "@/ui/offline-helper";
 import "@/ui/tokens.css";
 
@@ -18,7 +19,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={await getLocale()} className={`${sans.variable} ${serif.variable}`}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <DataProvider>{children}</DataProvider>
+        </NextIntlClientProvider>
         <OfflineHelper />
       </body>
     </html>

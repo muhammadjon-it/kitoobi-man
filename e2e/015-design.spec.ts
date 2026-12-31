@@ -3,7 +3,7 @@ import { inEnglish, signedIn, uniqueEmail } from "./helpers/account";
 import { emptyCatalogue, publishedBook } from "./helpers/book";
 import { sql } from "./helpers/db";
 import { expectNoSideScroll } from "./helpers/walk";
-import { makePdf } from "../src/test/make-pdf";
+import { makePdf } from "../api/test/make-pdf";
 
 const isPhone = (page: Page) => page.viewportSize()!.width < 900;
 

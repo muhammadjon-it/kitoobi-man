@@ -1,0 +1,39 @@
+import { Controller, Get, Patch, Post } from "@nestjs/common";
+import { isLanguage } from "@/i18n/choose-language";
+import type { SessionUser } from "@/shared/roles";
+import { Needs } from "../common/access.guard";
+import { AppError } from "../common/errors";
+import { JsonBody, Me, text } from "../common/request";
+import { AccountsService } from "./accounts.service";
+import { BirthDateService } from "./birth-date.service";
+
+@Controller("api/me")
+@Needs("user")
+export class MeController {
+  constructor(
+    private readonly accounts: AccountsService,
+    private readonly birthDates: BirthDateService,
+  ) {}
+
+  @Get()
+  async me(@Me() { firstName, lastName, phone, email, birthDate, lang, role, id }: SessionUser) {
+    return { firstName, lastName, phone, email, birthDate, lang, role, request: await this.birthDates.mine(id) };
+  }
+
+  /** Only the language: the birth date needs permission (001-AC70), and a role is never one's own to change. */
+  @Patch()
+  async change(@Me() user: SessionUser, @JsonBody() { lang }: Record<string, unknown>) {
+    if (!isLanguage(lang)) throw new AppError("validation", { lang: "invalid" });
+    await this.accounts.setLanguage(user.id, lang);
+  }
+
+  @Post("birth-date")
+  async ask(@Me() user: SessionUser, @JsonBody() body: Record<string, unknown>) {
+    await this.birthDates.ask(user, { birthDate: text(body.birthDate), reason: text(body.reason) });
+  }
+
+  @Post("birth-date/apply")
+  async apply(@Me() user: SessionUser) {
+    await this.birthDates.apply(user.id);
+  }
+}

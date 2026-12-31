@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useMe } from "@/data/use-me";
+import { ageOn } from "@/shared/clock";
+import { hasRole } from "@/shared/roles";
+import { setMenu, useClearedOnLeave, useUi } from "@/state/ui";
 import { Avatar } from "./avatar";
 import { ButtonLink } from "./button";
 import { Icon, type IconName } from "./icon";
@@ -11,15 +15,32 @@ import { LanguageSwitch } from "./language-switch";
 import { LogoMark } from "./logo";
 import styles from "./shell.module.css";
 
-export type ShellUser = { name: string; age: number } | null;
 /** `also` is the beginning of other addresses that belong to the same section. */
-export type NavItem = { href: string; also?: string; label: string; icon: IconName };
+type NavItem = { href: string; also?: string; label: string; icon: IconName };
 
 /** Sidebar on a computer, a bar with a menu button on a phone (design v5). */
-export function Shell({ children, user, items, colour }: { children: ReactNode; user: ShellUser; items: NavItem[]; colour?: string }) {
+export function Shell({ children, colour }: { children: ReactNode; colour?: string }) {
   const t = useTranslations("common");
   const path = usePathname();
-  const [open, setOpen] = useState(false);
+  const user = useMe();
+  const open = useUi((state) => state.menuOpen);
+  useClearedOnLeave("menuOpen");
+  const name = user && `${user.firstName} ${user.lastName.slice(0, 1)}.`;
+  const owner = hasRole(user, "owner");
+
+  const items: NavItem[] = [
+    { href: "/catalog", also: "/books", label: t("catalog"), icon: "book" },
+    ...(owner
+      ? ([
+          { href: "/owner", also: "/owner/books", label: t("ownerBooks"), icon: "open" },
+          { href: "/owner/dictionaries", label: t("categories"), icon: "list" },
+          { href: "/owner/admins", label: t("admins"), icon: "people" },
+        ] as const)
+      : []),
+    // The owner answers these requests on the page of the admins.
+    ...(!owner && hasRole(user, "admin") ? ([{ href: "/admin/requests", label: t("birthDates"), icon: "date" }] as const) : []),
+    ...(user ? ([{ href: "/profile", label: t("profile"), icon: "person" }] as const) : []),
+  ];
 
   return (
     <div className={styles.shell}>
@@ -28,7 +49,7 @@ export function Shell({ children, user, items, colour }: { children: ReactNode; 
           <LogoMark light={!!colour} />
           {t("appName")}
         </Link>
-        <button type="button" className={styles.burger} aria-label={t("menu")} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button type="button" className={styles.burger} aria-label={t("menu")} aria-expanded={open} onClick={() => setMenu(!open)}>
           <Icon name={open ? "cross" : "menu"} size={24} />
         </button>
       </header>
@@ -43,7 +64,7 @@ export function Shell({ children, user, items, colour }: { children: ReactNode; 
               key={item.href}
               href={item.href}
               aria-current={path === item.href || (item.also && path.startsWith(item.also)) ? "page" : undefined}
-              onClick={() => setOpen(false)}
+              onClick={() => setMenu(false)}
             >
               <Icon name={item.icon} />
               {item.label}
@@ -53,12 +74,12 @@ export function Shell({ children, user, items, colour }: { children: ReactNode; 
         <div className={styles.language}>
           <LanguageSwitch signedIn={!!user} />
         </div>
-        {user ? (
+        {user && name ? (
           <div className={styles.me}>
-            <Avatar name={user.name} />
+            <Avatar name={name} />
             <span className={styles.who}>
-              <b>{user.name}</b>
-              <span>{t("age", { age: user.age })}</span>
+              <b>{name}</b>
+              <span>{t("age", { age: ageOn(user.birthDate) })}</span>
             </span>
             <form action="/api/auth/logout" method="post">
               <button type="submit" className={styles.out} aria-label={t("signOut")} title={t("signOut")}>

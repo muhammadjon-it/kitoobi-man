@@ -1,66 +1,59 @@
 "use client";
 
+import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import type { Card } from "@/server/catalog/search";
-import { callApi } from "./api";
+import { queries } from "@/data/queries";
+import { useMe } from "@/data/use-me";
+import { hasRole } from "@/shared/roles";
 import { BookCard } from "./book-card";
-import type { Dictionaries } from "./book-form";
 import { Button, ButtonLink } from "./button";
 import { CatalogFilters } from "./catalog-filters";
 import styles from "./catalogue.module.css";
-import { catalogAddress, NO_FILTERS, type FilterValues } from "./filter-values";
+import { catalogAddress, type FilterValues, NO_FILTERS } from "./filter-values";
 import { EmptyState, ErrorState } from "./states";
 
-type Found = { books: Card[]; empty: boolean };
-
 /** The list with its search. The address keeps the choice, so it survives "back" and can be shared. */
-export function Catalogue({ initial, initialFilters, dictionaries, owner }: { initial: Found; initialFilters: FilterValues; dictionaries: Dictionaries; owner: boolean }) {
+export function Catalogue({ initial }: { initial: FilterValues }) {
   const t = useTranslations("book");
   const common = useTranslations("common");
-  const [filters, setFilters] = useState(initialFilters);
-  const [found, setFound] = useState(initial);
-  const [failed, setFailed] = useState(false);
+  const [filters, setFilters] = useState(initial);
+  // The question follows the typing after a short pause.
+  const [asked, setAsked] = useState(initial);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // Only the answer to the newest question is shown.
-  const asked = useRef(0);
+  const { data: dictionaries } = useSuspenseQuery(queries.dictionaries);
+  const { data: found, refetch } = useQuery({ ...queries.books(asked), placeholderData: keepPreviousData });
+  const owner = hasRole(useMe(), "owner");
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  async function load(values: FilterValues) {
-    const number = ++asked.current;
-    const query = new URLSearchParams(Object.entries(values).filter(([, value]) => value.trim()));
-    const result = await callApi<Found>(`/api/books?${query}`);
-    if (number !== asked.current) return;
-    setFailed(!result.ok);
-    if (!result.ok) return;
-    setFound(result.data);
-    window.history.replaceState(null, "", catalogAddress(values));
-  }
-
-  function change(values: FilterValues, wait = 0) {
+  function change(values: FilterValues) {
+    const typing = values.q !== filters.q;
     setFilters(values);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => void load(values), wait);
+    timer.current = setTimeout(() => {
+      setAsked(values);
+      window.history.replaceState(null, "", catalogAddress(values));
+    }, typing ? 300 : 0);
   }
 
   return (
     <>
       <header>
         <h1>{common("catalog")}</h1>
-        {!found.empty && !failed && (
+        {found && !found.empty && (
           <p className="muted" role="status">
             {t("count", { count: found.books.length })}
           </p>
         )}
       </header>
-      {found.empty ? (
+      {found?.empty ? (
         <EmptyState title={t("noBooks")}>{owner && <ButtonLink href="/owner/books/new">{t("uploadFirst")}</ButtonLink>}</EmptyState>
       ) : (
         <>
-          <CatalogFilters values={filters} dictionaries={dictionaries} onChange={(values) => change(values, values.q === filters.q ? 0 : 300)} />
-          {failed ? (
-            <ErrorState onRetry={() => void load(filters)} />
+          <CatalogFilters values={filters} dictionaries={dictionaries} onChange={change} />
+          {!found ? (
+            <ErrorState onRetry={() => void refetch()} />
           ) : found.books.length === 0 ? (
             <EmptyState icon="search" title={t("nothingFound")}>
               <p>{t("nothingFoundHint")}</p>

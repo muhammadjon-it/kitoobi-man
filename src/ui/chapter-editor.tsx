@@ -1,94 +1,55 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { callApi } from "./api";
+import { useState } from "react";
+import type { Chapters } from "@/data/answers";
+import { type ApiFailure, callApi } from "@/data/api";
+import { queries } from "@/data/queries";
 import { Button } from "./button";
 import { Icon } from "./icon";
 import styles from "./owner.module.css";
-import { ErrorState, SendFailed } from "./states";
+import { SendFailed } from "./states";
+import { RETRYABLE } from "./use-api-form";
 
 type Row = { key: number; title: string; startPage: string };
-type Data = { state: "waiting" | "found" | "nothing" | "failed"; pages: number; chapters: { title: string; startPage: number }[]; confirmed: boolean };
+type Action = "save" | "confirm" | "ask";
 
-let nextKey = 0;
-const toRows = (list: Data["chapters"]): Row[] => list.map((c) => ({ key: ++nextKey, title: c.title, startPage: String(c.startPage) }));
+/** AI is still reading the book and nobody has typed chapters meanwhile. */
+const isWaiting = (data?: Chapters) => data?.state === "waiting" && data.chapters.length === 0;
 
-export function ChapterEditor({ bookId }: { bookId: number }) {
+export function ChapterEditor({ bookId }: { bookId: string }) {
   const t = useTranslations("owner");
-  const router = useRouter();
-  const url = `/api/owner/books/${bookId}/chapters`;
-  const [data, setData] = useState<Data | null>(null);
-  const [rows, setRows] = useState<Row[]>([]);
-  const [changed, setChanged] = useState(false);
-  const [wrong, setWrong] = useState<Record<string, string>>({});
+  const { data } = useSuspenseQuery({ ...queries.chapters(bookId), refetchInterval: ({ state }) => isWaiting(state.data) && 2000 });
+  // What the owner has begun to change; an answer that arrives late does not touch it.
+  const [draft, setDraft] = useState<Row[] | null>(null);
+  const rows = draft ?? data.chapters.map(({ title, startPage }, key) => ({ key, title, startPage: String(startPage) }));
   // The row that is being changed shows "remove" in place of the pencil.
   const [open, setOpen] = useState<number | null>(null);
-  const [notice, setNotice] = useState("");
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [retry, setRetry] = useState<(() => void) | null>(null);
-  // An answer that arrives late must not wipe what the owner has begun to type.
-  const typing = useRef(false);
 
-  const load = useCallback(async () => {
-    const result = await callApi<Data>(url);
-    setLoadFailed(!result.ok);
-    if (!result.ok) return;
-    setData(result.data);
-    if (typing.current) return;
-    setRows(toRows(result.data.chapters));
-    setChanged(false);
-  }, [url]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the state is set after the answer arrives
-    void load();
-  }, [load]);
-
-  // While AI reads the book and nothing is being typed, ask again now and then.
-  const waiting = data?.state === "waiting" && !changed && rows.length === 0;
-  useEffect(() => {
-    if (!waiting) return;
-    const timer = setInterval(() => void load(), 2000);
-    return () => clearInterval(timer);
-  }, [waiting, load]);
+  const url = `/api/owner/books/${bookId}/chapters`;
+  const { mutate: send, reset, variables: action, isSuccess, error } = useMutation<void, ApiFailure, Action>({
+    mutationFn: async (action) => {
+      if (action === "ask") return callApi(url, { body: { action: "retry" } });
+      const chapters = draft?.map(({ title, startPage }) => ({ title, startPage: Number(startPage) }));
+      if (chapters) await callApi(url, { method: "PUT", body: { chapters } });
+      if (action === "confirm") await callApi(url, { body: { action: "confirm" } });
+    },
+    onSuccess: (_, action) => {
+      if (action === "ask") return;
+      setDraft(null);
+      setOpen(null);
+    },
+  });
+  const wrong = error?.fields ?? {};
+  const notice = wrong.chapters ? t("noChapters") : isSuccess && action !== "ask" ? t(action === "confirm" ? "chaptersConfirmed" : "saved") : "";
+  const confirmed = data.confirmed && !draft;
 
   const edit = (next: Row[]) => {
-    typing.current = true;
-    setRows(next);
-    setChanged(true);
-    setNotice("");
+    setDraft(next);
+    // The answer to the list as it was before says nothing about this one.
+    reset();
   };
-
-  async function send(action: "save" | "confirm" | "ask") {
-    setRetry(null);
-    setNotice("");
-    setWrong({});
-    const again = () => setRetry(() => () => void send(action));
-    if (action === "ask") {
-      const result = await callApi(url, { body: { action: "retry" } });
-      return result.ok ? load() : again();
-    }
-    const chapters = rows.map(({ title, startPage }) => ({ title, startPage: Number(startPage) }));
-    let result = changed ? await callApi(url, { method: "PUT", body: { chapters } }) : null;
-    if ((!result || result.ok) && action === "confirm") result = await callApi(url, { body: { action: "confirm" } });
-    if (result && !result.ok) {
-      if (result.error.code !== "validation") return again();
-      setWrong(result.error.fields ?? {});
-      if (result.error.fields?.chapters) setNotice(t("noChapters"));
-      return;
-    }
-    typing.current = false;
-    setOpen(null);
-    await load();
-    setNotice(t(action === "confirm" ? "chaptersConfirmed" : "saved"));
-    router.refresh();
-  }
-
-  if (loadFailed) return <ErrorState onRetry={() => void load()} />;
-  if (!data) return <p role="status">{t("loading")}</p>;
-
   const change = (key: number, part: Partial<Row>) => edit(rows.map((row) => (row.key === key ? { ...row, ...part } : row)));
 
   return (
@@ -97,11 +58,11 @@ export function ChapterEditor({ bookId }: { bookId: number }) {
         <h2>{t("chapters")}</h2>
         {rows.length > 0 && <span className="muted">{t("chapterCount", { count: rows.length })}</span>}
       </div>
-      {data.state === "waiting" && rows.length === 0 && <p role="status">{t("aiWaiting")}</p>}
+      {isWaiting(data) && !draft && <p role="status">{t("aiWaiting")}</p>}
       {(data.state === "nothing" || data.state === "failed") && rows.length === 0 && (
         <div role="status" className={styles.stack}>
           <p>{t(data.state === "nothing" ? "aiNothing" : "aiFailed")}</p>
-          <Button look="outline" small onClick={() => void send("ask")} style={{ alignSelf: "start" }}>
+          <Button look="outline" small onClick={() => send("ask")} style={{ alignSelf: "start" }}>
             {t("askAgain")}
           </Button>
         </div>
@@ -146,7 +107,7 @@ export function ChapterEditor({ bookId }: { bookId: number }) {
           look="outline"
           small
           onClick={() => {
-            const key = ++nextKey;
+            const key = Math.max(-1, ...rows.map((row) => row.key)) + 1;
             setOpen(key);
             edit([...rows, { key, title: "", startPage: "" }]);
           }}
@@ -154,19 +115,19 @@ export function ChapterEditor({ bookId }: { bookId: number }) {
           <Icon name="plus" size={20} />
           {t("addChapter")}
         </Button>
-        {changed && (
-          <Button look="soft" small onClick={() => void send("save")}>
+        {draft && (
+          <Button look="soft" small onClick={() => send("save")}>
             {t("saveChapters")}
           </Button>
         )}
       </div>
       {/* Ticking saves and confirms; any change takes the tick away (015-D4). */}
       <label className={styles.tick}>
-        <input type="checkbox" checked={data.confirmed && !changed} disabled={rows.length === 0 || (data.confirmed && !changed)} onChange={() => void send("confirm")} />
+        <input type="checkbox" checked={confirmed} disabled={rows.length === 0 || confirmed} onChange={() => send("confirm")} />
         {t("confirmChapters")}
       </label>
       {notice && <p role="status">{notice}</p>}
-      {retry && <SendFailed onRetry={retry} />}
+      {error && RETRYABLE.has(error.code) && <SendFailed onRetry={() => send(action!)} />}
     </section>
   );
 }

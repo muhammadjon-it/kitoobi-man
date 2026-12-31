@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import { showDay } from "./dates";
 import styles from "./version-list.module.css";
 
-type Version = { n: number; note: string | null; date: Date; waiting?: boolean };
+type Version = { n: number; note: string | null; date: string; waiting?: boolean };
 
 /** The history of a book, newest first (AC20, AC40). */
 export function VersionList({ versions }: { versions: Version[] }) {

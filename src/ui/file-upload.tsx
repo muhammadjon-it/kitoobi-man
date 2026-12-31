@@ -1,46 +1,35 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { callApi } from "./api";
+import type { Uploaded } from "@/data/answers";
+import { type ApiFailure, callApi } from "@/data/api";
+import { setUpload, useClearedOnLeave, useUi } from "@/state/ui";
 import button from "./button.module.css";
 import { Icon } from "./icon";
 import styles from "./owner.module.css";
 import { SendFailed } from "./states";
 
-export type Uploaded = { uploadId: string; pages: number };
-
-/** Sends the chosen PDF at once, so the typed data of the book is never lost with it (AC33). */
-export function FileUpload({ onUploaded }: { onUploaded: (upload: Uploaded | null) => void }) {
+/** Sends the chosen PDF at once, so the typed data of the book is never lost with it (001-AC33). */
+export function FileUpload() {
   const t = useTranslations("owner");
-  const [state, setState] = useState<{ pages?: number; problem?: string; sending?: boolean }>({});
-  const [file, setFile] = useState<File | null>(null);
-  const [failed, setFailed] = useState(false);
+  const upload = useUi((state) => state.upload);
+  useClearedOnLeave("upload");
+  const { mutate: send, variables: file, error, isPending } = useMutation<Uploaded, ApiFailure, File>({
+    mutationFn: (chosen) => callApi("/api/owner/books/file", { body: chosen }),
+    onMutate: () => setUpload(null),
+    onSuccess: setUpload,
+  });
+  const reason = error?.fields.file;
+  const action = t(upload ? "otherFile" : "chooseFile");
 
-  async function send(chosen: File) {
-    setFile(chosen);
-    setFailed(false);
-    setState({ sending: true });
-    onUploaded(null);
-    const result = await callApi<Uploaded>("/api/owner/books/file", { body: chosen });
-    if (result.ok) {
-      setState({ pages: result.data.pages });
-      onUploaded(result.data);
-      return;
-    }
-    const reason = result.error.fields?.file;
-    setState({ problem: reason ? t(`fileErrors.${reason}`, { mb: Number(result.error.maxMb ?? 0) }) : undefined });
-    if (!reason) setFailed(true);
-  }
-
-  const action = t(state.pages === undefined ? "chooseFile" : "otherFile");
   return (
     <div className={styles.choose}>
-      {state.sending ? (
+      {isPending ? (
         <p role="status">{t("sending")}</p>
-      ) : state.pages !== undefined ? (
+      ) : upload ? (
         <p role="status">
-          <b>{t("uploaded", { pages: state.pages })}</b>
+          <b>{t("uploaded", { pages: upload.pages })}</b>
         </p>
       ) : (
         <b>{t("file")}</b>
@@ -54,18 +43,18 @@ export function FileUpload({ onUploaded }: { onUploaded: (upload: Uploaded | nul
           accept="application/pdf"
           onChange={(event) => {
             const chosen = event.target.files?.[0];
-            if (chosen) void send(chosen);
+            if (chosen) send(chosen);
             // The same file can be chosen again after a failure.
             event.target.value = "";
           }}
         />
       </label>
-      {state.problem && (
+      {reason && (
         <p role="alert" className={styles.problem}>
-          {state.problem}
+          {t(`fileErrors.${reason}`, { mb: Number(error.extra.maxMb ?? 0) })}
         </p>
       )}
-      {failed && file && <SendFailed onRetry={() => void send(file)} />}
+      {error && !reason && file && <SendFailed onRetry={() => send(file)} />}
     </div>
   );
 }

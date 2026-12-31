@@ -13,8 +13,10 @@ export function readFilters(query: Query): FilterValues {
   ) as FilterValues;
 }
 
-/** The catalogue with this choice; an empty choice leaves no trace in the address. */
+/** The choice as a part of an address; what is not chosen leaves no trace. */
+export const asQuery = (values: Partial<FilterValues>): string => new URLSearchParams(Object.entries(values).filter(([, value]) => value.trim())).toString();
+
 export function catalogAddress(values: Partial<FilterValues> = {}): string {
-  const query = new URLSearchParams(Object.entries(values).filter(([, value]) => value.trim()));
-  return query.size > 0 ? `/catalog?${query}` : "/catalog";
+  const query = asQuery(values);
+  return query ? `/catalog?${query}` : "/catalog";
 }

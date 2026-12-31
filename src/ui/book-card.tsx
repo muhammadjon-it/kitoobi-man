@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import type { Card } from "@/server/catalog/search";
+import type { Card } from "@/data/answers";
 import styles from "./catalogue.module.css";
 import { Icon } from "./icon";
 import { nameIn } from "./names";

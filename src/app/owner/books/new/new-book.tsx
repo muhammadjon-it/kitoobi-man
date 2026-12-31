@@ -2,16 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { BookForm, type Dictionaries } from "@/ui/book-form";
-import { FileUpload, type Uploaded } from "@/ui/file-upload";
+import { useUi } from "@/state/ui";
+import { BookForm } from "@/ui/book-form";
+import { FileUpload } from "@/ui/file-upload";
 import { Icon } from "@/ui/icon";
 import styles from "@/ui/owner.module.css";
 
-export function NewBook({ dictionaries }: { dictionaries: Dictionaries }) {
+export function NewBook() {
   const t = useTranslations("owner");
   const router = useRouter();
-  const [upload, setUpload] = useState<Uploaded | null>(null);
+  const upload = useUi((state) => state.upload);
 
   return (
     <div className={styles.two}>
@@ -20,10 +20,9 @@ export function NewBook({ dictionaries }: { dictionaries: Dictionaries }) {
           <span className={styles.blank}>
             <Icon name="book" size={32} />
           </span>
-          <FileUpload onUploaded={setUpload} />
+          <FileUpload />
         </div>
         <BookForm
-          dictionaries={dictionaries}
           url="/api/owner/books"
           extra={{ uploadId: upload?.uploadId ?? "" }}
           submitLabel={t("saveDraft")}

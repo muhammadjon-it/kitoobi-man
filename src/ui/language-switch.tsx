@@ -1,11 +1,11 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { type Language, LANGUAGES } from "@/i18n/choose-language";
 import { rememberLanguage } from "@/i18n/remember-language";
-import { useState } from "react";
-import { callApi } from "./api";
+import { callApi } from "@/data/api";
 import styles from "./language-switch.module.css";
 
 const LABELS: Record<Language, string> = { tg: "ТҶ", ru: "РУ", en: "EN" };
@@ -15,21 +15,18 @@ export function LanguageSwitch({ signedIn = false }: { signedIn?: boolean }) {
   const current = useLocale();
   const t = useTranslations("common");
   const router = useRouter();
-
-  const [failed, setFailed] = useState(false);
-
-  async function choose(language: Language) {
-    const saved = signedIn ? await callApi("/api/me", { method: "PATCH", body: { lang: language } }) : null;
-    setFailed(saved !== null && !saved.ok);
-    if (saved && !saved.ok) return;
-    rememberLanguage(language);
-    router.refresh();
-  }
+  const { mutate: choose, isError: failed } = useMutation({
+    mutationFn: async (lang: Language) => signedIn && callApi("/api/me", { method: "PATCH", body: { lang } }),
+    onSuccess: (_, language) => {
+      rememberLanguage(language);
+      router.refresh();
+    },
+  });
 
   return (
     <div className={styles.group} role="group" aria-label={t("language")}>
       {LANGUAGES.map((language) => (
-        <button key={language} type="button" aria-pressed={language === current} onClick={() => void choose(language)}>
+        <button key={language} type="button" aria-pressed={language === current} onClick={() => choose(language)}>
           {LABELS[language]}
         </button>
       ))}

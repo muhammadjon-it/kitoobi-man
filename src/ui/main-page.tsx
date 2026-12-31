@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { ShelfBook } from "@/server/catalog/main-page";
-import type { Card } from "@/server/catalog/search";
+import type { MainPage as Data } from "@/data/answers";
 import { Button, ButtonLink } from "./button";
 import { GradePicker } from "./grade-picker";
 import { LogoMark } from "./logo";
@@ -13,7 +12,7 @@ import styles from "./main-page.module.css";
 const SAMPLES = ["math", "yod", "eng", "shoh", "rob", "zabon", "tab"];
 
 /** What a guest sees first (design v5, screens Main and PhoneHome). */
-export function MainPage({ shelf, grade, books }: { shelf: ShelfBook[]; grade: number; books: Card[] }) {
+export function MainPage({ shelf, grade }: Data) {
   const t = useTranslations("main");
   const book = useTranslations("book");
   const common = useTranslations("common");
@@ -66,7 +65,7 @@ export function MainPage({ shelf, grade, books }: { shelf: ShelfBook[]; grade: n
             </figure>
           )}
         </section>
-        <GradePicker first={grade} initial={books} />
+        <GradePicker first={grade} />
         <section className={styles.invite}>
           <div className={styles.in}>
             <h2>{t("invite")}</h2>

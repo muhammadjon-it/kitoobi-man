@@ -1,44 +1,38 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
-import { callApi } from "./api";
+import type { OwnerBook } from "@/data/answers";
+import { type ApiFailure, callApi } from "@/data/api";
 import { Button } from "./button";
 import styles from "./owner.module.css";
 import { SendFailed } from "./states";
+import { RETRYABLE } from "./use-api-form";
 
-type Props = { bookId: number; title: string; status: "draft" | "published" | "hidden"; hasPermission: boolean; data: ReactNode; chapters: ReactNode; versions: ReactNode };
+type Props = Pick<OwnerBook, "book"> & Record<"data" | "chapters" | "versions", ReactNode>;
 
-/** The page of a book for its owner: publishing at the top (AC37–AC39), the data on the left, the chapters on the right. */
-export function PublishPanel({ bookId, title, status, hasPermission, data, chapters, versions }: Props) {
+/** Publishing at the top (001-AC37 to 001-AC39) and the three parts of the page. */
+export function PublishPanel({ book, data, chapters, versions }: Props) {
   const t = useTranslations("owner");
-  const router = useRouter();
-  const [permission, setPermission] = useState(hasPermission);
-  const [missing, setMissing] = useState<string[]>([]);
-  const [failed, setFailed] = useState(false);
-  const [pending, setPending] = useState(false);
-  const action = status === "published" ? "hide" : "publish";
-
-  async function send() {
-    setPending(true);
-    setFailed(false);
-    setMissing([]);
-    const result = await callApi(`/api/owner/books/${bookId}/${action}`, { body: { permission } });
-    setPending(false);
-    if (!result.ok && result.error.code === "validation") return setMissing(Object.keys(result.error.fields ?? {}));
-    if (!result.ok && result.error.code !== "conflict") return setFailed(true);
-    router.refresh();
-  }
+  const client = useQueryClient();
+  const [permission, setPermission] = useState(book.hasPermission);
+  const action = book.status === "published" ? "hide" : "publish";
+  const { mutate, error, isPending } = useMutation<unknown, ApiFailure>({
+    mutationFn: () => callApi(`/api/owner/books/${book.id}/${action}`, { body: { permission } }),
+    // "Conflict" means it was hidden meanwhile, for example in another window: then the page shows it.
+    onError: ({ code }) => code === "conflict" && client.invalidateQueries(),
+  });
+  const missing = Object.keys(error?.fields ?? {});
 
   return (
     <>
       <header className={styles.head}>
         <div>
-          <h1>{title}</h1>
-          <p className="muted">{t(`statusLong.${status}`)}</p>
+          <h1>{book.title}</h1>
+          <p className="muted">{t(`statusLong.${book.status}`)}</p>
         </div>
-        <Button look={action === "hide" ? "outline" : "primary"} disabled={pending} onClick={() => void send()}>
+        <Button look={action === "hide" ? "outline" : "primary"} disabled={isPending} onClick={() => mutate()}>
           {t(action)}
         </Button>
       </header>
@@ -49,14 +43,14 @@ export function PublishPanel({ bookId, title, status, hasPermission, data, chapt
           ))}
         </ul>
       )}
-      {failed && <SendFailed onRetry={() => void send()} />}
+      {error && RETRYABLE.has(error.code) && <SendFailed onRetry={() => mutate()} />}
       <div className={`${styles.two} ${styles.desk}`}>
         <div className={`${styles.stack} ${styles.wide}`}>{data}</div>
         <div className={styles.stack}>
           {chapters}
           <label className={styles.tick}>
             {/* The permission is given together with publishing, so a published book already has it. */}
-            <input type="checkbox" checked={permission} disabled={status === "published"} onChange={(event) => setPermission(event.target.checked)} />
+            <input type="checkbox" checked={permission} disabled={book.status === "published"} onChange={(event) => setPermission(event.target.checked)} />
             {t("permission")}
           </label>
         </div>

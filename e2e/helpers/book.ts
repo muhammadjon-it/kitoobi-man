@@ -1,5 +1,5 @@
 import { expect, request } from "@playwright/test";
-import { makePdf } from "../../src/test/make-pdf";
+import { makePdf } from "../../api/test/make-pdf";
 import { PASSWORD, uniqueEmail } from "./account";
 import { setRole, sql } from "./db";
 

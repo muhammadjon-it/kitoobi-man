@@ -8,12 +8,13 @@ Nothing here is needed on the developer's computer; every value has a local defa
 | `PG_BIN` | Folder with `initdb` and `postgres` | newest under `C:/Program Files/PostgreSQL` |
 | `FILE_DIR` | Folder for books and pictures | `.data/files` |
 | `SITE_URL` | Address of the site, used in e-mail links | `http://localhost:3000` |
+| `API_PORT` | Port of the backend (NestJS); it listens only on this computer | `4000` |
+| `API_URL` | Where the site finds the backend | `http://127.0.0.1:4000` |
 | `OUTBOX_DIR` | Folder of the local SMS and mail stand-ins | `.data/outbox` |
 | `MAX_PDF_MB` | Largest book that can be uploaded | `100` |
-| `ANTHROPIC_API_KEY` | Access to Claude; without it chapters are typed by hand | none |
+| `AI_PROVIDER` | `claude` asks Claude for chapters; `off` finds nothing (tests) | `claude` |
+| `ANTHROPIC_API_KEY` | Access to Claude; `ant auth login` also works on your own computer. Without either, chapters are typed by hand | none |
 | `AI_MODEL` | Claude model | `claude-opus-5-6` |
 | `SMS_PROVIDER`, `MAIL_PROVIDER` | `outbox` writes messages to `.data/outbox` (not allowed in production) | `outbox` |
 
 Secrets are set in the environment of the server only, never in a file of the repository.
-| `AI_PROVIDER` | `claude` asks Claude for chapters; `off` finds nothing (tests) | `claude` |
-| `ANTHROPIC_API_KEY` | Access to Claude; `ant auth login` also works on your own computer | none |

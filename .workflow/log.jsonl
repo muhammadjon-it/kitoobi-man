@@ -18,3 +18,8 @@
 {"ts":"2026-12-30T15:36:21.978Z","source":"hook","event":"SubagentStop","rule":"open-tasks","decision":"block","change":"001","detail":"open: T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19, T20, T21, T22, T23, T24, T25"}
 {"ts":"2026-12-30T17:24:11.742Z","source":"hook","event":"PreToolUse","rule":"protected-path","decision":"deny","change":"001","detail":"Edit workflow.config.json"}
 {"ts":"2026-12-30T17:29:09.225Z","source":"user","event":"UserPromptSubmit","rule":"approval","decision":"recorded","change":"001"}
+{"ts":"2026-12-31T04:32:18.888Z","source":"user","event":"UserPromptSubmit","rule":"approval","decision":"recorded","change":"014"}
+{"ts":"2026-12-31T05:07:20.084Z","source":"user","event":"UserPromptSubmit","rule":"approval","decision":"recorded","change":"015"}
+{"ts":"2026-12-31T05:47:36.471Z","source":"hook","event":"PreToolUse","rule":"approval","decision":"deny","change":"015","detail":"Edit changes/016-new-stack/spec.md"}
+{"ts":"2026-12-31T07:55:43.932Z","source":"hook","event":"PreToolUse","rule":"approval","decision":"deny","change":"015","detail":"Edit changes/016-new-stack/spec.md"}
+{"ts":"2026-12-31T08:05:31.142Z","source":"user","event":"UserPromptSubmit","rule":"approval","decision":"recorded","change":"015"}

@@ -1,11 +1,15 @@
 // `npm run owner:create`: makes the one owner of the site. The password is typed here, never saved in a file.
-import { eq } from "drizzle-orm";
+import "reflect-metadata";
+import { NestFactory } from "@nestjs/core";
 import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
-import { closeDb, getDb } from "../src/db/client";
-import { users } from "../src/db/schema";
-import { register } from "../src/server/accounts/register";
-import { AppError } from "../src/server/errors";
+import { AccountsService } from "@api/accounts/accounts.service";
+import { AppModule } from "@api/app.module";
+import { AppError } from "@api/common/errors";
+import { PrismaService } from "@api/prisma/prisma.service";
+
+const app = await NestFactory.createApplicationContext(AppModule, { logger: ["error"] });
+const users = app.get(PrismaService).user;
 
 let hidden = false;
 const output = new Writable({
@@ -18,8 +22,7 @@ const terminal = createInterface({ input: process.stdin, output, terminal: true 
 const ask = (question: string) => new Promise<string>((resolve) => terminal.question(question, resolve));
 
 async function main() {
-  const [owner] = await getDb().select({ id: users.id }).from(users).where(eq(users.role, "owner"));
-  if (owner) return console.log("The owner already exists.");
+  if (await users.findFirst({ where: { role: "owner" } })) return console.log("The owner already exists.");
 
   const firstName = await ask("First name: ");
   const lastName = await ask("Last name: ");
@@ -31,8 +34,8 @@ async function main() {
   hidden = false;
   process.stdout.write("\n");
 
-  const { userId } = await register({ firstName, lastName, birthDate, login, password, lang: "tg" });
-  await getDb().update(users).set({ role: "owner" }).where(eq(users.id, userId));
+  const { userId } = await app.get(AccountsService).register({ firstName, lastName, birthDate, login, password, lang: "tg" });
+  await users.update({ where: { id: userId }, data: { role: "owner" } });
   console.log("The owner is created. Sign in on the site.");
 }
 
@@ -44,5 +47,5 @@ try {
   process.exitCode = 1;
 } finally {
   terminal.close();
-  await closeDb();
+  await app.close();
 }

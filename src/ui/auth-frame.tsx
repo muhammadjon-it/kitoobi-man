@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { currentUser } from "@/server/accounts/current-user";
+import { currentUser } from "@/data/server";
 import styles from "./auth-frame.module.css";
 import { LanguageSwitch } from "./language-switch";
 import { LogoMark } from "./logo";

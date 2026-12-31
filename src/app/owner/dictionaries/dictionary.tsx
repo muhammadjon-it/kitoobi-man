@@ -1,29 +1,26 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import type { Dictionaries } from "@/data/answers";
+import { queries } from "@/data/queries";
 import { Button } from "@/ui/button";
 import { Field } from "@/ui/field";
 import styles from "@/ui/owner.module.css";
 import { SendFailed } from "@/ui/states";
 import { useApiForm } from "@/ui/use-api-form";
 
-export type Entry = { id: number; nameTg: string; nameRu: string; nameEn: string };
+type Kind = keyof Dictionaries;
+type Entry = Dictionaries[Kind][number];
 
-function EntryForm({ kind, entry, onDone }: { kind: string; entry?: Entry; onDone?: () => void }) {
+function EntryForm({ kind, entry, onDone }: { kind: Kind; entry?: Entry; onDone?: () => void }) {
   const t = useTranslations("owner");
-  const router = useRouter();
-  const empty = { id: "", nameTg: "", nameRu: "", nameEn: "" };
   const form = useApiForm<Record<string, string>>({
     url: `/api/owner/${kind}`,
     method: entry ? "PATCH" : "POST",
-    initial: entry ? { id: String(entry.id), nameTg: entry.nameTg, nameRu: entry.nameRu, nameEn: entry.nameEn } : empty,
-    onSuccess: () => {
-      if (!entry) for (const [name, value] of Object.entries(empty)) form.set(name, value);
-      router.refresh();
-      onDone?.();
-    },
+    initial: { id: String(entry?.id ?? ""), nameTg: entry?.nameTg ?? "", nameRu: entry?.nameRu ?? "", nameEn: entry?.nameEn ?? "" },
+    onSuccess: () => (onDone ? onDone() : form.clear()),
   });
   const field = (name: "nameTg" | "nameRu" | "nameEn") => {
     const problem = form.fieldError(name);
@@ -50,13 +47,14 @@ function EntryForm({ kind, entry, onDone }: { kind: string; entry?: Entry; onDon
   );
 }
 
-export function Dictionary({ kind, title, entries }: { kind: "categories" | "subjects"; title: string; entries: Entry[] }) {
+export function Dictionary({ kind }: { kind: Kind }) {
   const t = useTranslations("owner");
+  const entries = useSuspenseQuery(queries.dictionaries).data[kind];
   const [editing, setEditing] = useState<number | null>(null);
 
   return (
-    <section aria-label={title} className={styles.stack}>
-      <h2>{title}</h2>
+    <section aria-label={t(kind)} className={styles.stack}>
+      <h2>{t(kind)}</h2>
       <ul className={styles.list}>
         {entries.map((entry) => (
           <li key={entry.id} style={{ paddingBlock: 6 }}>

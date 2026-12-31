@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DataProvider } from "@/data/provider";
 import { useApiForm } from "./use-api-form";
 
 function Form() {
@@ -28,7 +29,7 @@ describe("form after a failed request", () => {
   it("[001-AC15] keeps the typed values except the password and offers retry after a failed request", async () => {
     const fetchMock = vi.fn().mockRejectedValueOnce(new TypeError("network")).mockResolvedValueOnce(Response.json({ ok: true, data: {} }));
     vi.stubGlobal("fetch", fetchMock);
-    render(<Form />);
+    render(<Form />, { wrapper: DataProvider });
     fireEvent.change(screen.getByLabelText("login"), { target: { value: "ali@example.com" } });
     fireEvent.change(screen.getByLabelText("password"), { target: { value: "secret-pass-1" } });
     fireEvent.click(screen.getByText("send"));

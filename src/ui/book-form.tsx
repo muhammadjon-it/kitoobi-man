@@ -1,22 +1,22 @@
 "use client";
 
+import { useSuspenseQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { queries } from "@/data/queries";
 import { Button } from "./button";
 import { Field, SelectField } from "./field";
-import { nameIn, type Named } from "./names";
+import { nameIn } from "./names";
 import styles from "./owner.module.css";
 import { SendFailed } from "./states";
 import { useApiForm } from "./use-api-form";
 
-export type Dictionaries = { categories: (Named & { id: number; textbook: boolean })[]; subjects: (Named & { id: number })[] };
 export type BookValues = Record<"title" | "author" | "year" | "categoryId" | "lang" | "age" | "grade" | "subjectId", string>;
 
 export const EMPTY_BOOK: BookValues = { title: "", author: "", year: "", categoryId: "", lang: "", age: "", grade: "", subjectId: "" };
 
 /** The data of a book, for adding one and for changing it. */
 export function BookForm(props: {
-  dictionaries: Dictionaries;
   url: string;
   method?: string;
   initial?: BookValues;
@@ -28,6 +28,7 @@ export function BookForm(props: {
 }) {
   const t = useTranslations("owner");
   const locale = useLocale();
+  const { categories, subjects } = useSuspenseQuery(queries.dictionaries).data;
   const form = useApiForm<Record<string, string>, { id: number }>({
     url: props.url,
     method: props.method,
@@ -39,8 +40,8 @@ export function BookForm(props: {
     const code = form.fieldError(name);
     return code ? t(`bookErrors.${code}`) : undefined;
   };
-  const textbook = props.dictionaries.categories.find((category) => String(category.id) === form.values.categoryId)?.textbook;
-  const exists = form.error?.code === "conflict" ? Number(form.error.bookId) : 0;
+  const textbook = categories.find((category) => String(category.id) === form.values.categoryId)?.textbook;
+  const exists = form.error?.code === "conflict" ? Number(form.error.extra.bookId) : 0;
   const choose = <option value="">{t("choose")}</option>;
 
   return (
@@ -60,7 +61,7 @@ export function BookForm(props: {
         </SelectField>
         <SelectField label={t("category")} error={problem("categoryId")} {...form.field("categoryId")}>
           {choose}
-          {props.dictionaries.categories.map((category) => (
+          {categories.map((category) => (
             <option key={category.id} value={category.id}>
               {nameIn(category, locale)}
             </option>
@@ -86,7 +87,7 @@ export function BookForm(props: {
             </SelectField>
             <SelectField label={t("subject")} error={problem("subjectId")} {...form.field("subjectId")}>
               {choose}
-              {props.dictionaries.subjects.map((subject) => (
+              {subjects.map((subject) => (
                 <option key={subject.id} value={subject.id}>
                   {nameIn(subject, locale)}
                 </option>

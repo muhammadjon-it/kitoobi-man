@@ -1,21 +1,18 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { callApi } from "@/ui/api";
+import type { Me } from "@/data/answers";
+import { type ApiFailure, callApi } from "@/data/api";
 import { Button } from "@/ui/button";
 import { showDate } from "@/ui/dates";
 import { Field, TextareaField } from "@/ui/field";
 import { SendFailed } from "@/ui/states";
 import { useApiForm } from "@/ui/use-api-form";
 
-type Request = { status: "pending" | "approved" | "rejected" | "applied"; newDate: string; answer: string | null } | null;
-
 function AskForm() {
   const t = useTranslations("profile");
-  const router = useRouter();
-  const form = useApiForm({ url: "/api/me/birth-date", initial: { birthDate: "", reason: "" }, onSuccess: () => router.refresh() });
+  const form = useApiForm({ url: "/api/me/birth-date", initial: { birthDate: "", reason: "" } });
   const problem = (name: "birthDate" | "reason") => {
     const code = form.fieldError(name);
     return code ? t(`errors.${code}`) : undefined;
@@ -34,26 +31,22 @@ function AskForm() {
   );
 }
 
-export function BirthDate({ request }: { request: Request }) {
+export function BirthDate({ request }: Pick<Me, "request">) {
   const t = useTranslations("profile");
-  const router = useRouter();
-  const [failed, setFailed] = useState(false);
-
-  async function apply() {
-    setFailed(false);
-    const result = await callApi("/api/me/birth-date/apply", { body: {} });
-    // "Conflict" means it is already set, for example in another window: the page shows it.
-    if (!result.ok && result.error.code !== "conflict") return setFailed(true);
-    router.refresh();
-  }
+  const client = useQueryClient();
+  const apply = useMutation<unknown, ApiFailure>({
+    mutationFn: () => callApi("/api/me/birth-date/apply", { body: {} }),
+    // "Conflict" means it is already set, for example in another window: then the page shows it.
+    onError: (error) => error.code === "conflict" && client.invalidateQueries(),
+  });
 
   if (request?.status === "pending") return <p role="status">{t("pending", { date: showDate(request.newDate) })}</p>;
   if (request?.status === "approved") {
     return (
       <>
         <p role="status">{t("approved", { date: showDate(request.newDate) })}</p>
-        {failed && <SendFailed onRetry={() => void apply()} />}
-        <Button onClick={() => void apply()} style={{ alignSelf: "start" }}>
+        {apply.error && apply.error.code !== "conflict" && <SendFailed onRetry={() => apply.mutate()} />}
+        <Button onClick={() => apply.mutate()} style={{ alignSelf: "start" }}>
           {t("setDate")}
         </Button>
       </>

@@ -1,9 +1,9 @@
 "use client";
 
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
-import type { Card } from "@/server/catalog/search";
-import { callApi } from "./api";
+import { useState } from "react";
+import { queries } from "@/data/queries";
 import { BookCard } from "./book-card";
 import { ButtonLink } from "./button";
 import { catalogAddress } from "./filter-values";
@@ -14,23 +14,12 @@ const GRADES = Array.from({ length: 11 }, (_, i) => i + 1);
 const SHOWN = 5;
 
 /** The classes 1–11 and a few books of the chosen one; the rest are in the catalogue. */
-export function GradePicker({ first, initial }: { first: number; initial: Card[] }) {
+export function GradePicker({ first }: { first: number }) {
   const t = useTranslations("main");
   const [grade, setGrade] = useState(first);
-  const [books, setBooks] = useState(initial);
-  const [state, setState] = useState<"ready" | "loading" | "failed">("ready");
-  // Only the answer about the class chosen last is shown.
-  const asked = useRef(0);
-
-  async function choose(next: number) {
-    const number = ++asked.current;
-    setGrade(next);
-    setState("loading");
-    const result = await callApi<{ books: Card[] }>(`/api/books?grade=${next}`);
-    if (number !== asked.current) return;
-    if (result.ok) setBooks(result.data.books);
-    setState(result.ok ? "ready" : "failed");
-  }
+  // The books of the class before stay until the new ones arrive.
+  const { data, isPlaceholderData: loading, refetch } = useQuery({ ...queries.books({ grade: String(grade) }), placeholderData: keepPreviousData });
+  const books = data?.books ?? [];
 
   return (
     <section className={styles.section} aria-labelledby="grades">
@@ -38,15 +27,15 @@ export function GradePicker({ first, initial }: { first: number; initial: Card[]
         <h2 id="grades">{t("chooseGrade")}</h2>
         <div className={styles.chips} role="group" aria-labelledby="grades">
           {GRADES.map((n) => (
-            <button key={n} type="button" aria-pressed={n === grade} onClick={() => void choose(n)}>
+            <button key={n} type="button" aria-pressed={n === grade} onClick={() => setGrade(n)}>
               {n}
             </button>
           ))}
         </div>
-        {state === "failed" ? (
-          <ErrorState onRetry={() => void choose(grade)} />
+        {!data ? (
+          <ErrorState onRetry={() => void refetch()} />
         ) : (
-          <div className={styles.found} aria-busy={state === "loading"} aria-live="polite">
+          <div className={styles.found} aria-busy={loading} aria-live="polite">
             {books.length > 0 ? (
               <ul className={styles.books}>
                 {books.slice(0, SHOWN).map((book) => (
@@ -60,7 +49,7 @@ export function GradePicker({ first, initial }: { first: number; initial: Card[]
             )}
           </div>
         )}
-        {state === "ready" && books.length > 0 && (
+        {!loading && books.length > 0 && (
           <ButtonLink href={catalogAddress({ grade: String(grade) })} look="soft">
             {t("gradeAll", { n: grade })}
           </ButtonLink>

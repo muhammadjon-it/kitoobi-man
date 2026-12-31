@@ -55,10 +55,17 @@ function stop() {
   spawnSync(tool("pg_ctl"), ["-D", data, "stop", "-m", "fast"], { stdio: "inherit" });
 }
 
-const command = process.argv[2];
+/** A full copy of a database in one file; `pg_restore` brings it back. */
+function dump(url, file) {
+  const made = spawnSync(tool("pg_dump"), ["--format=custom", `--file=${file}`, url], { stdio: "inherit", windowsHide: true });
+  process.exit(made.status ?? 1);
+}
+
+const [command, ...args] = process.argv.slice(2);
 if (command === "start") start();
 else if (command === "stop") stop();
+else if (command === "dump") dump(...args);
 else {
-  console.error("Use: node scripts/db.mjs start|stop");
+  console.error("Use: node scripts/db.mjs start|stop|dump <address> <file>");
   process.exit(1);
 }

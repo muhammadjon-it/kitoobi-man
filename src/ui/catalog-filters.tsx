@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import type { Dictionaries } from "./book-form";
+import type { Dictionaries } from "@/data/answers";
 import styles from "./catalogue.module.css";
 import type { FilterValues } from "./filter-values";
 import { Icon } from "./icon";

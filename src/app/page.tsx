@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
-import { currentUser } from "@/server/accounts/current-user";
-import { firstGrade, newestBooks } from "@/server/catalog/main-page";
-import { searchBooks } from "@/server/catalog/search";
+import { queries } from "@/data/queries";
+import { currentUser, load, Loaded } from "@/data/server";
 import { catalogAddress, type Query, readFilters } from "@/ui/filter-values";
 import { MainPage } from "@/ui/main-page";
 
@@ -9,7 +8,10 @@ import { MainPage } from "@/ui/main-page";
 export default async function HomePage({ searchParams }: { searchParams: Promise<Query> }) {
   const catalog = catalogAddress(readFilters(await searchParams));
   if (catalog !== catalogAddress() || (await currentUser())) redirect(catalog);
-  const [shelf, grade] = await Promise.all([newestBooks(), firstGrade()]);
-  const { books } = await searchBooks(null, { grade: String(grade) });
-  return <MainPage shelf={shelf} grade={grade} books={books} />;
+  const { shelf, grade } = await load(queries.mainPage);
+  return (
+    <Loaded queries={[queries.books({ grade: String(grade) })]}>
+      <MainPage shelf={shelf} grade={grade} />
+    </Loaded>
+  );
 }

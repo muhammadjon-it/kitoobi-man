@@ -21,7 +21,7 @@ export function LoginForm({ next }: { next: string }) {
       router.refresh();
     },
   });
-  const until = form.error?.code === "locked" ? new Date(String(form.error.until)) : null;
+  const until = form.error?.code === "locked" ? new Date(String(form.error.extra.until)) : null;
 
   return (
     <>
