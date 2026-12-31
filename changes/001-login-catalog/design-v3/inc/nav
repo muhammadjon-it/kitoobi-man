@@ -1,0 +1,1 @@
+<nav class="nav">@logo@<a href="Catalog.dc.html">Каталог</a><a href="Main.dc.html#sinfho">Синфҳо</a><a href="Main.dc.html#sinnu">Барои волидон</a><div style="margin-left: auto" class="lang"><button class="on">ТҶ</button><button>РУ</button><button>EN</button></div><a href="Login.dc.html">Даромадан</a><a class="btn" href="Register.dc.html">Сабти ном</a></nav>

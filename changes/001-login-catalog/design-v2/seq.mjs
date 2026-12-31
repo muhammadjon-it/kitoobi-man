@@ -1,0 +1,4 @@
+// node seq.mjs port name w h samples phone total from to step
+import {chromium} from 'file:///D:/kitobi-man/node_modules/playwright/index.mjs';import {serve} from './srv.mjs';import fs from 'node:fs';
+const [port,name,w,h,n,ph,tot,from,to,step]=process.argv.slice(2);const s=await serve('.',+port);const b=await chromium.launch({channel:'chrome',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:+w,height:+h}});await p.goto(`http://127.0.0.1:${port}/seq.html?w=${w}&h=${h}&n=${n}&p=${ph}`);await p.waitForFunction('window.ready',null,{timeout:60000});const r=await p.evaluate('window.ready');if(r!==1)console.log(r);
+const T0=Date.now();let k=0;for(let i=+from;i<=+to;i+=+step){const d=await p.evaluate(t=>frame(t),i/(tot-1));fs.writeFileSync(`seq/${name}${String(i).padStart(2,'0')}.webp`,Buffer.from(d,'base64'));k++;}console.log(name,k,'frames',Date.now()-T0,'ms');await b.close();s.close();

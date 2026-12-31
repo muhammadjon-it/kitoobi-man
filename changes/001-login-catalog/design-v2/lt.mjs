@@ -1,0 +1,12 @@
+import {chromium} from 'file:///D:/kitobi-man/node_modules/playwright/index.mjs';import {serve} from './srv.mjs';const s=await serve('live',5692);const b=await chromium.launch();
+const run=async(n,w,h,ps)=>{const p=await b.newPage({viewport:{width:w,height:h}});const er=[];p.on('pageerror',e=>er.push(e.message));p.on('response',r=>r.status()>399&&er.push(r.url()));await p.goto('http://127.0.0.1:5692/index.html',{waitUntil:'networkidle'});await p.addStyleTag({content:'img{max-width:100%}'}).catch(()=>{});
+ const len=await p.evaluate(()=>document.querySelector('.climb').offsetHeight-innerHeight);let i=0;for(const f of ps){await p.evaluate(y=>scrollTo(0,y),len*f);await p.waitForTimeout(350);await p.screenshot({path:`out/L-${n}${i++}.png`});}
+ const o=await p.evaluate(()=>document.documentElement.scrollWidth+'/'+innerWidth);
+ // санҷишҳо
+ const r=[];await p.click('[data-keys] button:nth-child(8)');r.push('синф8: '+await p.locator('[data-stage] .cell').count());await p.click('[data-keys] button:nth-child(4)');r.push('синф4: '+(await p.locator('[data-stage]').innerText()).slice(0,60).replace(/\n/g,' '));await p.click('[data-go]');r.push('бозгашт: '+await p.locator('[data-stage] .cell').count());
+ for(const q of ['кои','хайем','мат','zzz']){await p.fill('[data-q]',q);r.push(q+': '+(await p.locator('[data-res]').innerText()).replace(/\n/g,' ').slice(0,60));}await p.fill('[data-q]','кои');
+ for(const v of [6,12,18]){await p.locator('[data-age]').fill(String(v));r.push('син'+v+' қулф: '+await p.locator('[data-ages]>.no').count());}
+ await p.locator('[data-age]').focus();await p.keyboard.press('ArrowLeft');r.push('клавиш: '+await p.locator('[data-agev]').innerText());
+ await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(200);await p.click('.jump button:nth-child(7)');await p.waitForTimeout(1600);r.push('ҷаҳиш7: '+await p.locator('.now .n').innerText());await p.click('.now .btn');await p.waitForTimeout(1500);r.push('раф: '+await p.locator('[data-shelf-title]').innerText()+' y='+await p.evaluate(()=>Math.round(document.querySelector('#sinfho').getBoundingClientRect().top)));
+ console.log(n,o,er.slice(0,4),r.join(' | '));await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(200);await p.evaluate(()=>{document.querySelector('.climb').style.display='none'});await p.screenshot({path:`out/L-${n}F.png`,fullPage:true});await p.close();};
+await Promise.all([run('d',1366,768,[0,1]),run('k',1024,768,[0,.12,.5,1]),run('w',760,800,[0,.5,1]),run('m',390,844,[0,.12,.5,1]),run('s',720,900,[0,.3])]);await b.close();s.close();
