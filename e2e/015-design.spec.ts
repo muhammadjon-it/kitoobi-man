@@ -119,3 +119,18 @@ test("[015-AC5] shows the book in the colour of its cover and leads back to the 
   await page.getByRole("link", { name: "To the catalogue" }).click();
   await expect(page).toHaveURL("/catalog");
 });
+
+test("[015-AC6] shows the person, their data and the sign-out button", async ({ page }) => {
+  await signedIn(page, "reader", `${thisYear - 13}-01-01`);
+  await page.goto("/profile");
+  const main = page.getByRole("main");
+  const top = main.getByRole("banner").or(main.locator("> header"));
+  await expect(top.getByRole("heading", { level: 1 })).toHaveText("Али Раҳимов");
+  await expect(top.getByText("Reader, 13 years old")).toBeVisible();
+  await expect(top.locator("svg pattern")).toHaveCount(1);
+  expect(await top.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(59, 80, 178)");
+  await expect(main.getByText(`01.01.${thisYear - 13}`)).toBeVisible();
+  await expect(main.getByRole("button", { name: "Send" })).toBeVisible();
+  await main.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("heading", { name: "Find your book" })).toBeVisible();
+});
