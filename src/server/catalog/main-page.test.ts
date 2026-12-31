@@ -1,0 +1,40 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { getDb } from "@/db/client";
+import { books } from "@/db/schema";
+import { literature } from "@/test/catalog";
+import { useTestDb } from "@/test/db";
+import { newestBooks } from "./main-page";
+
+let categoryId = 0;
+let made = 0;
+
+/** Only the row: the main page reads nothing else about a book. */
+async function add(title: string, over: Partial<typeof books.$inferInsert> = {}): Promise<void> {
+  made += 1;
+  await getDb()
+    .insert(books)
+    .values({ title, author: "Муаллиф", year: 2024, categoryId, lang: "tg", age: 6, status: "published", searchText: title, dedupeKey: String(made), createdAt: new Date(2026, 0, made), ...over });
+}
+
+describe("the main page", () => {
+  useTestDb();
+  beforeEach(async () => {
+    made = 0;
+    categoryId = await literature();
+  });
+
+  it("[014-AC3] takes the seven newest published books and no drafts or hidden ones", async () => {
+    for (const title of ["1", "2", "3", "4", "5", "6", "7", "8"]) await add(title);
+    await add("draft", { status: "draft" });
+    await add("hidden", { status: "hidden" });
+    expect((await newestBooks()).map((book) => book.title)).toEqual(["8", "7", "6", "5", "4", "3", "2"]);
+  });
+
+  it("[014-AC4] gives no real covers while fewer than five books are published", async () => {
+    for (const title of ["1", "2", "3", "4"]) await add(title);
+    await add("hidden", { status: "hidden" });
+    expect(await newestBooks()).toEqual([]);
+    await add("5");
+    expect(await newestBooks()).toHaveLength(5);
+  });
+});

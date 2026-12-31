@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { inEnglish, signedIn } from "./helpers/account";
-import { publishedBook } from "./helpers/book";
-import { sql } from "./helpers/db";
+import { emptyCatalogue, publishedBook } from "./helpers/book";
 import { expectNoSideScroll } from "./helpers/walk";
 
 test("[001-AC20] shows the data, the chapters and the history with the first version", async ({ page }) => {
@@ -54,7 +53,6 @@ test("[001-AC51] says that a missing book was not found, with a way to the catal
 });
 
 /** Every test of the list starts with an empty catalogue; other tests make their own books. */
-const emptyCatalogue = () => sql("update books set status = 'hidden' where status = 'published'");
 
 test("[001-AC10] lists published books by the alphabet with all their data", async ({ page }) => {
   await emptyCatalogue();

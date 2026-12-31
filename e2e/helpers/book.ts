@@ -30,3 +30,6 @@ export async function publishedBook(over: Partial<Record<"title" | "author" | "y
   await api.dispose();
   return { id, title };
 }
+
+/** Hides every published book, so a test starts with an empty catalogue. */
+export const emptyCatalogue = () => sql("update books set status = 'hidden' where status = 'published'");
