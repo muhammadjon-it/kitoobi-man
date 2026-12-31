@@ -110,5 +110,8 @@
     "draft": "Draft, not in the catalogue yet",
     "published": "In the catalogue",
     "hidden": "Hidden, not in the catalogue"
-  }
+  },
+  "newAdmin": "New admin",
+  "adminsNote": "Only the owner makes admins",
+  "adminList": "List"
 }

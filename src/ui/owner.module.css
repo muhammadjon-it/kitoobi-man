@@ -143,6 +143,18 @@
   box-shadow: 0 1px 3px rgb(12 16 34 / 0.3);
 }
 
+.person {
+  padding-block: 6px;
+}
+
+.request {
+  display: grid;
+  gap: 7px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
 /* A chapter looks like a line of the list, and it can be typed into. */
 .chapter input {
   min-height: 44px;

@@ -38,5 +38,6 @@
   "refuse": "Refuse",
   "refuseTitle": "Refuse the request",
   "refuseReason": "Reason of the refusal",
-  "decidedAlready": "This request has already been answered"
+  "decidedAlready": "This request has already been answered",
+  "requestCount": "{count, plural, one {# request} other {# requests}}"
 }

@@ -24,7 +24,6 @@ test("[001-AC72] lets the reader apply the allowed date once and reopens books b
   const admin = await browser.newPage({ baseURL: "http://localhost:3000" });
   await signedIn(admin, "admin");
   await admin.goto("/admin");
-  await admin.getByRole("link", { name: "Birth date requests" }).click();
   await expect(admin.getByText(`01.01.${year - 13} → 01.01.${year - 20}`)).toBeVisible();
   await expect(admin.getByText("A mistake in the year")).toBeVisible();
   await admin.getByRole("button", { name: "Allow" }).click();

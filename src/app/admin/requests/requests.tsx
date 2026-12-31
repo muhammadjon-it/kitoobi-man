@@ -8,6 +8,8 @@ import { Button } from "@/ui/button";
 import { showDate } from "@/ui/dates";
 import { Dialog } from "@/ui/dialog";
 import { TextareaField } from "@/ui/field";
+import { Icon } from "@/ui/icon";
+import styles from "@/ui/owner.module.css";
 import { EmptyState, SendFailed } from "@/ui/states";
 
 type Request = { id: number; firstName: string; lastName: string; oldDate: string; newDate: string; reason: string };
@@ -39,9 +41,9 @@ export function Requests({ requests }: { requests: Request[] }) {
       {notice && <p role="status">{notice}</p>}
       {retry && refusing === null && <SendFailed onRetry={retry} />}
       {requests.length === 0 && <EmptyState title={t("noRequests")} />}
-      <ul style={{ display: "grid", gap: 18 }}>
+      <ul>
         {requests.map((request) => (
-          <li key={request.id} style={{ display: "grid", gap: 8, paddingBottom: 18, borderBottom: "1px solid var(--line)", overflowWrap: "anywhere" }}>
+          <li key={request.id} className={styles.request}>
             <b>
               {request.firstName} {request.lastName}
             </b>
@@ -49,11 +51,12 @@ export function Requests({ requests }: { requests: Request[] }) {
               {showDate(request.oldDate)} → {showDate(request.newDate)}
             </p>
             <p className="muted">{request.reason}</p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+            <div className={styles.actions}>
               <Button small onClick={() => void decide(request.id, true)}>
+                <Icon name="check" size={20} />
                 {t("allow")}
               </Button>
-              <Button small look="danger" onClick={() => setRefusing(request.id)}>
+              <Button small look="outline" onClick={() => setRefusing(request.id)}>
                 {t("refuse")}
               </Button>
             </div>

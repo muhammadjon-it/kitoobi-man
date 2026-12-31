@@ -22,11 +22,13 @@
 }
 
 .close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 44px;
   border: 0;
   background: none;
-  font-size: 28px;
   color: var(--mut);
   cursor: pointer;
 }

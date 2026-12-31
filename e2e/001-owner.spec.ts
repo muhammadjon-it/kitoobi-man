@@ -15,7 +15,7 @@ test("[001-AC50] refuses guests, readers and admins on the server and says who t
   await page.goto("/owner");
   await expect(page.getByRole("heading", { name: "This page is for the owner of the site" })).toBeVisible();
   await page.goto("/admin");
-  await expect(page.getByRole("heading", { name: "Admin" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Birth date requests" })).toBeVisible();
 });
 
 test("[001-AC74] gives and takes the admin role at once and reports an unknown person", async ({ page, browser }) => {
@@ -24,6 +24,7 @@ test("[001-AC74] gives and takes the admin role at once and reports an unknown p
   await signedIn(page, "owner");
 
   await page.goto("/owner/admins");
+  await page.getByRole("button", { name: "New admin" }).click();
   await page.getByLabel("The person's phone or e-mail").fill("nobody@example.com");
   await page.getByRole("button", { name: "Make admin" }).click();
   await expect(page.getByRole("status")).toHaveText("Person not found");
@@ -33,7 +34,7 @@ test("[001-AC74] gives and takes the admin role at once and reports an unknown p
   await expect(page.getByText(person)).toBeVisible();
   await expectNoSideScroll(page);
   await other.goto("/admin");
-  await expect(other.getByRole("heading", { name: "Admin" })).toBeVisible();
+  await expect(other.getByRole("heading", { name: "Birth date requests" })).toBeVisible();
 
   await page.getByRole("listitem").filter({ hasText: person }).getByRole("button", { name: "Remove" }).click();
   await expect(page.getByText(person)).toHaveCount(0);

@@ -70,6 +70,7 @@ test("[001-AC15] keeps the typed values and offers a retry on the forms of the o
   await failsThenRetries(page, "Add version", () => expect(page.getByLabel("What has changed")).toHaveValue("Ислоҳ"));
 
   await page.goto("/owner/admins");
+  await page.getByRole("button", { name: "New admin" }).click();
   await page.getByLabel("The person's phone or e-mail").fill("nobody@example.com");
   await failsThenRetries(page, "Make admin", () => expect(page.getByLabel("The person's phone or e-mail")).toHaveValue("nobody@example.com"));
 

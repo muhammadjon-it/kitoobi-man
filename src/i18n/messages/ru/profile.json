@@ -38,5 +38,6 @@
   "refuse": "Отклонить",
   "refuseTitle": "Отклонить запрос",
   "refuseReason": "Причина отказа",
-  "decidedAlready": "На этот запрос уже ответили"
+  "decidedAlready": "На этот запрос уже ответили",
+  "requestCount": "{count, plural, one {# запрос} few {# запроса} other {# запросов}}"
 }

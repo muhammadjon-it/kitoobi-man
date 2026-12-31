@@ -1,16 +1,9 @@
-import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { hasRole } from "@/server/access/roles";
+import { currentUser } from "@/server/accounts/current-user";
 
+/** The birth date requests are the only work of an admin so far. The layout refuses everyone else. */
 export default async function AdminPage() {
-  const t = await getTranslations();
-  return (
-    <>
-      <h1>{t("common.adminSection")}</h1>
-      <p>
-        <Link href="/admin/requests" style={{ color: "var(--blue)", fontWeight: 600 }}>
-          {t("profile.requests")}
-        </Link>
-      </p>
-    </>
-  );
+  if (!hasRole(await currentUser(), "admin")) return null;
+  redirect("/admin/requests");
 }
