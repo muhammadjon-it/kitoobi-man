@@ -1,0 +1,30 @@
+/** The line icons of design v5; they only repeat the text next to them. */
+const PATHS = {
+  book: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11",
+  person: "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c.7-4.5 3.6-7 8-7s7.3 2.5 8 7",
+  people: "M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M3 20c.5-4 2.5-6 6-6s5.5 2 6 6M16 5q3 .5 3 3.5T16 12M17.5 14.5q3 1 3.5 5.5",
+  out: "M10 4H4v16h6M9 12h12M17 8l4 4-4 4",
+  menu: "M4 7h16M4 12h16M4 17h16",
+  search: "M4.5 11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M16 16l4.5 4.5",
+  eye: "M2 12q4-6.5 10-6.5T22 12q-4 6.5-10 6.5T2 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+  eyeOff: "M2 12q4-6.5 10-6.5T22 12q-4 6.5-10 6.5T2 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M4 20L20 4",
+  back: "M15 5l-7 7 7 7",
+  lock: "M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3",
+  file: "M12 4v12M7 11l5 5 5-5M4 20h16",
+  plus: "M12 5v14M5 12h14",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  pencil: "M4 20l1-5L16 4l4 4L9 19z",
+  cross: "M6 6l12 12M18 6L6 18",
+  list: "M4 6h7v5H4zM13 6h7v5h-7zM4 13h7v5H4zM13 13h7v5h-7z",
+  date: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, size = 21 }: { name: IconName; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}>
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}

@@ -6,10 +6,10 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/ui/button";
 import { Field } from "@/ui/field";
+import { PasswordField } from "@/ui/password-field";
 import { SendFailed } from "@/ui/states";
 import { useApiForm } from "@/ui/use-api-form";
 
-const column = { display: "grid", gap: 18 } as const;
 const red = { color: "var(--danger)" } as const;
 
 function NewPassword({ login, token, onAgain }: { login: string; token: string; onAgain: () => void }) {
@@ -27,22 +27,20 @@ function NewPassword({ login, token, onAgain }: { login: string; token: string; 
   const password = form.fieldError("password");
 
   return (
-    <form {...form.form} style={column}>
+    <form {...form.form}>
       {!token && <Field label={t("code")} inputMode="numeric" autoComplete="one-time-code" {...form.field("code")} />}
-      <Field label={t("newPassword")} type="password" autoComplete="new-password" hint={t("passwordHint")} error={password ? t(`errors.${password}`) : undefined} {...form.field("password")} />
+      <PasswordField label={t("newPassword")} autoComplete="new-password" hint={t("passwordHint")} error={password ? t(`errors.${password}`) : undefined} {...form.field("password")} />
       {form.fieldError("code") && (
-        <>
-          <p role="alert" style={red}>
-            {t("wrongCode")}
-          </p>
-          <Button look="outline" onClick={onAgain}>
-            {t("again")}
-          </Button>
-        </>
+        <p role="alert" style={red}>
+          {t("wrongCode")}
+        </p>
       )}
       {form.failed && <SendFailed onRetry={form.retry} />}
       <Button type="submit" disabled={form.pending}>
-        {t("save")}
+        {t("saveAndEnter")}
+      </Button>
+      <Button look="outline" onClick={onAgain}>
+        {t(token ? "againLink" : "again")}
       </Button>
     </form>
   );
@@ -61,7 +59,7 @@ export function RecoverForm({ token }: { token: string }) {
 
   return (
     <>
-      <h1>{t("recover")}</h1>
+      <h1>{t(token || sent === "phone" ? "newPassword" : "recover")}</h1>
       {token ? (
         <NewPassword login="" token={token} onAgain={() => router.replace("/recover")} />
       ) : sent ? (
@@ -70,8 +68,8 @@ export function RecoverForm({ token }: { token: string }) {
           {sent === "phone" && <NewPassword login={form.values.login ?? ""} token="" onAgain={() => setSent(null)} />}
         </>
       ) : (
-        <form {...form.form} style={column}>
-          <Field label={t("login")} autoComplete="username" hint={t("recoverHint")} error={problem ? t(`errors.${problem}`) : undefined} {...form.field("login")} />
+        <form {...form.form}>
+          <Field label={t("loginFull")} autoComplete="username" hint={t("recoverHint")} error={problem ? t(`errors.${problem}`) : undefined} {...form.field("login")} />
           {form.error?.code === "limit" && (
             <p role="alert" style={red}>
               {t("dayLimit")}

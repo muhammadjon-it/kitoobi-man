@@ -1,5 +1,10 @@
+import { AuthFrame } from "@/ui/auth-frame";
 import { RegisterForm } from "./register-form";
 
 export default function RegisterPage() {
-  return <RegisterForm />;
+  return (
+    <AuthFrame page="register">
+      <RegisterForm />
+    </AuthFrame>
+  );
 }

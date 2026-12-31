@@ -1,0 +1,34 @@
+/* Design v5: .av, .av.s, .av.xl. */
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.pale {
+  width: 44px;
+  height: 44px;
+  background: var(--pale);
+  color: var(--navy);
+}
+
+.big {
+  width: 78px;
+  height: 78px;
+  font-size: 28px;
+}
+
+@media (max-width: 900px) {
+  .big {
+    width: 64px;
+    height: 64px;
+    font-size: 24px;
+  }
+}

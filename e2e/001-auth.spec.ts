@@ -70,7 +70,7 @@ test("[001-AC62] accepts only the new password and ends the other sessions", asy
   await page.goto(/http:\/\/localhost:3000(\/recover\?token=[\w-]+)/.exec(text)![1]!);
   await page.getByLabel("New password").fill("new-password-2");
   await expectNoSideScroll(page);
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save and sign in" }).click();
   await expect(page.getByRole("heading", { name: "Catalogue" })).toBeVisible();
 
   await page.context().clearCookies({ name: "sid" });

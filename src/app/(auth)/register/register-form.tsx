@@ -6,8 +6,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, ButtonLink } from "@/ui/button";
 import { Field, SelectField } from "@/ui/field";
+import { PasswordField } from "@/ui/password-field";
 import { SendFailed } from "@/ui/states";
 import { useApiForm } from "@/ui/use-api-form";
+import fields from "@/ui/field.module.css";
 
 export function RegisterForm() {
   const t = useTranslations("auth");
@@ -42,9 +44,11 @@ export function RegisterForm() {
   return (
     <>
       <h1>{t("register")}</h1>
-      <form {...form.form} style={{ display: "grid", gap: 18 }}>
-        <Field label={t("firstName")} autoComplete="given-name" error={problem("firstName")} {...form.field("firstName")} />
-        <Field label={t("lastName")} autoComplete="family-name" error={problem("lastName")} {...form.field("lastName")} />
+      <form {...form.form}>
+        <div className={fields.pair}>
+          <Field label={t("firstName")} autoComplete="given-name" error={problem("firstName")} {...form.field("firstName")} />
+          <Field label={t("lastName")} autoComplete="family-name" error={problem("lastName")} {...form.field("lastName")} />
+        </div>
         <Field label={t("birthDate")} type="date" hint={t("birthDateHint")} error={problem("birthDate")} {...form.field("birthDate")} />
         <Field label={t("login")} autoComplete="username" error={problem("login")} {...form.field("login")} />
         {form.fieldError("login") === "taken" && (
@@ -58,7 +62,7 @@ export function RegisterForm() {
             </Link>
           </p>
         )}
-        <Field label={t("password")} type="password" autoComplete="new-password" hint={t("passwordHint")} error={problem("password")} {...form.field("password")} />
+        <PasswordField label={t("password")} autoComplete="new-password" hint={t("passwordHint")} error={problem("password")} {...form.field("password")} />
         <SelectField label={t("siteLanguage")} {...form.field("lang")}>
           <option value="tg">Тоҷикӣ</option>
           <option value="ru">Русский</option>
@@ -68,7 +72,7 @@ export function RegisterForm() {
         <Button type="submit" disabled={form.pending}>
           {t("create")}
         </Button>
-        <p>
+        <p style={{ textAlign: "center" }}>
           {t("haveAccount")}{" "}
           <Link href="/login" data-link>
             {t("enter")}

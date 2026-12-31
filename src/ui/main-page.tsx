@@ -6,6 +6,7 @@ import { Button, ButtonLink } from "./button";
 import { GradePicker } from "./grade-picker";
 import { LogoMark } from "./logo";
 import { MainHeader } from "./main-header";
+import { Ornament } from "./ornament";
 import styles from "./main-page.module.css";
 
 // Drawn for design v5; shown until there are enough real books.
@@ -76,7 +77,7 @@ export function MainPage({ shelf, grade, books }: { shelf: ShelfBook[]; grade: n
         </section>
       </main>
       <footer className={styles.footer}>
-        <Ornament />
+        <Ornament className={styles.ornament} />
         <div className={styles.in}>
           <span className={styles.logo}>
             <LogoMark light />
@@ -87,24 +88,5 @@ export function MainPage({ shelf, grade, books }: { shelf: ShelfBook[]; grade: n
         </div>
       </footer>
     </>
-  );
-}
-
-/** The amber pattern of design v5. */
-function Ornament() {
-  return (
-    <svg className={styles.ornament} width="100%" height="38" aria-hidden="true">
-      <defs>
-        <pattern id="ornament" width="38" height="38" patternUnits="userSpaceOnUse">
-          <g transform="scale(.8636)" fill="none" stroke="#F4C152" strokeWidth="1.8">
-            <path d="M9 9h26v26H9z" />
-            <path d="M22 3.6 40.4 22 22 40.4 3.6 22z" />
-            <circle cx="22" cy="22" r="4.5" fill="#F4C152" stroke="none" />
-            <path d="M-3.6 22H3.6M40.4 22h7.2" />
-          </g>
-        </pattern>
-      </defs>
-      <rect width="100%" height="38" fill="url(#ornament)" />
-    </svg>
   );
 }

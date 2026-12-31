@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button } from "@/ui/button";
+import { Button, ButtonLink } from "@/ui/button";
 import { Field } from "@/ui/field";
+import { PasswordField } from "@/ui/password-field";
 import { SendFailed } from "@/ui/states";
 import { useApiForm } from "@/ui/use-api-form";
 
@@ -25,9 +26,9 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <>
       <h1>{t("signInTitle")}</h1>
-      <form {...form.form} style={{ display: "grid", gap: 18 }}>
-        <Field label={t("login")} autoComplete="username" {...form.field("login")} />
-        <Field label={t("password")} type="password" autoComplete="current-password" {...form.field("password")} />
+      <form {...form.form}>
+        <Field label={t("loginFull")} autoComplete="username" {...form.field("login")} />
+        <PasswordField label={t("password")} autoComplete="current-password" {...form.field("password")} />
         {form.error?.code === "auth_required" && <p role="alert" style={{ color: "var(--danger)" }}>{t("wrongLogin")}</p>}
         {until && (
           <p role="alert" style={{ color: "var(--danger)" }}>
@@ -38,11 +39,9 @@ export function LoginForm({ next }: { next: string }) {
         <Button type="submit" disabled={form.pending}>
           {t("signIn")}
         </Button>
-        <p>
-          <Link href="/register" data-link>
-            {t("noAccount")}
-          </Link>
-        </p>
+        <ButtonLink href="/register" look="outline">
+          {t("noAccount")}
+        </ButtonLink>
         <p>
           <Link href="/recover" data-link>
             {t("forgot")}
