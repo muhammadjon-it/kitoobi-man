@@ -32,7 +32,7 @@ The pages of part 001 keep their data, routes and rules; only what the person se
 - [x] T3 — The catalogue and the book page with the colour of its cover · AC: 015-AC4, 015-AC5 · files: src/ui/catalog-filters.tsx, src/ui/catalogue.module.css, src/ui/book-card.tsx, src/ui/version-list.tsx, src/app/books/[id], src/server/catalog/cover-colour.ts, src/server/catalog/cover-colour.test.ts, e2e/015-design.spec.ts
 - [x] T4 — The profile with the ornament, the sign-out button and the date form · AC: 015-AC6 · files: src/app/profile, src/ui/ornament.tsx, src/i18n/messages, e2e/015-design.spec.ts
 - [x] T5 — The owner's list, the new book, the book page and the categories · AC: 015-AC7 · files: src/app/owner, src/ui/book-form.tsx, src/ui/file-upload.tsx, src/ui/chapter-editor.tsx, src/ui/publish-panel.tsx, src/ui/new-version.tsx, src/ui/owner.module.css, src/i18n/messages, e2e/001-owner.spec.ts, e2e/015-design.spec.ts
-- [ ] T6 — The admins and the birth date requests · AC: 015-AC8 · files: src/app/owner/admins, src/app/admin, src/i18n/messages, e2e/001-profile.spec.ts, e2e/015-design.spec.ts
+- [x] T6 — The admins and the birth date requests · AC: 015-AC8 · files: src/app/owner/admins, src/app/admin, src/i18n/messages, e2e/001-profile.spec.ts, e2e/015-design.spec.ts
 - [ ] T7 — The empty, closed, not-found and failure states, then a walk through every page in three languages at 360 px and on a computer next to the design · AC: 015-AC9, 015-AC10 · files: src/ui/states.tsx, src/ui/no-access.tsx, src/app/not-found.tsx, src/app/books/[id]/not-found.tsx, e2e/015-design.spec.ts
 
 ## Coverage matrix
