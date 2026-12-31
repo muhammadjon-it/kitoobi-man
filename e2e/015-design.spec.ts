@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { inEnglish, signedIn, uniqueEmail } from "./helpers/account";
 import { emptyCatalogue, publishedBook } from "./helpers/book";
+import { sql } from "./helpers/db";
 import { makePdf } from "../src/test/make-pdf";
 
 const isPhone = (page: Page) => page.viewportSize()!.width < 900;
@@ -183,4 +184,36 @@ test("[015-AC7] shows the books of the owner with covers, and the same form for 
   await expect(page.getByText("File uploaded: 2 pages")).toBeVisible();
   await expect(page.getByText("Another file")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Chapters" })).toBeVisible();
+});
+
+test("[015-AC8] shows the admins and the birth date requests on one page", async ({ page, browser }) => {
+  await sql("delete from birth_change_requests");
+  const other = await browser.newPage({ baseURL: "http://localhost:3000", viewport: page.viewportSize() });
+  const admin = await signedIn(other, "admin", `${thisYear - 13}-01-01`);
+  await other.request.post("/api/me/birth-date", { headers: { origin: "http://localhost:3000" }, data: { birthDate: `${thisYear - 14}-01-01`, reason: "Typed wrong" } });
+
+  await signedIn(page, "owner");
+  await page.goto("/owner/admins");
+  const row = page.getByRole("listitem").filter({ hasText: admin });
+  await expect(row.getByText("А", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "New admin" }).click();
+  await expect(page.getByRole("dialog").getByLabel("The person's phone or e-mail")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  const list = (await page.getByRole("heading", { name: "List" }).boundingBox())!;
+  const requests = page.getByRole("region", { name: "Birth date changes" });
+  const heading = (await requests.getByRole("heading").boundingBox())!;
+  if (isPhone(page)) expect(heading.y).toBeGreaterThan(list.y);
+  else expect(heading.x).toBeGreaterThan(list.x + list.width);
+  await expect(requests.getByText("1 request")).toBeVisible();
+
+  // The admin sees the same request on their own page.
+  await other.goto("/admin");
+  await expect(other).toHaveURL("/admin/requests");
+  await expect(other.getByText("Typed wrong")).toBeVisible();
+  await expect(other.getByRole("button", { name: "Refuse" })).toBeVisible();
+  await other.close();
+
+  await requests.getByRole("button", { name: "Allow" }).click();
+  await expect(requests.getByText("There are no new requests")).toBeVisible();
 });
