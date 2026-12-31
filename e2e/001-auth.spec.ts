@@ -50,7 +50,7 @@ test("[001-AC7] remembers the person after the browser is closed and forgets aft
   const menu = page.getByRole("button", { name: "Menu" });
   if (isMobile || (await menu.isVisible())) await menu.click();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("link", { name: "Sign in", includeHidden: true })).toBeAttached();
+  await expect(page.getByRole("link", { name: "Sign in", includeHidden: true }).first()).toBeAttached();
   expect((await context.cookies()).find((cookie) => cookie.name === "sid")).toBeUndefined();
 });
 
