@@ -8,7 +8,11 @@ import { makePdf } from "../src/test/make-pdf";
 const isPhone = (page: Page) => page.viewportSize()!.width < 900;
 
 /** Every picture that takes a place on the page has arrived. */
-const allLoaded = (page: Page) => page.locator("img:visible").evaluateAll((all) => all.length > 0 && all.every((img) => (img as HTMLImageElement).naturalWidth > 0));
+const allLoaded = async (page: Page) => {
+  // A cover below the window loads when the reader comes to it, so go to each one.
+  for (const picture of await page.locator("main img").all()) await picture.scrollIntoViewIfNeeded();
+  return page.locator("main img").evaluateAll((all) => all.every((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0));
+};
 
 test("[015-AC1] shows covers and its own title on sign-in, registration and recovery", async ({ page }) => {
   await inEnglish(page);
