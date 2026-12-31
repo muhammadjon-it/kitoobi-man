@@ -6,5 +6,6 @@
   "newBooks": "New books",
   "chooseGrade": "Choose your grade",
   "gradeEmpty": "Books of this grade are being added.",
-  "gradeAll": "All books of grade {n}"
+  "gradeAll": "All books of grade {n}",
+  "invite": "Find your first book\ntoday"
 }

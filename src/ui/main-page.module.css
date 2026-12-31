@@ -253,6 +253,64 @@
   font-weight: 500;
 }
 
+.invite {
+  padding-block: 88px;
+  background: var(--navy);
+  color: #fff;
+}
+
+.invite .in {
+  display: grid;
+  justify-items: start;
+  gap: 32px;
+}
+
+.invite h2 {
+  font-size: clamp(36px, 6.4vw, 92px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: pre-line;
+}
+
+.invite a {
+  min-height: 60px;
+  padding: 0 28px;
+  font-size: 18px;
+}
+
+.footer {
+  padding-bottom: 26px;
+  background: var(--navy);
+  color: #d5dcf7;
+}
+
+.ornament {
+  display: block;
+  box-sizing: content-box;
+  padding-block: 22px;
+  background: #18235a;
+}
+
+.footer .in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 24px;
+  font-size: 15px;
+}
+
+.footer .logo {
+  margin-right: auto;
+  color: #fff;
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 @media (max-width: 900px) {
   .header {
     padding-block: 10px;
@@ -319,6 +377,19 @@
     gap: 22px;
   }
 
+  .invite {
+    padding-block: 52px;
+  }
+
+  .invite .in {
+    gap: 24px;
+  }
+
+  .invite h2 {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
   .books {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 16px;
@@ -339,6 +410,10 @@
 }
 
 @media (max-width: 480px) {
+  .footer .logo {
+    flex-basis: 100%;
+  }
+
   .find form {
     display: grid;
   }

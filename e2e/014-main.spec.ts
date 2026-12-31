@@ -143,7 +143,7 @@ test("[014-AC1] shows a guest the title, search, shelf, classes, invitation, lan
   await expect(page.getByRole("heading", { name: "Find your first book today" })).toBeVisible();
   await openMenu(page);
   const header = page.getByRole("banner");
-  for (const name of ["ТҶ", "РУ", "EN"]) await expect(header.getByRole("button", { name })).toBeVisible();
+  for (const name of ["ТҶ", "РУ", "EN"]) await expect(header.getByRole("button", { name, exact: true })).toBeVisible();
   await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
   await header.getByRole("link", { name: "Catalogue" }).click();
   await expect(page).toHaveURL("/catalog");
@@ -169,7 +169,7 @@ test("[014-AC10] speaks three languages and has no sideways scroll at 360 px and
       ["РУ", "ru", "Найдите свою книгу", "Найдите первую книгу сегодня"],
       ["EN", "en", "Find your book", "Find your first book today"],
     ] as const) {
-      const button = page.getByRole("banner").getByRole("button", { name });
+      const button = page.getByRole("banner").getByRole("button", { name, exact: true });
       if (!(await button.isVisible())) await page.getByRole("banner").getByRole("button").first().click();
       await button.click();
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
