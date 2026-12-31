@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/ui/button";
 import { Field } from "@/ui/field";
+import styles from "@/ui/owner.module.css";
 import { SendFailed } from "@/ui/states";
 import { useApiForm } from "@/ui/use-api-form";
 
@@ -30,12 +31,12 @@ function EntryForm({ kind, entry, onDone }: { kind: string; entry?: Entry; onDon
   };
 
   return (
-    <form {...form.form} style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "start" }}>
+    <form {...form.form} className={styles.stack} style={{ width: "100%", padding: "10px 0" }}>
       {field("nameTg")}
       {field("nameRu")}
       {field("nameEn")}
       {form.failed && <SendFailed onRetry={form.retry} />}
-      <div style={{ display: "flex", gap: 10, alignSelf: "end" }}>
+      <div className={styles.actions}>
         <Button type="submit" disabled={form.pending}>
           {t(entry ? "save" : "add")}
         </Button>
@@ -54,16 +55,16 @@ export function Dictionary({ kind, title, entries }: { kind: "categories" | "sub
   const [editing, setEditing] = useState<number | null>(null);
 
   return (
-    <section aria-label={title} style={{ display: "grid", gap: 14, marginBlock: 24 }}>
+    <section aria-label={title} className={styles.stack}>
       <h2>{title}</h2>
-      <ul style={{ display: "grid", gap: 10 }}>
+      <ul className={styles.list}>
         {entries.map((entry) => (
-          <li key={entry.id} style={{ borderBottom: "1px solid var(--line)", paddingBottom: 10 }}>
+          <li key={entry.id} style={{ paddingBlock: 6 }}>
             {editing === entry.id ? (
               <EntryForm kind={kind} entry={entry} onDone={() => setEditing(null)} />
             ) : (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
-                <span style={{ flex: "1 1 220px", overflowWrap: "anywhere" }}>
+              <>
+                <span className={styles.grow}>
                   <b>{entry.nameTg}</b>
                   <br />
                   <span className="muted">
@@ -73,7 +74,7 @@ export function Dictionary({ kind, title, entries }: { kind: "categories" | "sub
                 <Button look="outline" small onClick={() => setEditing(entry.id)}>
                   {t("rename")}
                 </Button>
-              </div>
+              </>
             )}
           </li>
         ))}

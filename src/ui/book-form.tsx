@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Button } from "./button";
 import { Field, SelectField } from "./field";
 import { nameIn, type Named } from "./names";
+import styles from "./owner.module.css";
 import { SendFailed } from "./states";
 import { useApiForm } from "./use-api-form";
 
@@ -22,6 +23,7 @@ export function BookForm(props: {
   /** Sent with the fields, such as the id of the uploaded file. */
   extra?: Record<string, string>;
   submitLabel: string;
+  look?: "primary" | "outline";
   onSaved: (data: { id: number }) => void;
 }) {
   const t = useTranslations("owner");
@@ -42,62 +44,64 @@ export function BookForm(props: {
   const choose = <option value="">{t("choose")}</option>;
 
   return (
-    <form {...form.form} style={{ display: "grid", gap: 16, maxWidth: 560 }}>
-      {problem("file") && <p role="alert" style={{ color: "var(--danger)" }}>{problem("file")}</p>}
-      <Field label={t("title")} error={problem("title")} {...form.field("title")} />
-      <Field label={t("author")} error={problem("author")} {...form.field("author")} />
-      <Field label={t("year")} inputMode="numeric" error={problem("year")} {...form.field("year")} />
-      <SelectField label={t("age")} error={problem("age")} {...form.field("age")}>
-        {choose}
-        {[6, 12, 16, 18].map((age) => (
-          <option key={age} value={age}>
-            {age}+
-          </option>
-        ))}
-      </SelectField>
-      <SelectField label={t("category")} error={problem("categoryId")} {...form.field("categoryId")}>
-        {choose}
-        {props.dictionaries.categories.map((category) => (
-          <option key={category.id} value={category.id}>
-            {nameIn(category, locale)}
-          </option>
-        ))}
-      </SelectField>
-      <SelectField label={t("bookLanguage")} error={problem("lang")} {...form.field("lang")}>
-        {choose}
-        {(["tg", "ru", "en", "other"] as const).map((lang) => (
-          <option key={lang} value={lang}>
-            {t(`languages.${lang}`)}
-          </option>
-        ))}
-      </SelectField>
-      {textbook && (
-        <>
-          <SelectField label={t("grade")} error={problem("grade")} {...form.field("grade")}>
-            {choose}
-            {Array.from({ length: 11 }, (_, i) => (
-              <option key={i + 1} value={i + 1}>
-                {i + 1}
-              </option>
-            ))}
-          </SelectField>
-          <SelectField label={t("subject")} error={problem("subjectId")} {...form.field("subjectId")}>
-            {choose}
-            {props.dictionaries.subjects.map((subject) => (
-              <option key={subject.id} value={subject.id}>
-                {nameIn(subject, locale)}
-              </option>
-            ))}
-          </SelectField>
-        </>
-      )}
+    <form {...form.form} className={`${styles.stack} ${styles.wide}`}>
+      {problem("file") && <p role="alert" className={styles.problem}>{problem("file")}</p>}
+      <div className={styles.fields}>
+        <Field label={t("title")} error={problem("title")} {...form.field("title")} />
+        <Field label={t("author")} error={problem("author")} {...form.field("author")} />
+        <Field label={t("year")} inputMode="numeric" error={problem("year")} {...form.field("year")} />
+        <SelectField label={t("age")} error={problem("age")} {...form.field("age")}>
+          {choose}
+          {[6, 12, 16, 18].map((age) => (
+            <option key={age} value={age}>
+              {age}+
+            </option>
+          ))}
+        </SelectField>
+        <SelectField label={t("category")} error={problem("categoryId")} {...form.field("categoryId")}>
+          {choose}
+          {props.dictionaries.categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {nameIn(category, locale)}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField label={t("bookLanguage")} error={problem("lang")} {...form.field("lang")}>
+          {choose}
+          {(["tg", "ru", "en", "other"] as const).map((lang) => (
+            <option key={lang} value={lang}>
+              {t(`languages.${lang}`)}
+            </option>
+          ))}
+        </SelectField>
+        {textbook && (
+          <>
+            <SelectField label={t("grade")} error={problem("grade")} {...form.field("grade")}>
+              {choose}
+              {Array.from({ length: 11 }, (_, i) => (
+                <option key={i + 1} value={i + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </SelectField>
+            <SelectField label={t("subject")} error={problem("subjectId")} {...form.field("subjectId")}>
+              {choose}
+              {props.dictionaries.subjects.map((subject) => (
+                <option key={subject.id} value={subject.id}>
+                  {nameIn(subject, locale)}
+                </option>
+              ))}
+            </SelectField>
+          </>
+        )}
+      </div>
       {exists > 0 && (
         <p>
-          <Link href={`/owner/books/${exists}`}>{t("addVersionInstead")}</Link>
+          <Link href={`/owner/books/${exists}`} style={{ color: "var(--blue)", fontWeight: 600 }}>{t("addVersionInstead")}</Link>
         </p>
       )}
       {form.failed && <SendFailed onRetry={form.retry} />}
-      <Button type="submit" disabled={form.pending}>
+      <Button type="submit" look={props.look} disabled={form.pending} style={{ alignSelf: "start" }}>
         {props.submitLabel}
       </Button>
     </form>

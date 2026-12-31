@@ -14,7 +14,7 @@ export async function AppShell({ children, colour }: { children: ReactNode; colo
     { href: "/catalog", also: "/books", label: t("catalog"), icon: "book" },
     ...(owner
       ? ([
-          { href: "/owner", also: "/owner/books", label: t("ownerBooks"), icon: "file" },
+          { href: "/owner", also: "/owner/books", label: t("ownerBooks"), icon: "open" },
           { href: "/owner/dictionaries", label: t("categories"), icon: "list" },
           { href: "/owner/admins", label: t("admins"), icon: "people" },
         ] as const)

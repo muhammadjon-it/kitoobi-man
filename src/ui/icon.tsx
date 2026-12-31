@@ -1,6 +1,7 @@
 /** The line icons of design v5; they only repeat the text next to them. */
 const PATHS = {
   book: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11",
+  open: "M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14",
   person: "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c.7-4.5 3.6-7 8-7s7.3 2.5 8 7",
   people: "M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M3 20c.5-4 2.5-6 6-6s5.5 2 6 6M16 5q3 .5 3 3.5T16 12M17.5 14.5q3 1 3.5 5.5",
   out: "M10 4H4v16h6M9 12h12M17 8l4 4-4 4",

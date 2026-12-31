@@ -2,13 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { callApi } from "./api";
 import { Button } from "./button";
+import styles from "./owner.module.css";
 import { SendFailed } from "./states";
 
-/** Puts the book into the catalogue or takes it out; says what is still missing (AC37–AC39). */
-export function PublishPanel({ bookId, status, hasPermission }: { bookId: number; status: "draft" | "published" | "hidden"; hasPermission: boolean }) {
+type Props = { bookId: number; title: string; status: "draft" | "published" | "hidden"; hasPermission: boolean; data: ReactNode; chapters: ReactNode; versions: ReactNode };
+
+/** The page of a book for its owner: publishing at the top (AC37–AC39), the data on the left, the chapters on the right. */
+export function PublishPanel({ bookId, title, status, hasPermission, data, chapters, versions }: Props) {
   const t = useTranslations("owner");
   const router = useRouter();
   const [permission, setPermission] = useState(hasPermission);
@@ -29,25 +32,36 @@ export function PublishPanel({ bookId, status, hasPermission }: { bookId: number
   }
 
   return (
-    <section aria-label={t("publishing")} style={{ display: "grid", gap: 12, justifyItems: "start", maxWidth: 640 }}>
-      <h2>{t("publishing")}</h2>
-      {action === "publish" && (
-        <label style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 44, fontWeight: 600 }}>
-          <input type="checkbox" checked={permission} onChange={(event) => setPermission(event.target.checked)} style={{ width: 22, height: 22, flex: "none", accentColor: "var(--blue)" }} />
-          {t("permission")}
-        </label>
-      )}
+    <>
+      <header className={styles.head}>
+        <div>
+          <h1>{title}</h1>
+          <p className="muted">{t(`statusLong.${status}`)}</p>
+        </div>
+        <Button look={action === "hide" ? "outline" : "primary"} disabled={pending} onClick={() => void send()}>
+          {t(action)}
+        </Button>
+      </header>
       {missing.length > 0 && (
-        <ul role="alert" style={{ color: "var(--danger)" }}>
+        <ul role="alert" className={styles.problem}>
           {missing.map((name) => (
             <li key={name}>{t(`publishErrors.${name}`)}</li>
           ))}
         </ul>
       )}
       {failed && <SendFailed onRetry={() => void send()} />}
-      <Button look={action === "hide" ? "outline" : "primary"} disabled={pending} onClick={() => void send()}>
-        {t(action)}
-      </Button>
-    </section>
+      <div className={`${styles.two} ${styles.desk}`}>
+        <div className={`${styles.stack} ${styles.wide}`}>{data}</div>
+        <div className={styles.stack}>
+          {chapters}
+          <label className={styles.tick}>
+            {/* The permission is given together with publishing, so a published book already has it. */}
+            <input type="checkbox" checked={permission} disabled={status === "published"} onChange={(event) => setPermission(event.target.checked)} />
+            {t("permission")}
+          </label>
+        </div>
+        {versions}
+      </div>
+    </>
   );
 }

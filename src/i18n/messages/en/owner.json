@@ -95,5 +95,20 @@
     "required": "Write what has changed",
     "long": "Too long"
   },
-  "editBook": "Change the data"
+  "editBook": "Book data",
+  "saveData": "Save the data",
+  "dataSaved": "The data is saved",
+  "saveChapters": "Save the chapters",
+  "editChapter": "Edit chapter {n}",
+  "pageShort": "p.",
+  "chapterCount": "{count, plural, one {# chapter} other {# chapters}}",
+  "chaptersLater": "Save the book. Then AI finds the chapters and you check them.",
+  "pagesInFile": "File: {pages} pages",
+  "otherFile": "Another file",
+  "chooseFile": "Choose a file",
+  "statusLong": {
+    "draft": "Draft, not in the catalogue yet",
+    "published": "In the catalogue",
+    "hidden": "Hidden, not in the catalogue"
+  }
 }

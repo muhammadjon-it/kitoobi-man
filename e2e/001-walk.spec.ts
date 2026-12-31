@@ -20,7 +20,7 @@ async function screens(page: Page) {
         await signedIn(page, "owner");
         await page.request.post("/api/me/birth-date", { headers: { origin: "http://localhost:3000" }, data: { birthDate: "1999-01-01", reason: LONG } });
       },
-      paths: ["/owner", "/owner/books/new", `/owner/books/${id}`, `/owner/books/${id}/edit`, "/owner/dictionaries", "/owner/admins", "/admin", "/admin/requests", "/profile"],
+      paths: ["/owner", "/owner/books/new", `/owner/books/${id}`, "/owner/dictionaries", "/owner/admins", "/admin", "/admin/requests", "/profile"],
     },
   ];
 }

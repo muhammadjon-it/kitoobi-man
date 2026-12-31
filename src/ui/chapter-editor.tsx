@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { callApi } from "./api";
 import { Button } from "./button";
+import { Icon } from "./icon";
+import styles from "./owner.module.css";
 import { ErrorState, SendFailed } from "./states";
 
 type Row = { key: number; title: string; startPage: string };
@@ -21,6 +23,8 @@ export function ChapterEditor({ bookId }: { bookId: number }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [changed, setChanged] = useState(false);
   const [wrong, setWrong] = useState<Record<string, string>>({});
+  // The row that is being changed shows "remove" in place of the pencil.
+  const [open, setOpen] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
   const [loadFailed, setLoadFailed] = useState(false);
   const [retry, setRetry] = useState<(() => void) | null>(null);
@@ -76,6 +80,7 @@ export function ChapterEditor({ bookId }: { bookId: number }) {
       return;
     }
     typing.current = false;
+    setOpen(null);
     await load();
     setNotice(t(action === "confirm" ? "chaptersConfirmed" : "saved"));
     router.refresh();
@@ -84,56 +89,82 @@ export function ChapterEditor({ bookId }: { bookId: number }) {
   if (loadFailed) return <ErrorState onRetry={() => void load()} />;
   if (!data) return <p role="status">{t("loading")}</p>;
 
+  const change = (key: number, part: Partial<Row>) => edit(rows.map((row) => (row.key === key ? { ...row, ...part } : row)));
+
   return (
-    <section aria-label={t("chapters")} style={{ display: "grid", gap: 12, maxWidth: 640, marginBlock: 24 }}>
-      <h2>{t("chapters")}</h2>
+    <section aria-label={t("chapters")} className={styles.stack}>
+      <div className={styles.title}>
+        <h2>{t("chapters")}</h2>
+        {rows.length > 0 && <span className="muted">{t("chapterCount", { count: rows.length })}</span>}
+      </div>
       {data.state === "waiting" && rows.length === 0 && <p role="status">{t("aiWaiting")}</p>}
       {(data.state === "nothing" || data.state === "failed") && rows.length === 0 && (
-        <div role="status" style={{ display: "grid", gap: 8, justifyItems: "start" }}>
+        <div role="status" className={styles.stack}>
           <p>{t(data.state === "nothing" ? "aiNothing" : "aiFailed")}</p>
-          <Button look="outline" small onClick={() => void send("ask")}>
+          <Button look="outline" small onClick={() => void send("ask")} style={{ alignSelf: "start" }}>
             {t("askAgain")}
           </Button>
         </div>
       )}
-      <ol style={{ display: "grid", gap: 10, padding: 0 }}>
+      <ol className={styles.list}>
         {rows.map((row, index) => (
-          <li key={row.key} style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          <li key={row.key} className={styles.chapter}>
             <input
+              id={`chapter-${row.key}`}
               aria-label={t("chapterTitle", { n: index + 1 })}
+              aria-invalid={wrong[index] === "title" || undefined}
               value={row.title}
-              onChange={(e) => edit(rows.map((r) => (r.key === row.key ? { ...r, title: e.target.value } : r)))}
-              style={{ flex: "1 1 200px", minWidth: 0 }}
+              onFocus={() => setOpen(row.key)}
+              onChange={(e) => change(row.key, { title: e.target.value })}
             />
-            <input
-              aria-label={t("chapterPage", { n: index + 1 })}
-              inputMode="numeric"
-              value={row.startPage}
-              onChange={(e) => edit(rows.map((r) => (r.key === row.key ? { ...r, startPage: e.target.value } : r)))}
-              style={{ width: 72 }}
-            />
-            <Button look="danger" small onClick={() => edit(rows.filter((r) => r.key !== row.key))}>
-              {t("removeChapter")}
-            </Button>
-            {wrong[index] && (
-              <small role="alert" style={{ color: "var(--danger)", flexBasis: "100%" }}>
-                {t(`chapterErrors.${wrong[index]}`, { pages: data.pages })}
-              </small>
+            <span className={styles.page}>
+              {t("pageShort")}
+              <input
+                aria-label={t("chapterPage", { n: index + 1 })}
+                aria-invalid={wrong[index] === "page" || undefined}
+                inputMode="numeric"
+                value={row.startPage}
+                onFocus={() => setOpen(row.key)}
+                onChange={(e) => change(row.key, { startPage: e.target.value })}
+              />
+            </span>
+            {open === row.key ? (
+              <button key="remove" type="button" className={styles.icon} aria-label={`${t("removeChapter")}: ${index + 1}`} title={t("removeChapter")} onClick={() => edit(rows.filter((r) => r.key !== row.key))}>
+                <Icon name="cross" size={19} />
+              </button>
+            ) : (
+              <button key="edit" type="button" className={styles.icon} aria-label={t("editChapter", { n: index + 1 })} onClick={() => document.getElementById(`chapter-${row.key}`)?.focus()}>
+                <Icon name="pencil" size={19} />
+              </button>
             )}
+            {wrong[index] && <small role="alert">{t(`chapterErrors.${wrong[index]}`, { pages: data.pages })}</small>}
           </li>
         ))}
       </ol>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-        <Button look="outline" onClick={() => edit([...rows, { key: ++nextKey, title: "", startPage: "" }])}>
+      <div className={styles.actions}>
+        <Button
+          look="outline"
+          small
+          onClick={() => {
+            const key = ++nextKey;
+            setOpen(key);
+            edit([...rows, { key, title: "", startPage: "" }]);
+          }}
+        >
+          <Icon name="plus" size={20} />
           {t("addChapter")}
         </Button>
-        <Button look="soft" onClick={() => void send("save")} disabled={!changed}>
-          {t("save")}
-        </Button>
-        <Button onClick={() => void send("confirm")} disabled={rows.length === 0 || (data.confirmed && !changed)}>
-          {t("confirmChapters")}
-        </Button>
+        {changed && (
+          <Button look="soft" small onClick={() => void send("save")}>
+            {t("saveChapters")}
+          </Button>
+        )}
       </div>
+      {/* Ticking saves and confirms; any change takes the tick away (015-D4). */}
+      <label className={styles.tick}>
+        <input type="checkbox" checked={data.confirmed && !changed} disabled={rows.length === 0 || (data.confirmed && !changed)} onChange={() => void send("confirm")} />
+        {t("confirmChapters")}
+      </label>
       {notice && <p role="status">{notice}</p>}
       {retry && <SendFailed onRetry={retry} />}
     </section>

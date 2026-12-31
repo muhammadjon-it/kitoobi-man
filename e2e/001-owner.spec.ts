@@ -66,7 +66,7 @@ test("[001-AC30] saves an uploaded PDF as a draft with a cover from its first pa
   await expectNoSideScroll(page);
   await page.getByRole("button", { name: "Save as draft" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
-  await expect(page.getByText("· Draft")).toBeVisible();
+  await expect(page.getByText("Draft, not in the catalogue yet")).toBeVisible();
   const cover = page.getByRole("img", { name: `Cover of ${title}` });
   await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await expectNoSideScroll(page);
@@ -97,7 +97,7 @@ test("[001-AC35] says that AI found nothing, offers a retry and lets the owner t
   await page.getByRole("button", { name: "Add chapter" }).click();
   await page.getByLabel("Title of chapter 1").fill("Муқаддима");
   await page.getByLabel("Page of chapter 1").fill("1");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Save the chapters" }).click();
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
 });
 
@@ -107,11 +107,11 @@ test("[001-AC36] saves edits, refuses a page outside the book and shows readers 
   await page.getByRole("button", { name: "Add chapter" }).click();
   await page.getByLabel("Title of chapter 1").fill("Якум");
   await page.getByLabel("Page of chapter 1").fill("9");
-  await page.getByRole("button", { name: "The chapters are right" }).click();
+  await page.getByRole("checkbox", { name: "The chapters are right" }).click();
   await expect(page.getByText("The page must be from 1 to 3")).toBeVisible();
   await page.getByLabel("Page of chapter 1").fill("2");
   await expectNoSideScroll(page);
-  await page.getByRole("button", { name: "The chapters are right" }).click();
+  await page.getByRole("checkbox", { name: "The chapters are right" }).click();
   await expect(page.getByText("Chapters confirmed")).toBeVisible();
 });
 
@@ -119,7 +119,7 @@ async function confirmChapters(page: Page) {
   await page.getByRole("button", { name: "Add chapter" }).click();
   await page.getByLabel("Title of chapter 1").fill("Якум");
   await page.getByLabel("Page of chapter 1").fill("1");
-  await page.getByRole("button", { name: "The chapters are right" }).click();
+  await page.getByRole("checkbox", { name: "The chapters are right" }).click();
   await expect(page.getByText("Chapters confirmed")).toBeVisible();
 }
 
@@ -139,13 +139,13 @@ test("[001-AC37] publishes a book with confirmed chapters and permission", async
   await confirmChapters(page);
   await page.getByLabel("There is permission for this book").check();
   await page.getByRole("button", { name: "Publish" }).click();
-  await expect(page.getByText("· In the catalogue")).toBeVisible();
+  await expect(page.getByText("In the catalogue", { exact: true })).toBeVisible();
   expect(await inCatalogue()).toBe(true);
   await page.getByRole("button", { name: "Hide" }).click();
-  await expect(page.getByText("· Hidden")).toBeVisible();
+  await expect(page.getByText("Hidden, not in the catalogue")).toBeVisible();
   expect(await inCatalogue()).toBe(false);
   await page.getByRole("button", { name: "Publish" }).click();
-  await expect(page.getByText("· In the catalogue")).toBeVisible();
+  await expect(page.getByText("In the catalogue", { exact: true })).toBeVisible();
 });
 
 test("[001-AC40] keeps the old version for readers until the chapters of the new one are confirmed", async ({ page }) => {
@@ -193,12 +193,12 @@ test("[001-AC44] changes the data of a book on its own page", async ({ page }) =
   await signedIn(page, "owner");
   const title = `Таҳрир ${Date.now()}`;
   await uploadDraft(page, title);
-  await page.getByRole("link", { name: "Change the data" }).click();
-  await expect(page.getByLabel("Title")).toHaveValue(title);
-  await page.getByLabel("Title").fill(`${title} нав`);
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue(title);
+  await page.getByLabel("Title", { exact: true }).fill(`${title} нав`);
   await page.getByLabel("Age", { exact: true }).selectOption("12");
   await expectNoSideScroll(page);
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save the data" }).click();
   await expect(page.getByRole("heading", { name: `${title} нав` })).toBeVisible();
-  await expect(page.getByText("12+")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Age", { exact: true })).toHaveValue("12");
 });

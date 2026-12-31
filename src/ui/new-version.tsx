@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "./button";
 import { TextareaField } from "./field";
 import { FileUpload, type Uploaded } from "./file-upload";
+import styles from "./owner.module.css";
 import { SendFailed } from "./states";
 import { useApiForm } from "./use-api-form";
 
@@ -25,13 +26,13 @@ export function NewVersion({ bookId }: { bookId: number }) {
   const file = form.error?.fields?.file;
 
   return (
-    <form {...form.form} style={{ display: "grid", gap: 12, maxWidth: 560 }}>
+    <form {...form.form} className={styles.stack}>
       <h3>{t("newVersion")}</h3>
       <FileUpload onUploaded={setUpload} />
-      {file && !upload && <p role="alert" style={{ color: "var(--danger)" }}>{t(`fileErrors.${file}`, { mb: 0 })}</p>}
+      {file && !upload && <p role="alert" className={styles.problem}>{t(`fileErrors.${file}`, { mb: 0 })}</p>}
       <TextareaField label={t("note")} error={note ? t(`noteErrors.${note}`) : undefined} {...form.field("note")} />
       {form.failed && <SendFailed onRetry={form.retry} />}
-      <Button type="submit" look="outline" disabled={form.pending}>
+      <Button type="submit" look="outline" disabled={form.pending} style={{ alignSelf: "start" }}>
         {t("addVersion")}
       </Button>
     </form>

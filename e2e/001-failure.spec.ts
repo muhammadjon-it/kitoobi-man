@@ -59,14 +59,12 @@ test("[001-AC15] keeps the typed values and offers a retry on the forms of the o
   await page.getByLabel("Title").fill("Номи китоб");
   await failsThenRetries(page, "Save as draft", () => expect(page.getByLabel("Title")).toHaveValue("Номи китоб"));
 
-  await page.goto(`/owner/books/${id}/edit`);
-  await page.getByLabel("Title").fill(`${title} 2`);
-  await failsThenRetries(page, "Save", () => expect(page.getByLabel("Title")).toHaveValue(`${title} 2`));
-
-  // The site itself goes back to the book after the save.
-  await expect(page).toHaveURL(`/owner/books/${id}`);
+  await page.goto(`/owner/books/${id}`);
+  await page.getByLabel("Title", { exact: true }).fill(`${title} 2`);
+  await failsThenRetries(page, "Save the data", () => expect(page.getByLabel("Title", { exact: true })).toHaveValue(`${title} 2`));
+  await expect(page.getByText("The data is saved")).toBeVisible();
   await page.getByLabel("Title of chapter 1").fill("Боби нав");
-  await failsThenRetries(page, "Save", () => expect(page.getByLabel("Title of chapter 1")).toHaveValue("Боби нав"));
+  await failsThenRetries(page, "Save the chapters", () => expect(page.getByLabel("Title of chapter 1")).toHaveValue("Боби нав"));
   await failsThenRetries(page, "Hide", async () => {});
   await page.getByLabel("What has changed").fill("Ислоҳ");
   await failsThenRetries(page, "Add version", () => expect(page.getByLabel("What has changed")).toHaveValue("Ислоҳ"));

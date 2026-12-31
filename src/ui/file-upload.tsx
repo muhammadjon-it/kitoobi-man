@@ -3,6 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { callApi } from "./api";
+import button from "./button.module.css";
+import { Icon } from "./icon";
+import styles from "./owner.module.css";
 import { SendFailed } from "./states";
 
 export type Uploaded = { uploadId: string; pages: number };
@@ -30,26 +33,38 @@ export function FileUpload({ onUploaded }: { onUploaded: (upload: Uploaded | nul
     if (!reason) setFailed(true);
   }
 
+  const action = t(state.pages === undefined ? "chooseFile" : "otherFile");
   return (
-    <div style={{ display: "grid", gap: 8, marginBottom: 20, maxWidth: 560 }}>
-      <label htmlFor="book-file">
+    <div className={styles.choose}>
+      {state.sending ? (
+        <p role="status">{t("sending")}</p>
+      ) : state.pages !== undefined ? (
+        <p role="status">
+          <b>{t("uploaded", { pages: state.pages })}</b>
+        </p>
+      ) : (
         <b>{t("file")}</b>
+      )}
+      <label className={`${button.button} ${button.outline} ${button.small}`}>
+        <Icon name="file" size={20} />
+        {action}
+        <input
+          type="file"
+          aria-label={`${t("file")}: ${action}`}
+          accept="application/pdf"
+          onChange={(event) => {
+            const chosen = event.target.files?.[0];
+            if (chosen) void send(chosen);
+            // The same file can be chosen again after a failure.
+            event.target.value = "";
+          }}
+        />
       </label>
-      <input
-        id="book-file"
-        type="file"
-        accept="application/pdf"
-        onChange={(event) => {
-          const chosen = event.target.files?.[0];
-          if (chosen) void send(chosen);
-          // The same file can be chosen again after a failure.
-          event.target.value = "";
-        }}
-        style={{ maxWidth: "100%" }}
-      />
-      {state.sending && <p role="status">{t("sending")}</p>}
-      {state.pages !== undefined && <p role="status">{t("uploaded", { pages: state.pages })}</p>}
-      {state.problem && <p role="alert" style={{ color: "var(--danger)" }}>{state.problem}</p>}
+      {state.problem && (
+        <p role="alert" className={styles.problem}>
+          {state.problem}
+        </p>
+      )}
       {failed && file && <SendFailed onRetry={() => void send(file)} />}
     </div>
   );

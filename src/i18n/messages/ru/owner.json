@@ -95,5 +95,20 @@
     "required": "Напишите, что изменилось",
     "long": "Слишком длинно"
   },
-  "editBook": "Изменить данные"
+  "editBook": "Данные книги",
+  "saveData": "Сохранить данные",
+  "dataSaved": "Данные сохранены",
+  "saveChapters": "Сохранить главы",
+  "editChapter": "Исправить главу {n}",
+  "pageShort": "стр.",
+  "chapterCount": "{count, plural, one {# глава} few {# главы} other {# глав}}",
+  "chaptersLater": "Сохраните книгу. Потом AI найдёт главы, а вы их проверите.",
+  "pagesInFile": "Файл: {pages} стр.",
+  "otherFile": "Другой файл",
+  "chooseFile": "Выбрать файл",
+  "statusLong": {
+    "draft": "Черновик, ещё не в каталоге",
+    "published": "В каталоге",
+    "hidden": "Скрыта, не в каталоге"
+  }
 }

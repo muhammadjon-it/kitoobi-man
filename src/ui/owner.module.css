@@ -1,0 +1,259 @@
+/* The pages of the owner in design v5: .hh, .two, .stk, .f2, .li, .ib2, .ck. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.head > div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 40px 56px;
+}
+
+/* The versions stand under the data on a computer, and last of all on a phone. */
+.desk {
+  grid-template-rows: auto 1fr;
+}
+
+.desk > :nth-child(2) {
+  grid-row: span 2;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stack.wide {
+  gap: 20px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.title h2 {
+  flex: 1;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.file > img,
+.blank {
+  flex: none;
+  width: 116px;
+  aspect-ratio: 600 / 848;
+  border-radius: 2px 5px 5px 2px;
+}
+
+.file > img {
+  height: auto;
+  object-fit: cover;
+  box-shadow:
+    0 1px 2px rgb(12 16 34 / 0.3),
+    0 6px 14px rgb(12 16 34 / 0.2);
+}
+
+.blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--line-strong);
+  color: var(--mut);
+}
+
+.choose {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+/* The field itself is hidden from the eye, but not from the keyboard. */
+.choose input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.choose label {
+  position: relative;
+}
+
+.choose label:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px 14px;
+}
+
+.list > li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  min-height: 54px;
+  border-bottom: 1px solid var(--line);
+}
+
+.list .grow {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.books > li {
+  padding: 10px 0;
+}
+
+.books a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+}
+
+.books img {
+  flex: none;
+  width: 44px;
+  height: auto;
+  aspect-ratio: 600 / 848;
+  object-fit: cover;
+  border-radius: 1px 3px 3px 1px;
+  box-shadow: 0 1px 3px rgb(12 16 34 / 0.3);
+}
+
+/* A chapter looks like a line of the list, and it can be typed into. */
+.chapter input {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: none;
+}
+
+.chapter > input {
+  flex: 1 1 120px;
+  margin-left: -8px;
+}
+
+.chapter input:hover,
+.chapter input:focus,
+.chapter input[aria-invalid="true"] {
+  border-color: var(--field-line);
+  background: #fff;
+}
+
+.chapter input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.page {
+  display: flex;
+  align-items: center;
+  color: var(--mut);
+}
+
+.page input {
+  width: 54px;
+  padding: 0 4px;
+  text-align: left;
+}
+
+.chapter small {
+  flex-basis: 100%;
+  padding-bottom: 8px;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--mut);
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Drawn here, because a browser paints a switched-off tick grey. */
+.tick input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1.5px solid var(--field-line);
+  border-radius: 6px;
+  background: #fff center / 16px no-repeat;
+  appearance: none;
+  cursor: inherit;
+}
+
+.tick input:checked {
+  border-color: var(--blue);
+  background-color: var(--blue);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+
+.tick:has(input:disabled) {
+  cursor: default;
+}
+
+.problem {
+  color: var(--danger);
+}
+
+@media (max-width: 900px) {
+  .head {
+    flex-wrap: wrap;
+  }
+
+  .head > div {
+    flex-basis: 100%;
+  }
+
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
