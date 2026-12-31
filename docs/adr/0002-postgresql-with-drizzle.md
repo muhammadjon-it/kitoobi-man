@@ -1,6 +1,6 @@
 # ADR-0002: Data lives in PostgreSQL 18, accessed through Drizzle ORM, in a cluster that belongs to the project
 
-- **Status:** accepted
+- **Status:** accepted, Drizzle replaced by ADR-0014
 - **Date:** 2026-12-30
 
 ## Context

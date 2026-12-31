@@ -1,6 +1,6 @@
 # ADR-0001: The site is one Next.js application in TypeScript plus one background worker
 
-- **Status:** accepted
+- **Status:** accepted, one application replaced by ADR-0013
 - **Date:** 2026-12-30
 
 ## Context
