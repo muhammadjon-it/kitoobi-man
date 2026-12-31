@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import styles from "./button.module.css";
 
-type Look = "primary" | "outline" | "soft" | "danger" | "amber";
+type Look = "primary" | "outline" | "soft" | "danger" | "amber" | "leave";
 
 const classes = (look: Look, small: boolean) => [styles.button, styles[look], small ? styles.small : ""].join(" ").trim();
 

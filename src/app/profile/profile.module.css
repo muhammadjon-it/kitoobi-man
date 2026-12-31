@@ -1,30 +1,20 @@
 /* The profile of design v5 (.pf, .pp, .av, .c2, .li). */
 .head {
-  display: flex;
-  align-items: center;
-  gap: 20px;
   margin: -36px -48px 0;
-  padding: 34px 48px;
+  padding: 34px 0 18px;
   background: var(--blue);
   color: #fff;
 }
 
-.head h1 {
-  overflow-wrap: anywhere;
+.person {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 48px 26px;
 }
 
-.letter {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
-  background: var(--amber);
-  color: var(--ink);
-  font-size: 28px;
-  font-weight: 700;
+.head h1 {
+  overflow-wrap: anywhere;
 }
 
 .columns {
@@ -65,7 +55,12 @@
 @media (max-width: 900px) {
   .head {
     margin: -22px -20px 0;
-    padding: 24px 20px;
+    padding: 12px 0 14px;
+  }
+
+  .person {
+    gap: 16px;
+    padding: 4px 20px 20px;
   }
 
   .columns {

@@ -4,7 +4,11 @@ import { myRequest } from "@/server/accounts/birth-date";
 import { currentUser } from "@/server/accounts/current-user";
 import { ageOn } from "@/server/clock";
 import { AppShell } from "@/ui/app-shell";
+import { Avatar } from "@/ui/avatar";
+import { Button } from "@/ui/button";
 import { showDate } from "@/ui/dates";
+import { Icon } from "@/ui/icon";
+import { Ornament } from "@/ui/ornament";
 import { BirthDate } from "./birth-date";
 import styles from "./profile.module.css";
 
@@ -18,17 +22,18 @@ export default async function ProfilePage() {
     [t("siteLanguage"), t(`languages.${user.lang}`)],
   ];
   return (
-    <AppShell>
+    <AppShell colour="var(--blue)">
       <header className={styles.head}>
-        <span className={styles.letter} aria-hidden="true">
-          {user.firstName.slice(0, 1)}
-        </span>
-        <div>
-          <h1>
-            {user.firstName} {user.lastName}
-          </h1>
-          <p>{t("roleAndAge", { role: t(`roles.${user.role}`), age: ageOn(user.birthDate) })}</p>
+        <div className={styles.person}>
+          <Avatar name={user.firstName} look="big" />
+          <div>
+            <h1>
+              {user.firstName} {user.lastName}
+            </h1>
+            <p>{t("roleAndAge", { role: t(`roles.${user.role}`), age: ageOn(user.birthDate) })}</p>
+          </div>
         </div>
+        <Ornament colour="#8C9CE6" />
       </header>
       <div className={styles.columns}>
         <section>
@@ -41,6 +46,12 @@ export default async function ProfilePage() {
               </div>
             ))}
           </dl>
+          <form action="/api/auth/logout" method="post">
+            <Button type="submit" look="leave">
+              <Icon name="out" size={22} />
+              {(await getTranslations("common"))("signOut")}
+            </Button>
+          </form>
         </section>
         <section>
           <h2>{t("wrongDate")}</h2>
