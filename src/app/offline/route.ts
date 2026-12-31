@@ -23,14 +23,15 @@ export async function GET(): Promise<Response> {
 <title>${fallback.appName}</title>
 <style>
 body{margin:0;padding:24px 20px;color:#141b34;font:400 16px/1.45 Arial,sans-serif}
-main{display:grid;gap:14px;justify-items:start;max-width:560px;padding:28px 24px;border-radius:16px;background:#fbeae8}
-h1{margin:0;font-size:24px}p{margin:0}
-button{min-height:52px;padding:0 22px;border:1.5px solid #bac3dd;border-radius:14px;background:#fff;color:inherit;font:600 16px Arial,sans-serif;cursor:pointer}
+main{display:grid;gap:9px;justify-items:start;max-width:560px;margin:24px auto;padding-top:20px;border-top:1px solid #e1e6f2}
+i{display:flex;width:44px;height:44px;margin-bottom:5px;align-items:center;justify-content:center;border-radius:13px;background:#fbefd0;color:#7a4f00}
+h1{margin:0;font-size:24px}p{margin:0;color:#505a78}
+button{min-height:44px;margin-top:5px;padding:0 16px;border:0;border-radius:14px;background:#e9edfa;color:#24337c;font:600 16px Arial,sans-serif;cursor:pointer}
 button:focus-visible{outline:3px solid #d98e04;outline-offset:2px}
 </style>
 </head>
 <body>
-<main role="alert"><h1>${fallback.loadFailed}</h1><p>${fallback.noConnection}</p><button type="button">${fallback.retry}</button></main>
+<main role="alert"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15l6-6M10 7l2-2a4 4 0 0 1 6 6l-2 2M14 17l-2 2a4 4 0 0 1-6-6l2-2"/></svg></i><h1>${fallback.loadFailed}</h1><p>${fallback.noConnection}</p><button type="button">${fallback.retry}</button></main>
 <script>
 var texts=${JSON.stringify(texts).replaceAll("<", "\\u003c")};
 var chosen=(document.cookie.match(/(?:^|; )${LANGUAGE_COOKIE}=(\\w+)/)||[])[1]||(navigator.language||"").slice(0,2).toLowerCase();

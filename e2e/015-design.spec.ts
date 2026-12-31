@@ -233,14 +233,14 @@ test("[015-AC10] keeps the look on empty, closed, missing and failed pages", asy
 
   await emptyCatalogue();
   await page.goto("/catalog");
-  await looksRight("Books are coming soon");
+  await looksRight("Books will appear here soon");
 
   const book = await publishedBook({ age: "16", paint: "0.1 0.5 0.2" });
   await signedIn(page, "reader", `${thisYear - 13}-01-01`);
   await page.goto("/catalog?q=nothing-like-this");
   await looksRight("Nothing was found");
   await page.route("**/api/books?**", (route) => route.abort());
-  await main.getByRole("button", { name: "Clear" }).click();
+  await main.getByRole("button", { name: "Reset search and filters" }).click();
   await looksRight("The page did not load");
   await expect(main.getByRole("button", { name: "Try again" })).toBeVisible();
   await page.unroute("**/api/books?**");

@@ -3,25 +3,39 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Button } from "./button";
+import { Icon, type IconName } from "./icon";
 import styles from "./states.module.css";
 
-export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+type StateProps = { icon: IconName; title: string; page?: boolean; children?: ReactNode };
+
+/** One look for every special case (design v5, screen States): an icon, what happened and the next step. */
+export function State({ icon, title, page = false, children }: StateProps) {
+  const Title = page ? "h1" : "h2";
   return (
-    <div className={styles.state}>
-      <h2>{title}</h2>
+    <div className={styles.state} data-state>
+      <span className={styles.icon}>
+        <Icon name={icon} size={24} />
+      </span>
+      <Title>{title}</Title>
       {children}
     </div>
   );
 }
 
-export function ErrorState({ title, onRetry }: { title?: string; onRetry: () => void }) {
+export function EmptyState({ icon = "book", ...props }: Omit<StateProps, "icon" | "page"> & { icon?: IconName }) {
+  return <State icon={icon} {...props} />;
+}
+
+export function ErrorState({ title, onRetry, page }: { title?: string; onRetry: () => void; page?: boolean }) {
   const t = useTranslations("common");
   return (
-    <div className={`${styles.state} ${styles.error}`} role="alert">
-      <h2>{title ?? t("loadFailed")}</h2>
-      <Button look="outline" onClick={onRetry}>
-        {t("retry")}
-      </Button>
+    <div role="alert">
+      <State icon="link" title={title ?? t("loadFailed")} page={page}>
+        <p>{t("noConnection")}</p>
+        <Button look="soft" small onClick={onRetry}>
+          {t("retry")}
+        </Button>
+      </State>
     </div>
   );
 }

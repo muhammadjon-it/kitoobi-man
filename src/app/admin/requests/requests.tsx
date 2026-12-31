@@ -40,7 +40,7 @@ export function Requests({ requests }: { requests: Request[] }) {
     <>
       {notice && <p role="status">{notice}</p>}
       {retry && refusing === null && <SendFailed onRetry={retry} />}
-      {requests.length === 0 && <EmptyState title={t("noRequests")} />}
+      {requests.length === 0 && <EmptyState icon="check" title={t("noRequests")} />}
       <ul>
         {requests.map((request) => (
           <li key={request.id} className={styles.request}>

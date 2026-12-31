@@ -62,9 +62,9 @@ export function Catalogue({ initial, initialFilters, dictionaries, owner }: { in
           {failed ? (
             <ErrorState onRetry={() => void load(filters)} />
           ) : found.books.length === 0 ? (
-            <EmptyState title={t("nothingFound")}>
-              <p className="muted">{t("nothingFoundHint")}</p>
-              <Button look="soft" onClick={() => change(NO_FILTERS)}>
+            <EmptyState icon="search" title={t("nothingFound")}>
+              <p>{t("nothingFoundHint")}</p>
+              <Button look="soft" small onClick={() => change(NO_FILTERS)}>
                 {t("reset")}
               </Button>
             </EmptyState>

@@ -1,14 +1,37 @@
+/* Design v5: .sts article, .ico. */
 .state {
-  display: grid;
-  justify-items: start;
-  gap: 14px;
-  padding: 28px 24px;
-  border-radius: 16px;
-  background: var(--pale);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 560px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
 
-.error {
-  background: #fbeae8;
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 5px;
+  border-radius: 13px;
+  background: #fbefd0;
+  color: #7a4f00;
+}
+
+.state h2 {
+  font-size: 20px;
+}
+
+.state p {
+  color: var(--mut);
+}
+
+.state a,
+.state button {
+  margin-top: 5px;
 }
 
 .notice {
