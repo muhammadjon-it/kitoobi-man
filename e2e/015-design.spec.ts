@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { inEnglish, signedIn, uniqueEmail } from "./helpers/account";
 import { emptyCatalogue, publishedBook } from "./helpers/book";
 import { sql } from "./helpers/db";
+import { expectNoSideScroll } from "./helpers/walk";
 import { makePdf } from "../src/test/make-pdf";
 
 const isPhone = (page: Page) => page.viewportSize()!.width < 900;
@@ -216,4 +217,67 @@ test("[015-AC8] shows the admins and the birth date requests on one page", async
 
   await requests.getByRole("button", { name: "Allow" }).click();
   await expect(requests.getByText("There are no new requests")).toBeVisible();
+});
+
+test("[015-AC10] keeps the look on empty, closed, missing and failed pages", async ({ page }) => {
+  await signedIn(page, "reader", `${thisYear - 13}-01-01`);
+  const main = page.getByRole("main");
+  /** The icon, the words and the next step stand inside the frame with the menu. */
+  const looksRight = async (heading: string) => {
+    await expect(main.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(main.locator("[data-state] svg").first()).toBeVisible();
+    if (isPhone(page)) await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
+    else await expect(page.getByRole("complementary")).toBeVisible();
+    await expectNoSideScroll(page);
+  };
+
+  await emptyCatalogue();
+  await page.goto("/catalog");
+  await looksRight("Books are coming soon");
+
+  const book = await publishedBook({ age: "16", paint: "0.1 0.5 0.2" });
+  await signedIn(page, "reader", `${thisYear - 13}-01-01`);
+  await page.goto("/catalog?q=nothing-like-this");
+  await looksRight("Nothing was found");
+  await page.route("**/api/books?**", (route) => route.abort());
+  await main.getByRole("button", { name: "Clear" }).click();
+  await looksRight("The page did not load");
+  await expect(main.getByRole("button", { name: "Try again" })).toBeVisible();
+  await page.unroute("**/api/books?**");
+
+  await page.goto(`/books/${book.id}`);
+  await expect(main.locator("> header p").filter({ hasText: "16+" }).locator("svg")).toBeVisible();
+
+  await page.goto("/no-such-page");
+  await looksRight("Page not found");
+  await page.goto("/books/999999");
+  await looksRight("Book not found");
+  await page.goto("/owner");
+  await looksRight("This page is for the owner of the site");
+  await main.getByRole("link", { name: "To the catalogue" }).click();
+  await expect(page).toHaveURL("/catalog");
+});
+
+test("[015-AC9] speaks three languages and has no sideways scroll on any page", async ({ page }) => {
+  test.setTimeout(180_000);
+  const book = await publishedBook({ category: "Textbook", subject: "Mathematics", grade: "4" });
+  await signedIn(page, "owner");
+  const own = ["/catalog", `/books/${book.id}`, "/profile", "/owner", "/owner/books/new", `/owner/books/${book.id}`, "/owner/dictionaries", "/owner/admins", "/admin/requests"];
+  const guest = ["/login", "/register", "/recover", "/recover?token=x", "/no-such-page"];
+  for (const lang of ["tg", "ru", "en"]) {
+    await page.context().addCookies([{ name: "lang", value: lang, url: "http://localhost:3000" }]);
+    await page.request.patch("/api/me", { headers: { origin: "http://localhost:3000" }, data: { lang } });
+    for (const path of [...own, ...guest]) {
+      await test.step(`${lang} ${path}`, async () => {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+        await expectNoSideScroll(page);
+        expect(await page.locator("body").innerText()).not.toMatch(/\b(common|auth|owner|book|profile|main)\.[a-z]\w*/);
+        // Nothing is cut off inside a button or a link of the menu.
+        const cut = await page.locator("nav a, main button, main a").evaluateAll((all) => all.filter((element) => element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 1).map((element) => element.textContent));
+        expect(cut).toEqual([]);
+      });
+    }
+  }
 });
