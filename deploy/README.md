@@ -51,14 +51,15 @@ sudo kitobi-owner
 
 Ин нусха дар **ҳамон** сервер аст. Агар сервер нобуд шавад, нусха ҳам гум мешавад. Барои ҳамин дар саҳифаи ширкати сервер «backup» ё «snapshot»-ро фаъол кунед.
 
-Базаро аз нусха баргардондан (маълумоти баъди он гум мешавад):
+Баргардондан аз нусха (маълумоти баъди он гум мешавад):
 
 ```bash
-sudo systemctl stop kitobi-site kitobi-worker kitobi-api
-sudo cat /var/backups/kitobi/kitobi-<сана>.dump | sudo -u postgres pg_restore --clean --if-exists --exit-on-error -d kitobi
-sudo rsync -a /var/backups/kitobi/files/ /var/lib/kitobi/files/
-sudo systemctl start kitobi-api kitobi-worker kitobi-site
+sudo kitobi-restore /var/backups/kitobi/kitobi-<сана>.dump
 ```
+
+Базаи пештара бо номи `kitobi_before` мемонад, то бори дигари баргардондан.
+
+Ҳафтае як бор бинед, ки нусхаи шабона ҳаст: `sudo ls -lh /var/backups/kitobi`.
 
 ## Ҳоло чӣ кор намекунад
 - **SMS.** Ширкати SMS ҳоло нест. Касе, ки танҳо бо рақами телефон сабти ном шудааст, паролро худаш барқарор карда наметавонад.

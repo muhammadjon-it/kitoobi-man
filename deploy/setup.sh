@@ -30,7 +30,9 @@ fi
 
 echo "== The user and the folders"
 id kitobi > /dev/null 2>&1 || useradd --system --create-home --home-dir /opt/kitobi --shell /usr/sbin/nologin kitobi
-install -d -o kitobi -g kitobi -m 750 /var/lib/kitobi /var/lib/kitobi/files /var/backups/kitobi
+install -d -o kitobi -g kitobi -m 750 /var/lib/kitobi /var/lib/kitobi/files
+# Root writes the copies, so the site itself can neither change nor delete them.
+install -d -o root -g root -m 700 /var/backups/kitobi
 install -d -o kitobi -g kitobi -m 755 /opt/kitobi /opt/kitobi/releases
 
 echo "== Settings"
@@ -79,6 +81,7 @@ as_postgres <<< "alter role kitobi password '$DB_PASSWORD'"
 echo "== The programs of the site"
 install -m 755 "$HERE/update.sh" /usr/local/sbin/kitobi-update
 install -m 755 "$HERE/backup.sh" /usr/local/sbin/kitobi-backup
+install -m 755 "$HERE/restore.sh" /usr/local/sbin/kitobi-restore
 install -m 755 "$HERE/owner.sh" /usr/local/sbin/kitobi-owner
 install -m 644 "$HERE"/systemd/* /etc/systemd/system/
 systemctl daemon-reload
@@ -95,6 +98,8 @@ rm -f /etc/nginx/sites-enabled/default
 nginx -t
 systemctl reload nginx
 ufw allow OpenSSH
+# Some companies use another port for SSH; closing it would lock the owner out.
+for port in $(sshd -T 2> /dev/null | sed -n 's/^port //p'); do ufw allow "$port/tcp"; done
 ufw allow "Nginx Full"
 ufw --force enable
 if [ -z "${NO_CERTIFICATE:-}" ]; then certbot --nginx --non-interactive --agree-tos --redirect --hsts -m "$EMAIL" -d "$DOMAIN"; fi

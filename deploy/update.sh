@@ -13,7 +13,8 @@ site_user() { runuser -u kitobi -- env HOME=$BASE "$@"; }
 site_user git -C $BASE/repo fetch --quiet --prune
 COMMIT=$(site_user git -C $BASE/repo rev-parse --short=12 "$WANTED^{commit}")
 NEW=$BASE/releases/$COMMIT
-OLD=$(readlink -f $BASE/current 2> /dev/null || true)
+OLD=
+if [ -e $BASE/current ]; then OLD=$(readlink -f $BASE/current); fi
 echo "Version $COMMIT"
 
 if [ ! -e "$NEW/.built" ]; then
