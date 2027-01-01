@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { dushanbeDay } from "@/shared/clock";
+import type { SessionUser } from "@/shared/roles";
 import { AppError } from "../common/errors";
 import { Prisma } from "../prisma/generated/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -48,7 +49,7 @@ export class CatalogueService {
   }
 
   /** Everything the page of a book shows. The keys of its files stay on the server. */
-  async page(viewer: Viewer, id: number) {
+  async page(viewer: SessionUser | null, id: number) {
     const access = await this.access.requireKnown(viewer, id);
     const found = await this.prisma.book.findUnique({
       where: { id },

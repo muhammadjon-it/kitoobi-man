@@ -26,3 +26,10 @@ export function ageOn(birthDate: string, day: string = dushanbeDay()): number {
   const years = Number(day.slice(0, 4)) - Number(birthDate.slice(0, 4));
   return day.slice(5) < birthDate.slice(5) ? years - 1 : years;
 }
+
+/** The day a person reaches this age; the other side of `ageOn`. */
+export function turnsOn(birthDate: string, age: number): string {
+  const [year, month, day] = birthDate.split("-").map(Number) as [number, number, number];
+  // 29 February becomes 1 March in a common year.
+  return new Date(Date.UTC(year + age, month - 1, day)).toISOString().slice(0, 10);
+}

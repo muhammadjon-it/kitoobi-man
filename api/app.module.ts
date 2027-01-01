@@ -6,9 +6,10 @@ import { AccessGuard } from "./common/access.guard";
 import { AnswerInterceptor, RefusalFilter } from "./common/answer";
 import { OutboxController } from "./ports/outbox.controller";
 import { PrismaModule } from "./prisma/prisma.module";
+import { ReadingModule } from "./reading/reading.module";
 
 @Module({
-  imports: [PrismaModule, AccountsModule, CatalogModule],
+  imports: [PrismaModule, AccountsModule, CatalogModule, ReadingModule],
   controllers: [OutboxController],
   providers: [
     { provide: APP_GUARD, useClass: AccessGuard },
