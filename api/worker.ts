@@ -3,6 +3,7 @@ import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
 import { ChapterFinder } from "./catalog/chapter-finder.service";
+import { PageMaker } from "./catalog/page-maker.service";
 import { boss, type Job } from "./jobs";
 import { assertProductionPorts } from "./ports/env";
 
@@ -13,6 +14,10 @@ const queue = await boss();
 await queue.work<Job["data"]>("book.findChapters", async ([job]) => {
   await app.get(ChapterFinder).find(job!.data.versionId);
 });
+await queue.work<Job["data"]>("book.preparePages", async ([job]) => {
+  await app.get(PageMaker).make(job!.data.versionId);
+});
+await app.get(PageMaker).catchUp();
 console.log("Worker is ready");
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fileStore } from "../files/file-store";
 import { setQueueForTests, type Job } from "../jobs";
 import { db, service, useApp } from "../test/app";
-import { addVersion, draftBook, upload } from "../test/catalog";
+import { addVersion, draftBook, literature, upload } from "../test/catalog";
 import { PageMaker } from "./page-maker.service";
 
 let jobs: Job[] = [];
@@ -50,7 +50,8 @@ describe("pictures of the pages", () => {
   });
 
   it("[003-AC33] prepares books that were uploaded earlier, and only what is still missing", async () => {
-    const [done, half, none] = [await draftBook({ title: "Якум" }), await draftBook({ title: "Дуюм" }), await draftBook({ title: "Сеюм" })];
+    const categoryId = String(await literature());
+    const [done, half, none] = [await draftBook({ title: "Якум", categoryId }), await draftBook({ title: "Дуюм", categoryId }), await draftBook({ title: "Сеюм", categoryId })];
     const ids = await Promise.all([done, half, none].map(async (book) => (await versionOf(book)).id));
     await service(PageMaker).make(ids[0]!);
     await service(PageMaker).make(ids[1]!);

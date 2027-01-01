@@ -2,7 +2,7 @@ import { PgBoss } from "pg-boss";
 import { databaseUrl } from "./prisma/address";
 
 /** Work that must not make a page wait (ADR-0001). The worker picks it up. */
-export type Job = { name: "book.findChapters"; data: { versionId: number } };
+export type Job = { name: "book.findChapters" | "book.preparePages"; data: { versionId: number } };
 export interface JobQueue {
   send(job: Job): Promise<void>;
 }
@@ -15,6 +15,8 @@ export function boss(): Promise<PgBoss> {
     queue.on("error", () => console.error("Job queue error"));
     await queue.start();
     await queue.createQueue("book.findChapters");
+    // A book of several hundred pages takes minutes to draw.
+    await queue.createQueue("book.preparePages", { expireInSeconds: 3 * 3600, retryLimit: 3, retryDelay: 30 });
     return queue;
   })().catch((error) => {
     started = null;

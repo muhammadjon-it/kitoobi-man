@@ -3,6 +3,7 @@ import { AppError } from "../common/errors";
 import { PrismaService } from "../prisma/prisma.service";
 import { ChapterFinder } from "./chapter-finder.service";
 import { ChaptersService } from "./chapters.service";
+import { PageMaker } from "./page-maker.service";
 import { findUpload } from "./uploads";
 
 @Injectable()
@@ -11,6 +12,7 @@ export class VersionsService {
     private readonly prisma: PrismaService,
     private readonly chapters: ChaptersService,
     private readonly finder: ChapterFinder,
+    private readonly pictures: PageMaker,
   ) {}
 
   /** Readers keep the current version until the chapters of this one are confirmed (001-AC40). */
@@ -26,6 +28,7 @@ export class VersionsService {
       return tx.bookVersion.create({ data: { bookId, n: (last._max.n ?? 0) + 1, note, ...upload } });
     });
     await this.finder.request(version.id);
+    await this.pictures.request(version.id);
     return { n: version.n };
   }
 

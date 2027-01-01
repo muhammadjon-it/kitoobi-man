@@ -69,7 +69,7 @@ export async function takePdf(body: AsyncIterable<Uint8Array>, declaredSize: num
       const pdf = await openPdf(new Uint8Array(await readFile(temporary)));
       try {
         await pdf.check();
-        cover = await pdf.image(1, COVER_WIDTH);
+        cover = (await pdf.image(1, COVER_WIDTH)).data;
         pages = pdf.pages;
       } finally {
         await pdf.close();

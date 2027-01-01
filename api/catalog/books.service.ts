@@ -6,6 +6,7 @@ import { type BookInput, checkBook } from "./book-rules";
 import { ChapterFinder } from "./chapter-finder.service";
 import { ChaptersService } from "./chapters.service";
 import { DictionariesService } from "./dictionaries.service";
+import { PageMaker } from "./page-maker.service";
 import { findUpload } from "./uploads";
 
 export type BookStatus = "draft" | "published" | "hidden";
@@ -18,6 +19,7 @@ export class BooksService {
     private readonly dictionaries: DictionariesService,
     private readonly chapters: ChaptersService,
     private readonly finder: ChapterFinder,
+    private readonly pictures: PageMaker,
   ) {}
 
   /** All books of every status, newest first, or the ones that fit. */
@@ -47,6 +49,7 @@ export class BooksService {
     );
     if (!made) throw await this.sameBook(row.dedupeKey);
     await this.finder.request(made.versionId);
+    await this.pictures.request(made.versionId);
     return { id: made.id };
   }
 
