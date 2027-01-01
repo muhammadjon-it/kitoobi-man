@@ -2,8 +2,8 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import type { Uploaded } from "@/data/answers";
-import { type ApiFailure, callApi } from "@/data/api";
+import type { FileLimit, Uploaded } from "@/data/answers";
+import { ApiFailure, callApi } from "@/data/api";
 import { setUpload, useClearedOnLeave, useUi } from "@/state/ui";
 import button from "./button.module.css";
 import { Icon } from "./icon";
@@ -16,7 +16,11 @@ export function FileUpload() {
   const upload = useUi((state) => state.upload);
   useClearedOnLeave("upload");
   const { mutate: send, variables: file, error, isPending } = useMutation<Uploaded, ApiFailure, File>({
-    mutationFn: (chosen) => callApi("/api/owner/books/file", { body: chosen }),
+    mutationFn: async (chosen) => {
+      const { maxMb } = await callApi<FileLimit>("/api/owner/books/file");
+      if (chosen.size > maxMb * 1024 * 1024) throw new ApiFailure("validation", { file: "tooLarge" }, { maxMb });
+      return callApi("/api/owner/books/file", { body: chosen });
+    },
     onMutate: () => setUpload(null),
     onSuccess: setUpload,
   });
@@ -54,7 +58,7 @@ export function FileUpload() {
           {t(`fileErrors.${reason}`, { mb: Number(error.extra.maxMb ?? 0) })}
         </p>
       )}
-      {error && !reason && file && <SendFailed onRetry={() => send(file)} />}
+      {error && !reason && file && <SendFailed code={error.code} onRetry={() => send(file)} />}
     </div>
   );
 }

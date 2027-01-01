@@ -33,6 +33,8 @@ export class AccountsService {
   }
 
   async login(input: { login: string; password: string }): Promise<{ userId: number; lang: string }> {
+    // A form sent without a password is not a guess, so it does not count (001-AC8).
+    if (!input.password) throw new AppError("auth_required");
     const attempt = await this.lockout.takeAttempt(input.login);
     const identifier = parseIdentifier(input.login);
     const user = identifier && (await this.findBy(identifier));

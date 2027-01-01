@@ -36,7 +36,7 @@ export function Requests() {
     },
   });
   const problem = error?.fields.answer && t(`errors.${error.fields.answer}`);
-  const failed = error && RETRYABLE.has(error.code) && <SendFailed onRetry={() => decide(decision!)} />;
+  const failed = error && RETRYABLE.has(error.code) && <SendFailed code={error.code} onRetry={() => decide(decision!)} />;
 
   return (
     <>

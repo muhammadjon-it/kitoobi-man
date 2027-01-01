@@ -6,7 +6,7 @@ import { type ApiFailure, callApi } from "@/data/api";
 import { changedBy, useTypedEarly } from "./typed-early";
 
 // A failure that is not about what the person typed: the input stays and they may retry.
-export const RETRYABLE = new Set(["network", "service_down", "internal"]);
+export const RETRYABLE = new Set(["network", "service_down", "internal", "auth_required", "forbidden"]);
 
 type Fields = Record<string, string>;
 
@@ -49,7 +49,8 @@ export function useApiForm<V extends Fields, T = unknown>(options: {
     clear: () => setValues(options.initial),
     error,
     fieldError: (name: keyof V & string) => error?.fields[name],
-    failed: error !== null && RETRYABLE.has(error.code),
+    // On the sign-in form itself "auth_required" means a wrong password, which the form says in its own words.
+    failed: error !== null && RETRYABLE.has(error.code) && !(error.code === "auth_required" && options.url === "/api/auth/login"),
     pending: isPending,
     field: (name: keyof V & string) => ({
       name,

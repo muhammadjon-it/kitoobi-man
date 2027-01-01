@@ -26,6 +26,8 @@ export async function claudeFindChapters(pages: string[]): Promise<FoundChapter[
       messages: [{ role: "user", content: book }],
     })
     .finalMessage();
+  // What a book costs (ADR-0008).
+  console.log("AI tokens:", message.model, message.usage.input_tokens, "in,", message.usage.output_tokens, "out");
   if (message.stop_reason !== "end_turn" || !message.parsed_output) throw new Error(`No answer: ${message.stop_reason}`);
   return message.parsed_output.chapters;
 }

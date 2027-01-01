@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { Button } from "./button";
+import { Button, ButtonLink } from "./button";
 import { Icon, type IconName } from "./icon";
 import styles from "./states.module.css";
 
@@ -40,12 +40,18 @@ export function ErrorState({ title, onRetry, page }: { title?: string; onRetry: 
   );
 }
 
-/** Under a form whose request failed: the typed values stay above. */
-export function SendFailed({ onRetry }: { onRetry: () => void }) {
+/** Under a form whose request failed: the typed values stay above. `code` tells a lost connection from an ended sign-in. */
+export function SendFailed({ code, onRetry }: { code: string | undefined; onRetry: () => void }) {
   const t = useTranslations("common");
+  const ended = code === "auth_required" || code === "forbidden";
   return (
     <div className={styles.notice} role="alert">
-      <p>{t("sendFailed")}</p>
+      <p>{t(ended ? "accessEnded" : "sendFailed")}</p>
+      {ended && (
+        <ButtonLink href="/login" target="_blank" small>
+          {t("signIn")}
+        </ButtonLink>
+      )}
       <Button look="outline" small onClick={onRetry}>
         {t("retry")}
       </Button>

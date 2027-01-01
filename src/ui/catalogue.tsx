@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { queries } from "@/data/queries";
@@ -10,7 +11,7 @@ import { BookCard } from "./book-card";
 import { Button, ButtonLink } from "./button";
 import { CatalogFilters } from "./catalog-filters";
 import styles from "./catalogue.module.css";
-import { catalogAddress, type FilterValues, NO_FILTERS } from "./filter-values";
+import { asQuery, catalogAddress, type FilterValues, NO_FILTERS, readFilters } from "./filter-values";
 import { EmptyState, ErrorState } from "./states";
 
 /** The list with its search. The address keeps the choice, so it survives "back" and can be shared. */
@@ -20,6 +21,17 @@ export function Catalogue({ initial }: { initial: FilterValues }) {
   const [filters, setFilters] = useState(initial);
   // The question follows the typing after a short pause.
   const [asked, setAsked] = useState(initial);
+  // The address can also change from outside, for example with the link in the menu; then the list follows it.
+  const address = useSearchParams().toString();
+  const [seen, setSeen] = useState(address);
+  if (address !== seen) {
+    setSeen(address);
+    if (address !== asQuery(asked)) {
+      const wanted = readFilters(Object.fromEntries(new URLSearchParams(address)));
+      setFilters(wanted);
+      setAsked(wanted);
+    }
+  }
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { data: dictionaries } = useSuspenseQuery(queries.dictionaries);
   const { data: found, refetch } = useQuery({ ...queries.books(asked), placeholderData: keepPreviousData });

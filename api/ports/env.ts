@@ -14,4 +14,6 @@ export function assertProductionPorts(env: Env = process.env): void {
   if (onDevelopersComputer(env)) return;
   const standIns = PORT_SETTINGS.filter((setting) => provider(setting, env) === "outbox");
   if (standIns.length > 0) throw new Error(`Set a real service in ${standIns.join(", ")}: the local stand-in is not allowed in production.`);
+  if (env.AI_PROVIDER === "off") throw new Error("Remove AI_PROVIDER=off: it is for tests and finds no chapters.");
+  if (!env.SITE_URL) throw new Error("Set SITE_URL: the links in letters begin with it.");
 }

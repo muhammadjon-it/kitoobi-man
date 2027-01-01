@@ -18,6 +18,7 @@ export type BookPage = Answer<CatalogueController["page"]>;
 export type OwnerBooks = Answer<OwnerBooksController["list"]>;
 export type OwnerBook = Answer<OwnerBooksController["one"]>;
 export type Chapters = Answer<OwnerBooksController["readChapters"]>;
+export type FileLimit = Answer<OwnerBooksController["fileLimit"]>;
 export type Uploaded = Answer<OwnerBooksController["upload"]>;
 export type Admins = Answer<AdminsController["list"]>;
 export type Requests = Answer<AdminsController["waiting"]>;

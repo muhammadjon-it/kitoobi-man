@@ -127,7 +127,7 @@ export function ChapterEditor({ bookId }: { bookId: string }) {
         {t("confirmChapters")}
       </label>
       {notice && <p role="status">{notice}</p>}
-      {error && RETRYABLE.has(error.code) && <SendFailed onRetry={() => send(action!)} />}
+      {error && RETRYABLE.has(error.code) && <SendFailed code={error.code} onRetry={() => send(action!)} />}
     </section>
   );
 }

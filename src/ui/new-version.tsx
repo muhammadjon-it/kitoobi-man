@@ -27,7 +27,7 @@ export function NewVersion({ bookId }: { bookId: string }) {
         </p>
       )}
       <TextareaField label={t("note")} error={note ? t(`noteErrors.${note}`) : undefined} {...form.field("note")} />
-      {form.failed && <SendFailed onRetry={form.retry} />}
+      {form.failed && <SendFailed code={form.error?.code} onRetry={form.retry} />}
       <Button type="submit" look="outline" disabled={form.pending} style={{ alignSelf: "start" }}>
         {t("addVersion")}
       </Button>

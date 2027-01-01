@@ -42,7 +42,7 @@ export function Admins() {
   const answer = (
     <>
       {message && <p role="status">{message}</p>}
-      {error && !message && <SendFailed onRetry={() => change(last!)} />}
+      {error && !message && <SendFailed code={error.code} onRetry={() => change(last!)} />}
     </>
   );
 

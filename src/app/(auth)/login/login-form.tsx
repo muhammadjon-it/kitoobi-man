@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { withNext } from "@/shared/safe-next";
 import { Button, ButtonLink } from "@/ui/button";
 import { Field } from "@/ui/field";
 import { PasswordField } from "@/ui/password-field";
@@ -35,15 +36,15 @@ export function LoginForm({ next }: { next: string }) {
             {t("locked", { time: until.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dushanbe" }) })}
           </p>
         )}
-        {form.failed && <SendFailed onRetry={form.retry} />}
+        {form.failed && <SendFailed code={form.error?.code} onRetry={form.retry} />}
         <Button type="submit" disabled={form.pending}>
           {t("signIn")}
         </Button>
-        <ButtonLink href="/register" look="outline">
+        <ButtonLink href={withNext("/register", next)} look="outline">
           {t("noAccount")}
         </ButtonLink>
         <p>
-          <Link href="/recover" data-link>
+          <Link href={withNext("/recover", next)} data-link>
             {t("forgot")}
           </Link>
         </p>

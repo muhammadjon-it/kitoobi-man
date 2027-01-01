@@ -7,6 +7,7 @@
   "retry": "Try again",
   "loadFailed": "The page did not load",
   "sendFailed": "Not sent. Check the connection or the service and try again.",
+  "accessEnded": "Your sign-in has ended or this page is no longer open to you. Sign in again in a new window, then try again here.",
   "notFound": "Page not found",
   "toCatalog": "To the catalogue",
   "signIn": "Sign in",

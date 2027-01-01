@@ -66,6 +66,8 @@ export class RecoveryService {
     const user = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.recoveryRequest.updateMany({ where: { id, usedAt: null, expiresAt: { gt: now() } }, data: { usedAt: now() } });
       if (count === 0) throw wrong();
+      // Another link that was sent earlier must not change the password again.
+      await tx.recoveryRequest.updateMany({ where: { userId, usedAt: null }, data: { usedAt: now() } });
       await tx.session.deleteMany({ where: { userId } });
       return tx.user.update({ where: { id: userId }, data: { passwordHash } });
     });

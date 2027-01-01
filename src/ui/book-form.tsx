@@ -101,7 +101,7 @@ export function BookForm(props: {
           <Link href={`/owner/books/${exists}`} style={{ color: "var(--blue)", fontWeight: 600 }}>{t("addVersionInstead")}</Link>
         </p>
       )}
-      {form.failed && <SendFailed onRetry={form.retry} />}
+      {form.failed && <SendFailed code={form.error?.code} onRetry={form.retry} />}
       <Button type="submit" look={props.look} disabled={form.pending} style={{ alignSelf: "start" }}>
         {props.submitLabel}
       </Button>

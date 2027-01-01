@@ -73,7 +73,7 @@ function checkChapters(input: unknown, pages: number): Chapter[] {
   const list = input.map((item, index) => {
     const { title, startPage } = (item ?? {}) as Record<string, unknown>;
     const clean = typeof title === "string" ? title.trim().replace(/\s+/g, " ") : "";
-    const page = Number(startPage);
+    const page = typeof startPage === "number" ? startPage : NaN;
     if (!clean || clean.length > 200) fields[index] = "title";
     else if (!Number.isInteger(page) || page < 1 || page > pages) fields[index] = "page";
     return { title: clean, startPage: page };

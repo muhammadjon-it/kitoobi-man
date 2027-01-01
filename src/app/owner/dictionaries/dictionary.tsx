@@ -32,7 +32,7 @@ function EntryForm({ kind, entry, onDone }: { kind: Kind; entry?: Entry; onDone?
       {field("nameTg")}
       {field("nameRu")}
       {field("nameEn")}
-      {form.failed && <SendFailed onRetry={form.retry} />}
+      {form.failed && <SendFailed code={form.error?.code} onRetry={form.retry} />}
       <div className={styles.actions}>
         <Button type="submit" disabled={form.pending}>
           {t(entry ? "save" : "add")}

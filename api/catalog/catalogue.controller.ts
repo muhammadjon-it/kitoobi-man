@@ -1,5 +1,6 @@
-import { Controller, Get, Param, Query, Res } from "@nestjs/common";
+import { Controller, Get, Headers, Param, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
+import { createHash } from "node:crypto";
 import type { SessionUser } from "@/shared/roles";
 import { AppError } from "../common/errors";
 import { Me } from "../common/request";
@@ -45,11 +46,14 @@ export class CatalogueController {
 
   /** The cover of a published book is for everyone; a draft or hidden book only for the owner (001-AC51). */
   @Get("books/:id/cover")
-  async cover(@Me() viewer: SessionUser | null, @Param("id") id: string, @Res() response: Response) {
+  async cover(@Me() viewer: SessionUser | null, @Param("id") id: string, @Headers("if-none-match") known: string | undefined, @Res() response: Response) {
     await this.access.requireKnown(viewer, Number(id));
     const book = await this.books.find(Number(id));
     if (!book) throw new AppError("not_found");
-    const picture = await fileStore().readAll(book.coverKey);
-    response.set({ "content-type": "image/webp", "cache-control": "private, max-age=300" }).send(picture);
+    // Each version has its own cover, so a browser may keep one but asks whether it is still the same (001-AC40).
+    const etag = `"${createHash("sha256").update(book.coverKey).digest("base64url")}"`;
+    response.set({ "cache-control": "private, no-cache", etag });
+    if (known === etag) return void response.status(304).end();
+    response.set("content-type", "image/webp").send(await fileStore().readAll(book.coverKey));
   }
 }

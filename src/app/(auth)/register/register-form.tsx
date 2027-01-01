@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { withNext } from "@/shared/safe-next";
 import { Button, ButtonLink } from "@/ui/button";
 import { Field, SelectField } from "@/ui/field";
 import { PasswordField } from "@/ui/password-field";
@@ -11,7 +12,7 @@ import { SendFailed } from "@/ui/states";
 import { useApiForm } from "@/ui/use-api-form";
 import fields from "@/ui/field.module.css";
 
-export function RegisterForm() {
+export function RegisterForm({ next }: { next: string }) {
   const t = useTranslations("auth");
   const locale = useLocale();
   const router = useRouter();
@@ -22,7 +23,7 @@ export function RegisterForm() {
     secret: ["password"],
     onSuccess: (data) => {
       if (data.underAge) setUnderAge(true);
-      else router.push("/");
+      else router.push(next);
       // Reads the page again in the chosen language.
       router.refresh();
     },
@@ -37,7 +38,7 @@ export function RegisterForm() {
       <>
         <h1>{t("underAgeTitle")}</h1>
         <p>{t("underAge")}</p>
-        <ButtonLink href="/catalog">{t("continue")}</ButtonLink>
+        <ButtonLink href={next === "/" ? "/catalog" : next}>{t("continue")}</ButtonLink>
       </>
     );
   }
@@ -54,11 +55,11 @@ export function RegisterForm() {
         <Field label={t("login")} autoComplete="username" error={problem("login")} {...form.field("login")} />
         {form.fieldError("login") === "taken" && (
           <p>
-            <Link href="/login" data-link>
+            <Link href={withNext("/login", next)} data-link>
               {t("signIn")}
             </Link>
             {" · "}
-            <Link href="/recover" data-link>
+            <Link href={withNext("/recover", next)} data-link>
               {t("recover")}
             </Link>
           </p>
@@ -69,13 +70,13 @@ export function RegisterForm() {
           <option value="ru">Русский</option>
           <option value="en">English</option>
         </SelectField>
-        {form.failed && <SendFailed onRetry={form.retry} />}
+        {form.failed && <SendFailed code={form.error?.code} onRetry={form.retry} />}
         <Button type="submit" disabled={form.pending}>
           {t("create")}
         </Button>
         <p style={{ textAlign: "center" }}>
           {t("haveAccount")}{" "}
-          <Link href="/login" data-link>
+          <Link href={withNext("/login", next)} data-link>
             {t("enter")}
           </Link>
         </p>

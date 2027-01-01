@@ -2,7 +2,7 @@ import { Controller, Get, Param, Patch, Post, Put, Req } from "@nestjs/common";
 import { Needs } from "../common/access.guard";
 import { AppError } from "../common/errors";
 import { JsonBody, type SiteRequest, text } from "../common/request";
-import { takePdf } from "../pdf/intake";
+import { maxPdfMb, takePdf } from "../pdf/intake";
 import { bookInput } from "./book-rules";
 import { BooksService } from "./books.service";
 import { ChapterFinder } from "./chapter-finder.service";
@@ -29,6 +29,12 @@ export class OwnerBooksController {
   @Post()
   create(@JsonBody() body: Body) {
     return this.books.create({ ...bookInput(body), uploadId: text(body.uploadId) });
+  }
+
+  /** Asked before a file is sent: a browser cannot hear a refusal while it is still sending (001-AC33). */
+  @Get("file")
+  fileLimit() {
+    return { maxMb: maxPdfMb() };
   }
 
   /** The body is the PDF itself, so it goes to the disk as it comes and is never held whole. */

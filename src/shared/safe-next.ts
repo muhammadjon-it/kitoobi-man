@@ -7,3 +7,6 @@ export function safeNext(next: unknown): string {
   if (url?.origin !== own || url.pathname.startsWith("//")) return "/";
   return `${url.pathname}${url.search}${url.hash}`;
 }
+
+/** One page of the account leads to another without losing where the person came from (001-AC5). */
+export const withNext = (page: "/login" | "/register" | "/recover", next: string): string => (next === "/" ? page : `${page}?next=${encodeURIComponent(next)}`);

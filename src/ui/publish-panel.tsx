@@ -43,7 +43,7 @@ export function PublishPanel({ book, data, chapters, versions }: Props) {
           ))}
         </ul>
       )}
-      {error && RETRYABLE.has(error.code) && <SendFailed onRetry={() => mutate()} />}
+      {error && RETRYABLE.has(error.code) && <SendFailed code={error.code} onRetry={() => mutate()} />}
       <div className={`${styles.two} ${styles.desk}`}>
         <div className={`${styles.stack} ${styles.wide}`}>{data}</div>
         <div className={styles.stack}>

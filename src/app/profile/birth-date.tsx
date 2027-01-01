@@ -23,7 +23,7 @@ function AskForm() {
       <Field label={t("rightDate")} type="date" error={problem("birthDate")} {...form.field("birthDate")} />
       <TextareaField label={t("reason")} maxLength={500} error={problem("reason")} {...form.field("reason")} />
       {form.error?.code === "conflict" && <p role="alert">{t("alreadyAsked")}</p>}
-      {form.failed && <SendFailed onRetry={form.retry} />}
+      {form.failed && <SendFailed code={form.error?.code} onRetry={form.retry} />}
       <Button type="submit" disabled={form.pending} style={{ justifySelf: "start" }}>
         {t("send")}
       </Button>
@@ -45,7 +45,7 @@ export function BirthDate({ request }: Pick<Me, "request">) {
     return (
       <>
         <p role="status">{t("approved", { date: showDate(request.newDate) })}</p>
-        {apply.error && apply.error.code !== "conflict" && <SendFailed onRetry={() => apply.mutate()} />}
+        {apply.error && apply.error.code !== "conflict" && <SendFailed code={apply.error.code} onRetry={() => apply.mutate()} />}
         <Button onClick={() => apply.mutate()} style={{ alignSelf: "start" }}>
           {t("setDate")}
         </Button>
