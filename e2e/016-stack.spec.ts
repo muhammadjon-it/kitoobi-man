@@ -31,7 +31,7 @@ test("[016-AC4] keeps a file over 10 MB whole", async ({ page }) => {
   await signedIn(page, "owner");
   const book = makePdf(["One", "Two", "Three"], { padMb: 12 });
   await page.goto("/owner/books/new");
-  const answer = page.waitForResponse("**/api/owner/books/file");
+  const answer = page.waitForResponse((response) => response.url().endsWith("/api/owner/books/file") && response.request().method() === "POST");
   await page.getByLabel("PDF file").setInputFiles({ name: "big.pdf", mimeType: "application/pdf", buffer: book });
   await expect(page.getByText("File uploaded: 3 pages")).toBeVisible();
   const { uploadId } = (await (await answer).json()).data;
