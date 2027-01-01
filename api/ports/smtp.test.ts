@@ -44,8 +44,14 @@ describe("letters through a mail server", () => {
     expect(server.letters.map(({ to }) => to)).toEqual(["ali@example.com"]);
   });
 
+  it("[001-AC64] [001-AC66] goes on for everyone when an address is written wrongly", async () => {
+    await mailService().send("ali@mail..tj", "Парол", "…");
+    await mailService().send("ali@example.com", "Парол", "…");
+    expect(server.letters.map(({ to }) => to)).toEqual(["ali@example.com"]);
+  });
+
   it("[001-AC66] tells a bad address from a mail company that refuses us", async () => {
-    for (const answer of ["550 no such user here", "553 5.1.3 bad address", "552 5.2.2 mailbox full"]) {
+    for (const answer of ["550 no such user here", "553 5.1.3 bad address", "552 5.2.2 mailbox full, over quota", "450 4.1.2 domain not found", "556 5.1.10 takes no mail"]) {
       server.refuse.with = answer;
       await expect(mailService().send("ali@example.com", "Парол", "…"), answer).resolves.toBeUndefined();
     }
