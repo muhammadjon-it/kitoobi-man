@@ -12,6 +12,7 @@ import { GoTo } from "./go-to";
 import { PagePicture, pagePicture } from "./page-picture";
 import { chapterAt, nextPage, previousPage, viewAt } from "./pager";
 import styles from "./reader.module.css";
+import { useReloadWhenClosed } from "./use-closed";
 import { usePlace } from "./use-place";
 import { useTurning } from "./use-turning";
 import { useTwoPages } from "./use-two-pages";
@@ -22,11 +23,12 @@ const AHEAD = 4;
 /** Opens the book anew each time it is shown: the place may have moved on another device (003-AC20). */
 export function Reader({ id, title }: { id: string; title: string }) {
   const t = useTranslations("reader");
-  const { data, isError, refetch } = useQuery({ ...queries.reading(id), gcTime: 0, staleTime: Infinity });
+  const { data, error, refetch } = useQuery({ ...queries.reading(id), gcTime: 0, staleTime: Infinity });
+  const closed = useReloadWhenClosed(error);
   if (data) return <OpenBook reading={data} />;
   return (
     <Frame id={id} title={title}>
-      <div className={styles.wait}>{isError ? <ErrorState title={t("bookFailed")} onRetry={() => void refetch()} /> : <p role="status">{t("loading")}</p>}</div>
+      <div className={styles.wait}>{error && !closed ? <ErrorState title={t("bookFailed")} onRetry={() => void refetch()} /> : <p role="status">{t("loading")}</p>}</div>
     </Frame>
   );
 }
@@ -61,11 +63,17 @@ function OpenBook({ reading: { book, version, pages, chapters, place } }: { read
 
   const view = viewAt(page, pages, two);
   const shown = view.page === view.through ? [view.page] : [view.page, view.through];
-  const chapter = chapterAt(chapters, view.through);
-  const back = () => setPage(previousPage(view));
+  const chapter = chapterAt(chapters, page);
+  const back = () => setPage(previousPage(view, pages, two));
+  /** The arrow keys turn pages again right after a page or chapter was chosen. */
+  const goTo = (n: number) => {
+    setPage(n);
+    stage.current?.focus({ preventScroll: true });
+  };
   const forward = () => setPage(nextPage(view, pages));
   const turning = useTurning({ back, forward, zoomed: zoom > 0, stage });
-  usePlace(book.id, version, view);
+  // The page the person came to, not the left one beside it: opening the book on a wider screen must not move the place.
+  usePlace(book.id, version, { page, through: view.through });
 
   useEffect(() => {
     stage.current?.scrollTo(0, 0);
@@ -99,7 +107,7 @@ function OpenBook({ reading: { book, version, pages, chapters, place } }: { read
           </button>
         </div>
       )}
-      <div className={styles.desk}>
+      <div className={zoom > 0 ? `${styles.desk} ${styles.large}` : styles.desk}>
         <button type="button" className={styles.turn} aria-label={t("previous")} disabled={view.page === 1} onClick={back}>
           <Icon name="back" size={24} />
         </button>
@@ -108,6 +116,7 @@ function OpenBook({ reading: { book, version, pages, chapters, place } }: { read
           className={zoom > 0 ? `${styles.stage} ${styles.zoomed}` : styles.stage}
           style={{ "--columns": two ? 2 : 1, "--zoom": ZOOMS[zoom] } as CSSProperties}
           onContextMenu={(event) => event.preventDefault()}
+          tabIndex={-1}
           data-stage
           {...turning}
         >
@@ -128,7 +137,7 @@ function OpenBook({ reading: { book, version, pages, chapters, place } }: { read
         <div className={styles.bar} aria-hidden="true">
           <i style={{ width: `${(view.through / pages) * 100}%` }} />
         </div>
-        <GoTo pages={pages} chapters={chapters} chapter={chapter} onGo={setPage} />
+        <GoTo pages={pages} chapters={chapters} chapter={chapter} onGo={goTo} />
       </footer>
     </Frame>
   );

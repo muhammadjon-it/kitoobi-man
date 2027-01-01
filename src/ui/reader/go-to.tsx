@@ -16,6 +16,20 @@ export function GoTo({ pages, chapters, chapter, onGo }: Props) {
   const [wrong, setWrong] = useState(false);
   const message = useId();
 
+  const options = chapters.map(({ title, startPage }, index) => (
+    <option key={index} value={index}>
+      {title} ({startPage})
+    </option>
+  ));
+  // What is shown is not a choice, so the open chapter can be chosen too. It stands after that chapter: the keys go on from here.
+  options.splice(
+    chapter + 1,
+    0,
+    <option key="shown" value="" hidden>
+      {chapters[chapter]?.title ?? t("chooseChapter")}
+    </option>,
+  );
+
   return (
     <div className={styles.goTo}>
       <form
@@ -50,13 +64,8 @@ export function GoTo({ pages, chapters, chapter, onGo }: Props) {
       {chapters.length > 0 && (
         <label>
           <span>{t("chapter")}</span>
-          <select value={chapter} onChange={({ target }) => onGo(chapters[Number(target.value)]!.startPage)}>
-            {chapter < 0 && <option value={-1}>{t("chooseChapter")}</option>}
-            {chapters.map(({ title, startPage }, index) => (
-              <option key={index} value={index}>
-                {title} ({startPage})
-              </option>
-            ))}
+          <select value="" onChange={({ target }) => onGo(chapters[Number(target.value)]!.startPage)}>
+            {options}
           </select>
         </label>
       )}

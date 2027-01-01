@@ -37,6 +37,8 @@ test("[017-AC1] shows every section of the design in its order", async ({ page }
     await picture.scrollIntoViewIfNeeded();
     await expect.poll(() => picture.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   }
+  // Going to a cover beyond the edge must not move the page sideways under the title.
+  for (const title of ["Китоби худро", "Китоби аввалатонро"]) expect((await page.getByRole("heading", { name: title }).boundingBox())!.x).toBeGreaterThan(0);
 });
 
 test("[017-AC2] names readers only under sample covers and says it is an example", async ({ page }) => {
@@ -144,7 +146,8 @@ test("[017-AC8] says that the market and the clubs open soon", async ({ page }) 
 
 test("[017-AC9] marks every section whose function does not work yet", async ({ page }) => {
   await openMain(page);
-  for (const name of ["Go on from the same page", "Ask the AI teacher right now", "When is a book finished?", "6 out of 10 is enough", "Why does the prince think", "Parents are in the picture", "Reading is free"]) {
+  await expect(part(page, "Go on from the same page").getByText("Coming soon", { exact: true })).toHaveCount(0);
+  for (const name of ["Ask the AI teacher right now", "When is a book finished?", "6 out of 10 is enough", "Why does the prince think", "Parents are in the picture", "Reading is free"]) {
     await expect(part(page, name).getByText("Coming soon", { exact: true })).toBeVisible();
   }
 });

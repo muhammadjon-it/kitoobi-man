@@ -1,4 +1,5 @@
 // Shared set-up for tests about books: an owner, a category and an uploaded book.
+import sharp from "sharp";
 import { SESSION_COOKIE } from "../common/cookies";
 import { takePdf } from "../pdf/intake";
 import { makePdf } from "./make-pdf";
@@ -14,8 +15,12 @@ export async function ownerCookie(): Promise<string> {
   return `${SESSION_COOKIE}=${await createSession(userId)}`;
 }
 
+/** How red a page is, 0 to 255: each page of a test book is a little redder than the one before. */
+export const redOf = async (picture: Buffer): Promise<number> => Math.round((await sharp(picture).stats()).channels[0]!.mean);
+
 export async function upload(pages = 4): Promise<string> {
-  const data = makePdf(Array.from({ length: pages }, (_, i) => `Page ${i + 1}`));
+  const names = Array.from({ length: pages }, (_, i) => `Page ${i + 1}`);
+  const data = makePdf(names, { paint: names.map((_, i) => `${(i + 1) / pages} 1 1`) });
   return (await takePdf(new Blob([new Uint8Array(data)]).stream(), data.length)).id;
 }
 

@@ -1,5 +1,5 @@
 // Tiny generated PDFs for tests. Any Unicode text works: each letter gets its own code and a ToUnicode map.
-export function makePdf(pages: string[], options: { padMb?: number; paint?: string } = {}): Buffer {
+export function makePdf(pages: string[], options: { padMb?: number; paint?: string | string[] } = {}): Buffer {
   const letters = [...new Set(pages.join("").replace(/\n/g, ""))];
   if (letters.length > 220) throw new Error("Too many different letters for a fixture");
   const code = new Map(letters.map((letter, index) => [letter, (index + 33).toString(16).padStart(2, "0")]));
@@ -26,8 +26,9 @@ export function makePdf(pages: string[], options: { padMb?: number; paint?: stri
   pages.forEach((text, index) => {
     const lines = text.split("\n").map((line, row) => `BT /F1 14 Tf 40 ${780 - row * 22} Td <${[...line].map((letter) => code.get(letter)).join("")}> Tj ET`);
     add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents ${6 + index * 2} 0 R >>`);
-    // `paint` fills the first page, so its cover has a colour: "0.8 0.1 0.1".
-    const paint = options.paint && index === 0 ? [`${options.paint} rg 0 0 595 842 re f 0 g`] : [];
+    // `paint` fills the first page, so its cover has a colour: "0.8 0.1 0.1". A list fills page after page.
+    const colour = [options.paint].flat()[index];
+    const paint = colour ? [`${colour} rg 0 0 595 842 re f 0 g`] : [];
     add(stream([...paint, ...lines].join("\n")));
   });
   if (options.padMb) add(stream(Buffer.alloc(options.padMb * 1024 * 1024, 0x20)));

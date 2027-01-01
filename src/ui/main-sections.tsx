@@ -12,10 +12,7 @@ export function PlaceSection() {
   return (
     <section className={`${styles.section} ${styles.blue}`} aria-labelledby="place">
       <div className={styles.in}>
-        <div>
-          <Soon />
-          <h2 id="place">{t("placeTitle")}</h2>
-        </div>
+        <h2 id="place">{t("placeTitle")}</h2>
         <p className={styles.lead}>{t("placeLead")}</p>
         <div className={styles.window}>
           <img src="/main/home.webp" alt={t("placePicture")} width={1200} height={831} loading="lazy" />

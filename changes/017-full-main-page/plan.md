@@ -28,10 +28,10 @@ The main page of 014 already has the header, the search, the shelf, the classes 
 - Modify: `src/ui/main-page.tsx`, `src/ui/main-page.module.css`, `src/ui/main-header.tsx`, `src/ui/grade-picker.tsx`, `src/ui/icon.tsx`, `src/app/page.tsx`, `src/i18n/messages/*/main.json`, `api/catalog/catalogue.service.ts`, `api/catalog/catalogue.controller.ts`, `e2e/014-main.spec.ts` (the tests of what this change replaces).
 
 ## Tasks
-- [ ] T1 — The shelf with the readers of the example, the five sample books of class 1, the links and pages of the market and the clubs · AC: 017-AC2, 017-AC3, 017-AC8 · files: src/ui/main-page.tsx, src/ui/grade-picker.tsx, src/ui/main-header.tsx, src/app/market, src/app/clubs, api/catalog
-- [ ] T2 — The sections that only show: the reading place, when a book is read, the club, the parents, the price, the questions · AC: 017-AC1, 017-AC7, 017-AC9 · files: src/ui/main-sections.tsx, src/ui/soon.tsx, public/main, src/i18n/messages
-- [ ] T3 — The sections to try: the test squares, the ages, the question to AI · AC: 017-AC4, 017-AC5, 017-AC6 · files: src/ui/main-tries.tsx, src/i18n/messages
-- [ ] T4 — Compared with the design side by side on a computer and a phone, three languages, 360 px, all suites · AC: 017-AC1, 017-AC10 · files: src/ui, e2e/017-main.spec.ts, e2e/014-main.spec.ts
+- [x] T1 — The shelf with the readers of the example, the five sample books of class 1, the links and pages of the market and the clubs · AC: 017-AC2, 017-AC3, 017-AC8 · files: src/ui/main-page.tsx, src/ui/grade-picker.tsx, src/ui/main-header.tsx, src/app/market, src/app/clubs, api/catalog
+- [x] T2 — The sections that only show: the reading place, when a book is read, the club, the parents, the price, the questions · AC: 017-AC1, 017-AC7, 017-AC9 · files: src/ui/main-sections.tsx, src/ui/soon.tsx, public/main, src/i18n/messages
+- [x] T3 — The sections to try: the test squares, the ages, the question to AI · AC: 017-AC4, 017-AC5, 017-AC6 · files: src/ui/main-tries.tsx, src/i18n/messages
+- [x] T4 — Compared with the design side by side on a computer and a phone, three languages, 360 px, all suites · AC: 017-AC1, 017-AC10 · files: src/ui, e2e/017-main.spec.ts, e2e/014-main.spec.ts
 
 ## Coverage matrix
 | AC | Task | Proven by |

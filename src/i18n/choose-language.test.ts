@@ -22,6 +22,16 @@ describe("language", () => {
     expect(chooseLanguage({ cookie: "xx", acceptLanguage: "ru" })).toBe("ru");
   });
 
+  it("[003-AC91] has no English message left among the Tajik and Russian ones", () => {
+    for (const file of readdirSync(path.join(messages, "tg"))) {
+      const read = (language: string) => JSON.parse(readFileSync(path.join(messages, language, file), "utf8")) as Record<string, unknown>;
+      for (const language of ["tg", "ru"]) {
+        const latin = Object.entries(read(language)).filter(([, text]) => typeof text === "string" && /[a-z]{3}/i.test(text.replace(/\{[^}]*\}|E-mail|PDF/g, "")) && !/[а-яёӣӯқғҳҷ]/i.test(text));
+        expect(latin, `${language}/${file}`).toEqual([]);
+      }
+    }
+  });
+
   it("[001-AC52] has every message in Tajik, Russian and English", () => {
     const files = readdirSync(path.join(messages, "tg")).sort();
     expect(files.length).toBeGreaterThan(0);

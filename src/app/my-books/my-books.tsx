@@ -22,14 +22,16 @@ export function MyBooks() {
   const { books } = useSuspenseQuery({ ...queries.myBooks, staleTime: 0 }).data;
   const name = useMe()?.firstName ?? "";
   const current = books.filter((book) => !book.finished && !book.closed).length;
+  const allRead = books.length > 0 && books.every((book) => book.finished);
   const others = books.slice(2);
 
   return (
     <>
       <section className={styles.head} style={{ background: books[0]?.colour ?? PLAIN }}>
         <div className={styles.hello}>
-          <h1>{t("myBooks")}</h1>
-          {books.length > 0 && <p>{current > 0 ? t("hello", { name, count: current }) : t("helloDone", { name })}</p>}
+          <h1>{common("myBooks")}</h1>
+          {current > 0 && <p>{t("hello", { name, count: current })}</p>}
+          {allRead && <p>{t("helloDone", { name })}</p>}
         </div>
         {books.length > 0 && (
           <ol className={styles.last}>
