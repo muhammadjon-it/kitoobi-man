@@ -13,9 +13,12 @@ export function useTurning({ back, forward, zoomed, stage }: Turn) {
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (event.target instanceof Element && event.target.closest("input, select, textarea")) return;
+    if (event.target instanceof Element && event.target.closest("input, textarea")) return;
     if (event.key === "ArrowLeft") back();
     else if (event.key === "ArrowRight") forward();
+    else return;
+    // The browser would also scroll the page or choose another chapter.
+    event.preventDefault();
   });
   useEffect(() => {
     const listener = (event: KeyboardEvent) => onKey(event);
