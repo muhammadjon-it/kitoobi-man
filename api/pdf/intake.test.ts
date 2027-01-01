@@ -34,6 +34,13 @@ describe("PDF intake", () => {
     expect(cover).toMatchObject({ format: "webp", width: 480 });
   });
 
+  it("[001-AC33] [003-AC33] draws the pages of a scanned book, not white sheets", async () => {
+    const data = makePdf(["Scan"], { scan: true });
+    const upload = await takePdf(stream(data), data.length);
+    const { channels } = await sharp(await read(`${upload.id}.webp`)).stats();
+    expect(Math.max(...channels.slice(0, 3).map(({ mean }) => mean))).toBeLessThan(20);
+  });
+
   it("[001-AC33] takes a 60 MB file", async () => {
     const data = makePdf(["Big"], { padMb: 60 });
     expect((await takePdf(stream(data), data.length)).pages).toBe(1);

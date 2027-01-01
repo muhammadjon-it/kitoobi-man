@@ -1,5 +1,5 @@
 // Tiny generated PDFs for tests. Any Unicode text works: each letter gets its own code and a ToUnicode map.
-export function makePdf(pages: string[], options: { padMb?: number; paint?: string | string[] } = {}): Buffer {
+export function makePdf(pages: string[], options: { padMb?: number; paint?: string | string[]; scan?: boolean } = {}): Buffer {
   const letters = [...new Set(pages.join("").replace(/\n/g, ""))];
   if (letters.length > 220) throw new Error("Too many different letters for a fixture");
   const code = new Map(letters.map((letter, index) => [letter, (index + 33).toString(16).padStart(2, "0")]));
@@ -31,6 +31,17 @@ export function makePdf(pages: string[], options: { padMb?: number; paint?: stri
     const paint = colour ? [`${colour} rg 0 0 595 842 re f 0 g`] : [];
     add(stream([...paint, ...lines].join("\n")));
   });
+  if (options.scan) {
+    // A scanned page is one JBIG2 picture. This one has no marks, only the "page is black" bit.
+    const black = Buffer.from("0000000030000100000013" + "0000000800000008" + "0000000000000000" + "040000", "hex");
+    const picture = "<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /BitsPerComponent 1 /ColorSpace /DeviceGray /Filter /JBIG2Decode";
+    add(Buffer.concat([Buffer.from(`${picture} /Length ${black.length} >>\nstream\n`), black, Buffer.from("\nendstream")]));
+    const scan = objects.length;
+    pages.forEach((_, index) => {
+      objects[4 + index * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /S ${scan} 0 R >> >> /Contents ${6 + index * 2} 0 R >>`;
+      objects[5 + index * 2] = stream("q 595 0 0 842 0 0 cm /S Do Q");
+    });
+  }
   if (options.padMb) add(stream(Buffer.alloc(options.padMb * 1024 * 1024, 0x20)));
 
   const parts: Buffer[] = [Buffer.from("%PDF-1.7\n")];
