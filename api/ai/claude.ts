@@ -15,7 +15,7 @@ export async function claudeFindChapters(pages: string[]): Promise<FoundChapter[
   // Streamed, because a whole book is a long request.
   const message = await new Anthropic().beta.messages
     .stream({
-      model: "claude-opus-5-6",
+      model: process.env.AI_MODEL || "claude-opus-5-6",
       max_tokens: 16000,
       thinking: { type: "adaptive" },
       output_config: { effort: "medium", format: betaZodOutputFormat(Answer) },

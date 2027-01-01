@@ -15,6 +15,7 @@ Nothing here is needed on the developer's computer; every value has a local defa
 | `AI_PROVIDER` | `claude` asks Claude for chapters; `off` finds nothing (tests) | `claude` |
 | `ANTHROPIC_API_KEY` | Access to Claude; `ant auth login` also works on your own computer. Without either, chapters are typed by hand | none |
 | `AI_MODEL` | Claude model | `claude-opus-5-6` |
-| `SMS_PROVIDER`, `MAIL_PROVIDER` | `outbox` writes messages to `.data/outbox` (not allowed in production) | `outbox` |
+| `SMS_PROVIDER`, `MAIL_PROVIDER` | `outbox` writes messages to `.data/outbox` (only with `NODE_ENV` `development` or `test`) | `outbox` |
+| `NODE_ENV` | `npm run dev` sets `development`. Anything else, also nothing, counts as production: the backend and the worker do not start with a stand-in | none |
 
 Secrets are set in the environment of the server only, never in a file of the repository.

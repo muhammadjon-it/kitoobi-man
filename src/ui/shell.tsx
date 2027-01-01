@@ -14,6 +14,7 @@ import { Icon, type IconName } from "./icon";
 import { LanguageSwitch } from "./language-switch";
 import { LogoMark } from "./logo";
 import styles from "./shell.module.css";
+import { SignInLink } from "./sign-in-link";
 
 /** `also` is the beginning of other addresses that belong to the same section. */
 type NavItem = { href: string; also?: string; label: string; icon: IconName };
@@ -89,9 +90,7 @@ export function Shell({ children, colour }: { children: ReactNode; colour?: stri
           </div>
         ) : (
           <div className={styles.guest}>
-            <ButtonLink href="/login" small>
-              {t("signIn")}
-            </ButtonLink>
+            <SignInLink small>{t("signIn")}</SignInLink>
             <ButtonLink href="/register" look="outline" small>
               {t("signUp")}
             </ButtonLink>

@@ -37,6 +37,8 @@ export class ChapterFinder {
     if (found.length === 0) return this.setState(versionId, "nothing");
 
     await this.prisma.$transaction(async (tx) => {
+      // An empty list, saved before the retry, is not chapters and must not hide the found ones.
+      await tx.chapterSet.deleteMany({ where: { versionId, chapters: { none: {} } } });
       if ((await tx.chapterSet.count({ where: { versionId } })) === 0) {
         await tx.chapterSet.create({ data: { versionId, status: "draft", chapters: { create: found.map((chapter, i) => ({ n: i + 1, ...chapter })) } } });
       }

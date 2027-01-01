@@ -36,6 +36,13 @@ export function useApiForm<V extends Fields, T = unknown>(options: {
     if (early) change(early);
   });
 
+  /** A cleared password must be typed again first: sent empty, it would count as a mistake. */
+  const retry = () => {
+    const empty = options.secret?.find((name) => !values[name]);
+    if (empty) box.current?.querySelector<HTMLInputElement>(`[name="${empty}"]`)?.focus();
+    else send();
+  };
+
   return {
     values,
     /** Empties the form, for one that is used again and again. */
@@ -59,6 +66,6 @@ export function useApiForm<V extends Fields, T = unknown>(options: {
         send();
       },
     },
-    retry: send,
+    retry,
   };
 }

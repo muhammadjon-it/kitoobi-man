@@ -1,7 +1,9 @@
-import { Controller, Get, Patch, Post } from "@nestjs/common";
+import { Controller, Get, Patch, Post, Req, Res } from "@nestjs/common";
+import type { Request, Response } from "express";
 import { isLanguage } from "@/i18n/choose-language";
 import type { SessionUser } from "@/shared/roles";
 import { Needs } from "../common/access.guard";
+import { readCookie, SESSION_COOKIE, setSessionCookie } from "../common/cookies";
 import { AppError } from "../common/errors";
 import { JsonBody, Me, text } from "../common/request";
 import { AccountsService } from "./accounts.service";
@@ -15,8 +17,10 @@ export class MeController {
     private readonly birthDates: BirthDateService,
   ) {}
 
+  /** The browser asks this on every visit, so the cookie moves forward together with the session (001-AC7, ADR-0003). */
   @Get()
-  async me(@Me() { firstName, lastName, phone, email, birthDate, lang, role, id }: SessionUser) {
+  async me(@Me() { firstName, lastName, phone, email, birthDate, lang, role, id }: SessionUser, @Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    setSessionCookie(response, readCookie(request, SESSION_COOKIE)!);
     return { firstName, lastName, phone, email, birthDate, lang, role, request: await this.birthDates.mine(id) };
   }
 

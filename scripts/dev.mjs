@@ -13,7 +13,9 @@ const running = new Map();
 function start(name) {
   const [command, ...args] = PARTS[name];
   // No input: on Windows a child waiting on a shared input pipe stops the others from starting.
-  const child = spawn(command, args, { stdio: ["ignore", "inherit", "inherit", "ipc"], windowsHide: true });
+  // Without "development" the backend refuses the local stand-ins for SMS and mail.
+  const env = { ...process.env, NODE_ENV: "development" };
+  const child = spawn(command, args, { stdio: ["ignore", "inherit", "inherit", "ipc"], windowsHide: true, env });
   running.set(name, child);
   child.on("exit", (code) => {
     if (running.get(name) !== child) return;

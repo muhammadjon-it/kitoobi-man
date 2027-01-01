@@ -21,8 +21,9 @@ export function RegisterForm() {
     initial: { firstName: "", lastName: "", birthDate: "", login: "", password: "", lang: locale },
     secret: ["password"],
     onSuccess: (data) => {
-      if (data.underAge) return setUnderAge(true);
-      router.push("/");
+      if (data.underAge) setUnderAge(true);
+      else router.push("/");
+      // Reads the page again in the chosen language.
       router.refresh();
     },
   });
