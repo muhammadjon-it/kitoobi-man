@@ -61,13 +61,19 @@ describe("a database made before the move to Prisma", () => {
     rmSync(copy, { force: true });
   });
 
+  /** Newer parts only add empty tables. */
+  const expectSame = (after: Record<string, string>, before: Record<string, string>) => {
+    expect(after).toMatchObject(before);
+    for (const [table, rows] of Object.entries(after)) if (!(table in before)) expect(rows, table).toBe("[]");
+  };
+
   // It copies the database and starts Prisma several times, which takes long on a busy computer.
   it("[016-AC2] keeps every row and session of a database made before the move", { timeout: 120_000 }, async () => {
     const before = await everything();
     expect(Object.values(before).filter((rows) => rows !== "[]").length).toBeGreaterThanOrEqual(8);
 
     await ensureDatabase(url);
-    expect(await everything()).toEqual(before);
+    expectSame(await everything(), before);
     expect(existsSync(copy)).toBe(true);
     // The tables are exactly what the program expects.
     const { status, stdout } = spawnSync(process.execPath, ["node_modules/prisma/build/index.js", "migrate", "status"], { env: { ...process.env, DATABASE_URL: url }, encoding: "utf8" });
@@ -80,6 +86,6 @@ describe("a database made before the move to Prisma", () => {
 
     // Another start changes nothing.
     await ensureDatabase(url);
-    expect(await everything()).toEqual(before);
+    expectSame(await everything(), before);
   });
 });
