@@ -1,0 +1,709 @@
+/* The sections of the main page of design v5 (.sec, .blu, .gst, .win1, .sq0, .ind, .ag, .grn, .prs, .fq). */
+.in {
+  display: grid;
+  gap: 30px;
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding-inline: max(5vw, 20px);
+}
+
+.section {
+  padding-block: 70px;
+}
+
+.section h2 {
+  font-size: clamp(26px, 2.9vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 620px;
+  margin-top: -14px;
+  font-size: 17px;
+  color: var(--mut);
+}
+
+.cover {
+  display: block;
+  height: auto;
+  border-radius: 2px 5px 5px 2px;
+  box-shadow:
+    0 1px 2px rgb(12 16 34 / 0.3),
+    0 6px 14px rgb(12 16 34 / 0.2);
+}
+
+.soon {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.light {
+  background: #f3f5fc;
+}
+
+.good {
+  color: var(--good);
+}
+
+.bad {
+  color: var(--danger);
+}
+
+.floor {
+  height: 10px;
+}
+
+/* The reading place. */
+.blue {
+  background: var(--blue);
+  color: #fff;
+}
+
+.blue .lead {
+  color: #e1e6fa;
+}
+
+.window {
+  overflow: hidden;
+  max-height: 500px;
+  margin-top: 26px;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 20px 50px rgb(10 16 60 / 0.35);
+}
+
+.window img,
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.phone {
+  overflow: hidden;
+  width: 360px;
+  max-height: 640px;
+  border: 10px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 42px 42px 0 0;
+  background: #fff;
+}
+
+.onPhone {
+  display: none;
+}
+
+/* The question to AI. */
+.ask {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 70px;
+}
+
+.ask .lead {
+  margin-top: 18px;
+}
+
+.ask form {
+  display: flex;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.ask input {
+  flex: 1;
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid var(--field-line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.ask input::placeholder {
+  color: #626c8a;
+  opacity: 1;
+}
+
+.later {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.later p {
+  flex: 1 1 260px;
+  font-weight: 500;
+}
+
+.talk {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 24px;
+  background: #fff;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.question {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: 12px 18px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--blue);
+  color: #fff;
+}
+
+/* When a book is read. */
+.wine {
+  padding-bottom: 0;
+  background: #5a1c1f;
+  color: #fff;
+}
+
+.wine .floor {
+  background: #3e1315;
+}
+
+.read {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 80px;
+}
+
+.read > div {
+  display: grid;
+  gap: 22px;
+}
+
+.read p {
+  max-width: 470px;
+  font-size: 17px;
+  color: #f1dad6;
+}
+
+.read .cover {
+  width: 300px;
+  margin-top: 18px;
+}
+
+.read li {
+  position: relative;
+  padding: 0 0 34px 40px;
+}
+
+.read li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 5px;
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgb(255 255 255 / 0.75);
+  border-radius: 50%;
+  background: #5a1c1f;
+}
+
+.read li:first-child::before {
+  border-color: var(--amber);
+  background: var(--amber);
+}
+
+.read li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 22px;
+  bottom: -4px;
+  width: 2px;
+  background: rgb(255 255 255 / 0.3);
+}
+
+.read b {
+  display: block;
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.read li span {
+  font-size: 15px;
+  color: #f1dad6;
+}
+
+/* The squares of a test. */
+.test {
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+  margin-top: 8px;
+}
+
+.test > .cover {
+  flex: none;
+  width: 170px;
+}
+
+.test > div {
+  display: grid;
+  flex: 1;
+  gap: 18px;
+}
+
+.score {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.squares {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.squares i {
+  height: 112px;
+  border: 2px dashed #a9b4da;
+  border-radius: 7px;
+}
+
+.squares .filled {
+  border: 2px solid var(--blue);
+  background: var(--blue);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.steps button {
+  width: 52px;
+  padding: 0;
+}
+
+.steps button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The club. */
+.club {
+  padding-top: 72px;
+  background: #2b2a6b;
+  color: #fff;
+}
+
+.club .floor {
+  background: #1e1d4a;
+}
+
+.club .in {
+  display: flex;
+  align-items: flex-end;
+  gap: 70px;
+}
+
+.club .in > div {
+  display: grid;
+  flex: 1;
+  align-self: center;
+  justify-items: start;
+  gap: 20px;
+  padding-bottom: 64px;
+}
+
+.club .soon {
+  margin-bottom: 0;
+}
+
+.club b {
+  font-size: 16px;
+  color: var(--amber);
+}
+
+.club h2 {
+  font-size: clamp(24px, 2.6vw, 37px);
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.club p {
+  max-width: 560px;
+  font-size: 17px;
+  color: #dad9f5;
+}
+
+.club .cover {
+  flex: none;
+  width: 290px;
+}
+
+.club .clear {
+  border-color: rgb(255 255 255 / 0.5);
+  background: none;
+  color: #fff;
+}
+
+/* The ages. */
+.ages {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 64px;
+}
+
+.ages > div {
+  display: grid;
+  gap: 24px;
+}
+
+.ages ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 22px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chips button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+/* The parents. */
+.green {
+  background: #e4efdd;
+}
+
+.parents {
+  grid-template-columns: minmax(0, 1fr) 380px;
+  align-items: center;
+  gap: 80px;
+}
+
+.parents > div:first-child {
+  padding-bottom: 90px;
+}
+
+.parents ul {
+  display: grid;
+  gap: 26px;
+  margin-top: 34px;
+}
+
+.parents li {
+  display: flex;
+  gap: 18px;
+}
+
+.parents li svg {
+  margin-top: 2px;
+  color: var(--good);
+}
+
+.parents b {
+  font-size: 17px;
+}
+
+.parents p {
+  max-width: 440px;
+  font-size: 15px;
+  color: #33473a;
+}
+
+/* The price. */
+.prices > div {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) minmax(190px, auto);
+  align-items: center;
+  gap: 30px;
+  min-height: 96px;
+  border-bottom: 1px solid var(--line);
+}
+
+.prices b {
+  font-size: 27px;
+  letter-spacing: -0.03em;
+  color: var(--blue);
+}
+
+.prices span {
+  font-size: 16px;
+}
+
+.prices .soon {
+  margin: 0 0 0 6px;
+  font-size: 14px;
+}
+
+/* The questions. */
+.questions {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+}
+
+.questions summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 66px;
+  border-top: 1px solid #d3daee;
+  font-size: 16px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+
+.questions summary svg {
+  margin-left: auto;
+  color: var(--blue);
+}
+
+.questions [open] summary svg {
+  transform: rotate(45deg);
+}
+
+.questions details p {
+  padding: 0 40px 22px 0;
+  font-size: 15px;
+  color: var(--mut);
+}
+
+@media (max-width: 900px) {
+  .in {
+    gap: 22px;
+  }
+
+  .section {
+    padding-block: 36px;
+  }
+
+  .lead {
+    font-size: 16px;
+  }
+
+  .soon {
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+
+  .wine {
+    padding-bottom: 0;
+  }
+
+  .window {
+    display: none;
+  }
+
+  .phone {
+    width: min(320px, 100%);
+    max-height: 390px;
+    margin: 0 auto;
+  }
+
+  .onPhone {
+    display: block;
+    margin-top: 12px;
+    border-radius: 38px 38px 0 0;
+  }
+
+  .ask {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  /* Only the icon; the name of the button stays for a screen reader. */
+  .ask form button {
+    width: 54px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+
+  .talk {
+    padding: 20px;
+    font-size: 15px;
+  }
+
+  /* The cover goes under the steps. */
+  .read {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 30px;
+  }
+
+  .read > div {
+    display: contents;
+  }
+
+  .read p {
+    order: 1;
+    margin-top: -14px;
+    font-size: 16px;
+  }
+
+  .read ol {
+    order: 2;
+  }
+
+  .read .cover {
+    order: 3;
+    width: 190px;
+    margin: 0;
+  }
+
+  .read li {
+    padding-bottom: 24px;
+  }
+
+  .read b {
+    font-size: 17px;
+  }
+
+  .test > .cover {
+    display: none;
+  }
+
+  .squares {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .squares i {
+    height: 62px;
+  }
+
+  .score {
+    font-size: 18px;
+  }
+
+  .club {
+    padding-top: 42px;
+  }
+
+  .club .in {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .club .in > div {
+    align-self: stretch;
+    gap: 16px;
+    padding-bottom: 30px;
+  }
+
+  .club b {
+    font-size: 15px;
+  }
+
+  .club p {
+    font-size: 16px;
+  }
+
+  .club .cover {
+    align-self: center;
+    width: 200px;
+  }
+
+  .ages {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .ages ul {
+    gap: 10px;
+  }
+
+  .ages ul img {
+    width: 70%;
+  }
+
+  .ages ul h3 {
+    font-size: 15px;
+  }
+
+  .parents {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .parents > div:first-child {
+    padding: 0;
+  }
+
+  .parents ul {
+    gap: 20px;
+    margin-top: 24px;
+  }
+
+  .parents b {
+    font-size: 16px;
+  }
+
+  .parents p {
+    font-size: 15px;
+  }
+
+  .prices > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 20px 0;
+  }
+
+  .prices b {
+    font-size: 24px;
+  }
+
+  .questions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .questions summary {
+    padding: 10px 0;
+    font-size: 16px;
+  }
+
+  .questions details p {
+    font-size: 15px;
+  }
+}

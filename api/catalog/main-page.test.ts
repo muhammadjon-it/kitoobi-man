@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { Prisma } from "../prisma/generated/client";
 import { literature } from "../test/catalog";
 import { db, useApp } from "../test/app";
-import { firstGrade, newestBooks } from "../test/services";
+import { firstGrade, newestBooks, noBooks } from "../test/services";
 
 
 let categoryId = 0;
@@ -44,5 +44,13 @@ describe("the main page", () => {
     await add("Химия", { grade: 8 });
     await add("Математика", { grade: 5 });
     expect(await firstGrade()).toBe(5);
+  });
+
+  it("[017-AC3] is empty until a book is published", async () => {
+    await add("draft", { status: "draft" });
+    await add("hidden", { status: "hidden" });
+    expect(await noBooks()).toBe(true);
+    await add("Роман");
+    expect(await noBooks()).toBe(false);
   });
 });

@@ -22,8 +22,8 @@ export class CatalogueController {
 
   @Get("main-page")
   async mainPage() {
-    const [shelf, grade] = await Promise.all([this.catalogue.shelf(), this.catalogue.firstGrade()]);
-    return { shelf, grade };
+    const [shelf, grade, empty] = await Promise.all([this.catalogue.shelf(), this.catalogue.firstGrade(), this.catalogue.empty()]);
+    return { shelf, grade, empty };
   }
 
   @Get("dictionaries")

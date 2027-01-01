@@ -3,6 +3,7 @@ import { inEnglish, signedIn } from "./helpers/account";
 import { publishedBook } from "./helpers/book";
 import { sql } from "./helpers/db";
 import { expectNoSideScroll } from "./helpers/walk";
+import { chooseLanguage } from "./helpers/language";
 
 const LONG = "Ҷ".repeat(60);
 
@@ -50,11 +51,11 @@ test("[001-AC53] has no sideways scroll on any screen at 360 px and on a compute
 test("[001-AC52] shows the whole interface in the chosen language and remembers it", async ({ page }) => {
   await inEnglish(page);
   await page.goto("/login");
-  await page.getByRole("button", { name: "РУ" }).click();
+  await chooseLanguage(page, "ru");
   await expect(page.getByRole("heading", { name: "Вход" })).toBeVisible();
   await page.goto("/register");
   await expect(page.getByRole("heading", { name: "Регистрация" })).toBeVisible();
-  await page.getByRole("button", { name: "ТҶ" }).click();
+  await chooseLanguage(page, "tg");
   await expect(page.getByRole("heading", { name: "Сабти ном" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Сабти ном" })).toBeVisible();

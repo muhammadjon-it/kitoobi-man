@@ -3,6 +3,7 @@ import { inEnglish, signedIn } from "./helpers/account";
 import { publishedBook } from "./helpers/book";
 import { sql } from "./helpers/db";
 import { expectNoSideScroll } from "./helpers/walk";
+import { chooseLanguage } from "./helpers/language";
 
 const year = new Date().getFullYear();
 const noRequests = () => sql("delete from birth_change_requests");
@@ -81,7 +82,7 @@ test("[001-AC52] keeps the language a signed-in reader chooses", async ({ page }
   await page.goto("/profile");
   const menu = page.getByRole("button", { name: "Menu" });
   if (await menu.isVisible()) await menu.click();
-  await page.getByRole("button", { name: "РУ" }).click();
+  await chooseLanguage(page, "ru");
   await expect(page.getByRole("heading", { name: "Мои данные" })).toBeVisible();
   await page.context().clearCookies({ name: "lang" });
   await page.reload();

@@ -42,15 +42,6 @@
   min-height: 44px;
 }
 
-.header .links button {
-  color: #d5dcf7;
-}
-
-.header .links button[aria-pressed="true"] {
-  background: rgb(255 255 255 / 0.14);
-  color: #fff;
-}
-
 .header .signIn {
   border-color: rgb(255 255 255 / 0.4);
   background: none;
@@ -69,15 +60,14 @@
 
 .top {
   display: grid;
-  gap: 30px;
-  padding-block: 44px 48px;
+  gap: 26px;
+  padding-block: 52px 52px;
 }
 
-/* The height counts too, so the covers are already in sight on a low screen. */
 .hero h1 {
-  font-size: clamp(50px, min(10.2vw, 17vh), 148px);
-  line-height: 0.96;
-  letter-spacing: -0.05em;
+  font-size: clamp(40px, 5.4vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
   white-space: pre-line;
 }
 
@@ -90,7 +80,7 @@
 
 .find p {
   max-width: 470px;
-  font-size: 21px;
+  font-size: 18px;
   line-height: 1.4;
   color: #e1e6fa;
 }
@@ -126,7 +116,7 @@
 .find form > button {
   min-height: 60px;
   padding: 0 28px;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 /* The covers stand on a dark board. */
@@ -157,7 +147,7 @@
     0 6px 14px rgb(12 16 34 / 0.2);
 }
 
-.row > :nth-child(even),
+.row > img:nth-child(even),
 .row > :nth-child(even) img {
   width: 236px;
 }
@@ -183,6 +173,44 @@
   outline-offset: -3px;
 }
 
+/* A reader's card in front of each sample cover (.shf figcaption). */
+.sample > div {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sample p {
+  position: relative;
+  min-width: 150px;
+  margin-top: -18px;
+  padding: 10px 16px 12px;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow:
+    0 2px 4px rgb(6 10 36 / 0.4),
+    0 12px 24px rgb(6 10 36 / 0.3);
+}
+
+.sample b {
+  display: block;
+  font-size: 16px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.sample span {
+  font-size: 14px;
+  color: var(--mut);
+}
+
+.sample .good {
+  font-weight: 600;
+  color: var(--good);
+}
+
 .shelf figcaption {
   margin-top: -36px;
   padding: 7px 20px;
@@ -192,7 +220,7 @@
 }
 
 .section {
-  padding-block: 88px 96px;
+  padding-block: 70px;
 }
 
 .section .in {
@@ -202,9 +230,14 @@
 }
 
 .section h2 {
-  font-size: clamp(32px, 4.4vw, 62px);
-  line-height: 1.04;
-  letter-spacing: -0.04em;
+  font-size: clamp(26px, 2.9vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.section h2,
+.section h3 {
+  text-wrap: balance;
 }
 
 .chips {
@@ -245,6 +278,12 @@
   gap: 28px 22px;
 }
 
+.note {
+  margin-top: 18px;
+  font-size: 15px;
+  color: var(--mut);
+}
+
 .none {
   padding: 28px 24px;
   border-radius: 16px;
@@ -254,7 +293,8 @@
 }
 
 .invite {
-  padding-block: 88px;
+  overflow: hidden;
+  padding-top: 60px;
   background: var(--navy);
   color: #fff;
 }
@@ -266,9 +306,9 @@
 }
 
 .invite h2 {
-  font-size: clamp(36px, 6.4vw, 92px);
-  line-height: 1;
-  letter-spacing: -0.045em;
+  font-size: clamp(32px, 4.4vw, 62px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
   white-space: pre-line;
 }
 
@@ -276,6 +316,20 @@
   min-height: 60px;
   padding: 0 28px;
   font-size: 18px;
+}
+
+.last {
+  gap: 22px;
+  margin-top: 56px;
+  padding-bottom: 0;
+}
+
+.last img {
+  width: 190px;
+}
+
+.last img:nth-child(even) {
+  width: 222px;
 }
 
 .footer {
@@ -357,7 +411,7 @@
   }
 
   .hero h1 {
-    font-size: clamp(44px, 15.4vw, 84px);
+    font-size: clamp(36px, 10.8vw, 60px);
   }
 
   .find {
@@ -366,11 +420,11 @@
   }
 
   .find p {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .section {
-    padding-block: 52px;
+    padding-block: 36px;
   }
 
   .section .in {
@@ -378,7 +432,7 @@
   }
 
   .invite {
-    padding-block: 52px;
+    padding-top: 36px;
   }
 
   .invite .in {
@@ -395,6 +449,10 @@
     gap: 24px 16px;
   }
 
+  .sampleBooks > :nth-child(5) {
+    display: none;
+  }
+
   .row {
     gap: 14px;
   }
@@ -403,9 +461,56 @@
     width: 128px;
   }
 
-  .row > :nth-child(even),
   .row > :nth-child(even) img {
     width: 150px;
+  }
+
+  /* The first four covers, cut by the edges of the screen. */
+  .sample,
+  .last {
+    justify-content: flex-start;
+    gap: 12px;
+    margin-left: -40px;
+  }
+
+  .sample > :nth-child(n + 5),
+  .last > :nth-child(n + 5) {
+    display: none;
+  }
+
+  .sample img,
+  .sample > :nth-child(even) img {
+    width: 118px;
+  }
+
+  .sample > :nth-child(2) img {
+    width: 142px;
+  }
+
+  .sample p {
+    min-width: 0;
+    padding: 7px 10px 8px;
+  }
+
+  .sample b {
+    font-size: 14px;
+  }
+
+  .sample span {
+    font-size: 13px;
+  }
+
+  .last {
+    margin-top: 36px;
+  }
+
+  .last img,
+  .last img:nth-child(even) {
+    width: 110px;
+  }
+
+  .last img:nth-child(2) {
+    width: 134px;
   }
 }
 

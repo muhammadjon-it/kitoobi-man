@@ -36,4 +36,5 @@ export const allVersions = (id: number) => service(VersionsService).forOwner(id)
 export const saveEntry = (...args: Args<DictionariesService["save"]>) => service(DictionariesService).save(...args);
 export const listDictionaries = () => service(DictionariesService).list();
 export const newestBooks = () => service(CatalogueService).shelf();
+export const noBooks = () => service(CatalogueService).empty();
 export const firstGrade = () => service(CatalogueService).firstGrade();

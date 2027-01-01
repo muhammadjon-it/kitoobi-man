@@ -4,15 +4,27 @@ import type { MainPage as Data } from "@/data/answers";
 import { Button, ButtonLink } from "./button";
 import { GradePicker } from "./grade-picker";
 import { LogoMark } from "./logo";
+import { ClubSection, ParentsSection, PlaceSection, PriceSection, QuestionsSection, ReadSection } from "./main-sections";
+import { AgeTry, AskTry, TestTry } from "./main-tries";
 import { MainHeader } from "./main-header";
 import { Ornament } from "./ornament";
 import styles from "./main-page.module.css";
 
-// Drawn for design v5; shown until there are enough real books.
-const SAMPLES = ["math", "yod", "eng", "shoh", "rob", "zabon", "tab"];
+// Drawn for design v5, with its made-up readers; shown until there are enough real books (017-AC2).
+const SAMPLES = [
+  { cover: "math", reader: "Лайло К.", did: "read" },
+  { cover: "yod", reader: "Фирӯза К.", did: "page", n: 64 },
+  { cover: "eng", reader: "Далер Н.", did: "test", n: 90 },
+  { cover: "shoh", reader: "Мадина С.", did: "exam", n: 95 },
+  { cover: "rob", reader: "Умед Р.", did: "page", n: 112 },
+  { cover: "zabon", reader: "Сомон Ҷ.", did: "read" },
+  { cover: "tab", reader: "Нигина К.", did: "page", n: 34 },
+] as const;
+const DID = { read: "sampleRead", page: "samplePage", test: "sampleTest", exam: "sampleExam" } as const;
+const LAST = ["eng", "yod", "shoh", "tab", "rob", "zabon", "math"];
 
 /** What a guest sees first (design v5, screens Main and PhoneHome). */
-export function MainPage({ shelf, grade }: Data) {
+export function MainPage({ shelf, grade, empty }: Data) {
   const t = useTranslations("main");
   const book = useTranslations("book");
   const common = useTranslations("common");
@@ -55,23 +67,44 @@ export function MainPage({ shelf, grade }: Data) {
             </div>
           ) : (
             <figure className={styles.shelf}>
-              <div className={styles.row}>
-                {SAMPLES.map((name) => (
-                  // eslint-disable-next-line @next/next/no-img-element -- a small ready file
-                  <img key={name} src={`/covers/${name}.webp`} alt="" width={600} height={848} />
+              <div className={`${styles.row} ${styles.sample}`}>
+                {SAMPLES.map(({ cover, reader, did, ...rest }) => (
+                  <div key={cover}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a small ready file */}
+                    <img src={`/covers/${cover}.webp`} alt="" width={600} height={848} />
+                    <p>
+                      <b>{reader}</b>
+                      <span className={did === "test" || did === "exam" ? styles.good : undefined}>{t(DID[did], { n: "n" in rest ? rest.n : 0 })}</span>
+                    </p>
+                  </div>
                 ))}
               </div>
               <figcaption>{t("samples")}</figcaption>
             </figure>
           )}
         </section>
-        <GradePicker first={grade} />
+        <PlaceSection />
+        <GradePicker first={grade} noBooks={empty} />
+        <AskTry />
+        <ReadSection />
+        <TestTry />
+        <ClubSection />
+        <AgeTry />
+        <ParentsSection />
+        <PriceSection />
+        <QuestionsSection />
         <section className={styles.invite}>
           <div className={styles.in}>
             <h2>{t("invite")}</h2>
             <ButtonLink href="/register" look="amber">
               {common("signUp")}
             </ButtonLink>
+          </div>
+          <div className={`${styles.row} ${styles.last}`}>
+            {LAST.map((cover) => (
+              // eslint-disable-next-line @next/next/no-img-element -- a small ready file
+              <img key={cover} src={`/covers/${cover}.webp`} alt="" width={600} height={848} loading="lazy" />
+            ))}
           </div>
         </section>
       </main>
@@ -83,6 +116,7 @@ export function MainPage({ shelf, grade }: Data) {
             {common("appName")}
           </span>
           <Link href="/catalog">{common("catalog")}</Link>
+          <Link href="/market">{t("market")}</Link>
           <Link href="/login">{common("signIn")}</Link>
         </div>
       </footer>

@@ -83,6 +83,11 @@ export class CatalogueService {
     const { _min } = await this.prisma.book.aggregate({ where: { status: "published" }, _min: { grade: true } });
     return _min.grade ?? 1;
   }
+
+  /** True while no book is published: then the main page shows the sample books of class 1 (017-AC3). */
+  async empty(): Promise<boolean> {
+    return (await this.prisma.book.findFirst({ where: { status: "published" }, select: { id: true } })) === null;
+  }
 }
 
 function conditions(filters: Filters): Prisma.Sql[] {

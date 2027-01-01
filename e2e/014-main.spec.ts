@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { inEnglish, PASSWORD, signedIn } from "./helpers/account";
 import { emptyCatalogue, publishedBook } from "./helpers/book";
+import { chooseLanguage, languageList } from "./helpers/language";
 import { expectNoSideScroll } from "./helpers/walk";
 
 test("[014-AC8] takes a signed-in person to the catalogue, or back to the page they came from", async ({ page }) => {
@@ -104,10 +105,6 @@ test("[014-AC6] says that books of an empty class are being added", async ({ pag
   await expect(part.getByText("Books of this grade are being added")).toBeVisible();
   await part.getByRole("button", { name: "2", exact: true }).click();
   await expect(part.getByRole("heading", { name: title })).toBeVisible();
-  await emptyCatalogue();
-  await page.reload();
-  await expect(part.getByRole("button", { name: "1", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(part.getByText("Books of this grade are being added")).toBeVisible();
 });
 
 test("[014-AC7] keeps the chosen class and retries when its books did not load", async ({ page }) => {
@@ -143,7 +140,8 @@ test("[014-AC1] shows a guest the title, search, shelf, classes, invitation, lan
   await expect(page.getByRole("heading", { name: "Find your first book today" })).toBeVisible();
   await openMenu(page);
   const header = page.getByRole("banner");
-  for (const name of ["ТҶ", "РУ", "EN"]) await expect(header.getByRole("button", { name, exact: true })).toBeVisible();
+  await expect(languageList(page)).toBeVisible();
+  await expect(languageList(page).getByRole("option")).toHaveText(["Тоҷикӣ", "Русский", "English"]);
   await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
   await header.getByRole("link", { name: "Catalogue" }).click();
   await expect(page).toHaveURL("/catalog");
@@ -152,7 +150,8 @@ test("[014-AC1] shows a guest the title, search, shelf, classes, invitation, lan
 test("[014-AC11] leads to registration and to sign-in", async ({ page }) => {
   await inEnglish(page);
   await page.goto("/");
-  await page.getByRole("link", { name: "Sign up" }).click();
+  // The price has the same link since part 017; the invitation is the last one.
+  await page.getByRole("link", { name: "Sign up" }).last().click();
   await expect(page).toHaveURL("/register");
   await page.goto("/");
   await openMenu(page);
@@ -164,14 +163,13 @@ test("[014-AC10] speaks three languages and has no sideways scroll at 360 px and
   test.setTimeout(120_000);
   const long = "Ҷ".repeat(60);
   const walk = async () => {
-    for (const [name, lang, title, invitation] of [
-      ["ТҶ", "tg", "Китоби худро ёбед", "Китоби аввалатонро имрӯз ёбед"],
-      ["РУ", "ru", "Найдите свою книгу", "Найдите первую книгу сегодня"],
-      ["EN", "en", "Find your book", "Find your first book today"],
+    for (const [lang, title, invitation] of [
+      ["tg", "Китоби худро ёбед", "Китоби аввалатонро имрӯз ёбед"],
+      ["ru", "Найдите свою книгу", "Найдите первую книгу сегодня"],
+      ["en", "Find your book", "Find your first book today"],
     ] as const) {
-      const button = page.getByRole("banner").getByRole("button", { name, exact: true });
-      if (!(await button.isVisible())) await page.getByRole("banner").getByRole("button").first().click();
-      await button.click();
+      if (!(await languageList(page).isVisible())) await page.getByRole("banner").getByRole("button").first().click();
+      await chooseLanguage(page, lang);
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
       await expect(page.getByRole("heading", { name: invitation })).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
@@ -185,13 +183,4 @@ test("[014-AC10] speaks three languages and has no sideways scroll at 360 px and
   for (let n = 0; n < 5; n++) await publishedBook({ title: `${long} ${n} ${Date.now()}`, author: long, category: "Textbook", subject: "Mathematics", grade: "1" });
   await page.reload();
   await walk();
-});
-
-test("[014-AC1] shows no made-up readers and no parts that do not work yet", async ({ page }) => {
-  await inEnglish(page);
-  await page.goto("/");
-  await page.context().addCookies([{ name: "lang", value: "tg", url: "http://localhost:3000" }]);
-  await page.reload();
-  const text = await page.locator("body").innerText();
-  expect(text).not.toMatch(/AI|Бозор|Клуб|рейтинг|имтиҳон|тест|хонда шуд|саҳифаи \d|%/i);
 });

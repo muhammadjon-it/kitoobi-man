@@ -193,12 +193,7 @@
     right: 14px;
   }
 
-  .page .language button {
-    color: #fff;
-  }
-
-  .page .language button[aria-pressed="true"] {
-    background: rgb(255 255 255 / 0.18);
+  .page .language {
     color: #fff;
   }
 

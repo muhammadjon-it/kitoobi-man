@@ -1,21 +1,39 @@
-.group {
-  display: flex;
-  gap: 4px;
+/* A list in the colours of the place where it stands: dark on white, white on blue. */
+.box {
+  position: relative;
+  display: inline-block;
 }
 
-.group button {
-  min-width: 44px;
-  min-height: 40px;
-  border: 0;
-  background: none;
-  border-radius: 12px;
-  font-size: 14px;
+.box select {
+  min-height: 44px;
+  padding: 0 36px 0 14px;
+  border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--mut);
+  appearance: none;
   cursor: pointer;
+  transition: background-color 0.2s;
 }
 
-.group button[aria-pressed="true"] {
-  background: var(--pale);
-  color: var(--navy);
+.box select:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.box option {
+  background: #fff;
+  color: var(--ink);
+}
+
+.box svg {
+  position: absolute;
+  top: 14px;
+  right: 13px;
+  pointer-events: none;
+}
+
+.box small {
+  display: block;
 }

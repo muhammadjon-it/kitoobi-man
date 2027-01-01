@@ -8,10 +8,10 @@ import { MainPage } from "@/ui/main-page";
 export default async function HomePage({ searchParams }: { searchParams: Promise<Query> }) {
   const catalog = catalogAddress(readFilters(await searchParams));
   if (catalog !== catalogAddress() || (await currentUser())) redirect(catalog);
-  const { shelf, grade } = await load(queries.mainPage);
+  const { shelf, grade, empty } = await load(queries.mainPage);
   return (
     <Loaded queries={[queries.books({ grade: String(grade) })]}>
-      <MainPage shelf={shelf} grade={grade} />
+      <MainPage shelf={shelf} grade={grade} empty={empty} />
     </Loaded>
   );
 }

@@ -7,19 +7,22 @@ import { queries } from "@/data/queries";
 import { BookCard } from "./book-card";
 import { ButtonLink } from "./button";
 import { catalogAddress } from "./filter-values";
+import { GRADE_SAMPLES } from "./grade-samples";
 import styles from "./main-page.module.css";
+import { SampleBook } from "./sample-book";
 import { ErrorState } from "./states";
 
 const GRADES = Array.from({ length: 11 }, (_, i) => i + 1);
 const SHOWN = 5;
 
 /** The classes 1–11 and a few books of the chosen one; the rest are in the catalogue. */
-export function GradePicker({ first }: { first: number }) {
+export function GradePicker({ first, noBooks }: { first: number; noBooks: boolean }) {
   const t = useTranslations("main");
   const [grade, setGrade] = useState(first);
   // The books of the class before stay until the new ones arrive.
   const { data, isPlaceholderData: loading, refetch } = useQuery({ ...queries.books({ grade: String(grade) }), placeholderData: keepPreviousData });
   const books = data?.books ?? [];
+  const samples = noBooks && grade === 1 && books.length === 0;
 
   return (
     <section className={styles.section} aria-labelledby="grades">
@@ -44,14 +47,25 @@ export function GradePicker({ first }: { first: number }) {
                   </li>
                 ))}
               </ul>
+            ) : samples ? (
+              <>
+                <ul className={`${styles.books} ${styles.sampleBooks}`}>
+                  {GRADE_SAMPLES.map((book) => (
+                    <li key={book.cover}>
+                      <SampleBook {...book} age={6} />
+                    </li>
+                  ))}
+                </ul>
+                <p className={styles.note}>{t("gradeSamples")}</p>
+              </>
             ) : (
               <p className={styles.none}>{t("gradeEmpty")}</p>
             )}
           </div>
         )}
-        {!loading && books.length > 0 && (
-          <ButtonLink href={catalogAddress({ grade: String(grade) })} look="soft">
-            {t("gradeAll", { n: grade })}
+        {!loading && (
+          <ButtonLink href={books.length > 0 ? catalogAddress({ grade: String(grade) }) : catalogAddress()} look="soft">
+            {books.length > 0 ? t("gradeAll", { n: grade }) : t("allBooks")}
           </ButtonLink>
         )}
       </div>
