@@ -32,18 +32,18 @@ The worker prepares every version of a book: one picture per page and the page's
 - Modify: `src/server/access/book-access.ts`, `src/app/books/[id]/page.tsx` (button Read), `src/app/owner/books/[id]/page.tsx` (pages without text).
 
 ## Tasks
-- [ ] T1 — Render page pictures in a job after each upload and once for books uploaded earlier · AC: 003-AC33 · files: src/db/schema/reading.ts, src/server/pdf/render.ts, src/worker/jobs/prepare-pages.ts, src/server/pdf/render.test.ts
+- [x] T1 — Render page pictures in a job after each upload and once for books uploaded earlier · AC: 003-AC33 · files: src/db/schema/reading.ts, src/server/pdf/render.ts, src/worker/jobs/prepare-pages.ts, src/server/pdf/render.test.ts
 - [ ] T2 — Split page text into blocks and cut drawings out of the picture · AC: 003-AC31 · files: src/server/pdf/blocks.ts, src/server/pdf/blocks.test.ts
 - [ ] T3 — Read scans and pages with tables, formulas or columns by AI vision; first a priced trial on 10 pages · AC: 003-AC33, 003-AC34 · files: src/server/ai/read-page.ts, src/server/ports/ai.ts, src/worker/jobs/read-page.ts, src/server/ai/read-page.test.ts, scripts/try-read-pages.ts
-- [ ] T4 — Extend the access decision and serve pages, blocks and pictures only through it · AC: 003-AC50, 003-AC51, 003-AC53 · files: src/server/access/book-access.ts, src/app/api/books/[id]/pages/[n]/route.ts, src/app/api/books/[id]/pages/[n]/text/route.ts, src/app/api/books/[id]/pages/[n]/pictures/[k]/route.ts, src/server/reading/pages.test.ts
-- [ ] T5 — Build the reader: two pages or one, turning by finger, edge and arrow key, header with chapter and page · AC: 003-AC1, 003-AC2, 003-AC3, 003-AC4, 003-AC5, 003-AC6 · files: src/app/books/[id]/read/page.tsx, src/ui/reader/reader.tsx, src/ui/reader/pager.ts, src/ui/reader/pager.test.ts, e2e/003-reader.spec.ts
-- [ ] T6 — Save the place across devices and handle new versions · AC: 003-AC20, 003-AC21, 003-AC24, 003-AC7 · files: src/server/reading/position.ts, src/app/api/books/[id]/position/route.ts, src/server/reading/position.test.ts
-- [ ] T7 — Add My books with Continue and the hidden book · AC: 003-AC22, 003-AC23, 003-AC52 · files: src/app/my-books/page.tsx, src/app/api/me/books/route.ts, src/server/reading/my-books.ts, src/server/reading/my-books.test.ts
+- [x] T4 — Extend the access decision and serve pages, blocks and pictures only through it · AC: 003-AC50, 003-AC51, 003-AC53 · files: src/server/access/book-access.ts, src/app/api/books/[id]/pages/[n]/route.ts, src/app/api/books/[id]/pages/[n]/text/route.ts, src/app/api/books/[id]/pages/[n]/pictures/[k]/route.ts, src/server/reading/pages.test.ts
+- [x] T5 — Build the reader: two pages or one, turning by finger, edge and arrow key, header with chapter and page · AC: 003-AC1, 003-AC2, 003-AC3, 003-AC4, 003-AC5, 003-AC6 · files: src/app/books/[id]/read/page.tsx, src/ui/reader/reader.tsx, src/ui/reader/pager.ts, src/ui/reader/pager.test.ts, e2e/003-reader.spec.ts
+- [x] T6 — Save the place across devices and handle new versions · AC: 003-AC20, 003-AC21, 003-AC24, 003-AC7 · files: src/server/reading/position.ts, src/app/api/books/[id]/position/route.ts, src/server/reading/position.test.ts
+- [x] T7 — Add My books with Continue and the hidden book · AC: 003-AC22, 003-AC23, 003-AC52 · files: src/app/my-books/page.tsx, src/app/api/me/books/route.ts, src/server/reading/my-books.ts, src/server/reading/my-books.test.ts
 - [ ] T8 — Add night mode, font size and flowing text · AC: 003-AC30, 003-AC31, 003-AC32 · files: src/ui/reader/text-view.tsx, src/ui/reader/settings.tsx, src/app/api/me/reader/route.ts, src/server/reading/settings.ts, e2e/003-reader.spec.ts
 - [ ] T9 — Add auto-scroll with speed, pause and stop at the end · AC: 003-AC10, 003-AC11, 003-AC12, 003-AC13 · files: src/ui/reader/auto-scroll.ts, src/ui/reader/auto-scroll.test.ts, e2e/003-reader.spec.ts
 - [ ] T10 — Count reading time, pages and reading days on the server · AC: 003-AC60, 003-AC61, 003-AC62 · files: src/server/reading/report.ts, src/app/api/reading/report/route.ts, src/ui/reader/activity.ts, src/ui/reader/activity.test.ts, src/server/reading/report.test.ts
 - [ ] T11 — Handle a lost connection in the reader · AC: 003-AC40, 003-AC41, 003-AC42 · files: src/ui/reader/offline.ts, src/ui/reader/offline.test.ts, e2e/003-offline.spec.ts
-- [ ] T12 — Walk every screen, language and failure of this part; no download, no buttons of later parts · AC: 003-AC90, 003-AC91, 003-AC92 · files: e2e/003-walk.spec.ts
+- [x] T12 — Walk every screen, language and failure of this part; no download, no buttons of later parts · AC: 003-AC90, 003-AC91, 003-AC92 · files: e2e/003-walk.spec.ts
 
 ## Coverage matrix
 | AC | Task | Proven by |

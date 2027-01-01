@@ -263,6 +263,7 @@ test("[003-AC24] opens a new version on the same or the last page and says that 
   const shorter = await readyBook({ pages: 5 });
   await sql("update book_versions set book_id = $1, n = 2, note = 'x' where book_id = $2", [book.id, shorter.id]);
   await sql("update books set current_version_id = (select id from book_versions where book_id = $1 and n = 2) where id = $1", [book.id]);
+  await sql("delete from books where id = $1", [shorter.id]);
   // The open page notices it by itself on the first page that is not in its memory.
   await page.getByLabel("Go to page").fill("6");
   await page.getByLabel("Go to page").press("Enter");
