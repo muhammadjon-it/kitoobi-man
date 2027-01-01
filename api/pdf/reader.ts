@@ -22,6 +22,9 @@ export async function openPdf(data: Uint8Array): Promise<Pdf> {
     standardFontDataUrl: assets("standard_fonts"),
     cMapUrl: assets("cmaps"),
     cMapPacked: true,
+    // Scanned books keep their pages as JPEG 2000 and JBIG2; without these decoders such a page stays white.
+    wasmUrl: assets("wasm"),
+    iccUrl: assets("iccs"),
     verbosity: 0,
   });
   const document = await task.promise;
