@@ -374,11 +374,11 @@ test("[003-AC91] [003-AC92] shows all buttons in three languages, leaves the boo
     await expect(page.getByRole("link", { name: read, exact: true })).toBeVisible();
     await fine();
     await page.goto(`/books/${book.id}/read`);
-    await expect(page.getByLabel(goTo!)).toBeVisible();
+    await expect(page.getByRole("textbox", { name: goTo!, exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: open, exact: true })).toBeVisible();
-    await expect(page.getByLabel(chapter!, { exact: true })).toBeVisible();
-    await page.getByLabel(goTo!).fill("6");
-    await page.getByLabel(goTo!).press("Enter");
+    await expect(page.getByRole("combobox", { name: chapter!, exact: true })).toBeVisible();
+    await page.getByRole("textbox", { name: goTo!, exact: true }).fill("6");
+    await page.getByRole("textbox", { name: goTo!, exact: true }).press("Enter");
     await expect(page.locator("header").getByText("Боби дуюм")).toBeVisible();
     await expect.poll(() => stage(page).getByRole("img").first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1400);
     await fine();

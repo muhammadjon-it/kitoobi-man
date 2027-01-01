@@ -55,6 +55,14 @@ describe("the place in a book", () => {
     expect((await place(id, cookie)).page).toBe(5);
   });
 
+  it("[003-AC20] keeps the later of two quick turns when the first one was slow on its way", async () => {
+    setNowForTests("2026-12-30T08:00:02.000Z");
+    await save(id, cookie, { version, page: 1, through: 1, secondsAgo: 0.3 });
+    setNowForTests("2026-12-30T08:00:02.200Z");
+    await save(id, cookie, { version, page: 6, through: 7, secondsAgo: 0.6 });
+    expect((await place(id, cookie)).page).toBe(6);
+  });
+
   it("[003-AC24] opens a new version on the same or the last page and says that the book was updated", async () => {
     await save(id, cookie, { version, page: 7, through: 7 });
     await addVersion(id, await upload(8));
