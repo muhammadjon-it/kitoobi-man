@@ -8,6 +8,9 @@ import { coverColour } from "../catalog/cover-colour";
 import { AppError } from "../common/errors";
 import { isId, PrismaService } from "../prisma/prisma.service";
 
+/** A place from a moment ago counts as read now: the time of its way here would else make it look older or newer than the next one. */
+const MOMENT = 5;
+
 const whole = (value: unknown): number => (typeof value === "number" && Number.isInteger(value) ? value : NaN);
 
 /** Where each person stopped, and which books they have read to the end. */
@@ -30,6 +33,7 @@ export class PlacesService {
    * A device that had no connection says how long ago it read: its own clock may be wrong.
    */
   async save(reader: SessionUser | null, bookId: number, body: Record<string, unknown>): Promise<void> {
+    const arrived = now().getTime();
     await this.access.requireOpen(reader, bookId);
     const [versionId, page, through] = [whole(body.version), whole(body.page), whole(body.through)];
     const version = isId(versionId) ? await this.prisma.bookVersion.findFirst({ where: { id: versionId, bookId }, select: { pages: true } }) : null;
@@ -38,7 +42,7 @@ export class PlacesService {
     if (!good) throw new AppError("validation");
 
     const userId = reader!.id;
-    const readAt = new Date(now().getTime() - ago * 1000);
+    const readAt = new Date(ago < MOMENT ? arrived : arrived - ago * 1000);
     // One statement, so two devices at the same moment cannot put the earlier place over the later one.
     await this.prisma.$executeRaw`
       insert into reading_positions (user_id, book_id, version_id, page, read_at) values (${userId}, ${bookId}, ${versionId}, ${page}, ${readAt})

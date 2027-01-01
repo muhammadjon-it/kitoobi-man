@@ -12,7 +12,7 @@ afterEach(() => {
 it("[003-AC20] sends the places one after another, so a slow one cannot overtake a newer one", async () => {
   vi.useFakeTimers();
   const answers: ((response: Response) => void)[] = [];
-  const fetchMock = vi.fn((_url: string, _init: RequestInit) => new Promise<Response>((resolve) => answers.push(resolve)));
+  const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(() => new Promise<Response>((resolve) => answers.push(resolve)));
   vi.stubGlobal("fetch", fetchMock);
   const sent = () => fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body as string).page);
 
