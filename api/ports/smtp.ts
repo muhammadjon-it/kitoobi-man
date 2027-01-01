@@ -2,6 +2,8 @@ import { createTransport } from "nodemailer";
 import type { Mailer } from "./mail";
 
 const WAIT_MS = 10_000;
+// "No such person" or "mailbox full". A refused sender, a limit or a closed relay is a fault of the service, and everyone must hear of it.
+const BAD_ADDRESS = /^55[0-3][ -](5\.1\.[0-36]\b|5\.2\.|(?!\d\.\d|.*(relay|sender)))/i;
 
 function transport() {
   const { SMTP_HOST: host, SMTP_USER: user, SMTP_PASSWORD: pass = "" } = process.env;
@@ -26,7 +28,8 @@ export const smtpMail: Mailer = {
       await transport().sendMail({ from: process.env.MAIL_FROM, to, subject, text });
     } catch (error) {
       // Only this address is refused: the service itself works, so others must not hear that it is down.
-      if (!(error as { rejected?: string[] }).rejected?.length) throw error;
+      const { rejected, response = "" } = error as { rejected?: string[]; response?: string };
+      if (!rejected?.length || !BAD_ADDRESS.test(response)) throw error;
       console.error("The mail server refused the address of a letter.");
     }
   },
