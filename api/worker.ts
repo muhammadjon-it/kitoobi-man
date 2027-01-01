@@ -2,22 +2,14 @@
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
-import { ChapterFinder } from "./catalog/chapter-finder.service";
-import { PageMaker } from "./catalog/page-maker.service";
-import { boss, type Job } from "./jobs";
+import { boss } from "./jobs";
 import { assertProductionPorts } from "./ports/env";
+import { startWork } from "./work";
 
 assertProductionPorts();
 const app = await NestFactory.createApplicationContext(AppModule, { logger: ["error", "warn"] });
 const queue = await boss();
-// One book at a time: the computer has 8 GB of memory.
-await queue.work<Job["data"]>("book.findChapters", async ([job]) => {
-  await app.get(ChapterFinder).find(job!.data.versionId);
-});
-await queue.work<Job["data"]>("book.preparePages", async ([job]) => {
-  await app.get(PageMaker).make(job!.data.versionId);
-});
-await app.get(PageMaker).catchUp();
+await startWork(app, queue);
 console.log("Worker is ready");
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

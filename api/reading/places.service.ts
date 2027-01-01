@@ -36,7 +36,10 @@ export class PlacesService {
     const arrived = now().getTime();
     await this.access.requireOpen(reader, bookId);
     const [versionId, page, through] = [whole(body.version), whole(body.page), whole(body.through)];
-    const version = isId(versionId) ? await this.prisma.bookVersion.findFirst({ where: { id: versionId, bookId }, select: { pages: true } }) : null;
+    // A version that readers do not see yet has a larger id than the current one.
+    const { currentVersionId } = await this.prisma.book.findUniqueOrThrow({ where: { id: bookId }, select: { currentVersionId: true } });
+    const known = isId(versionId) && versionId <= currentVersionId!;
+    const version = known ? await this.prisma.bookVersion.findFirst({ where: { id: versionId, bookId }, select: { pages: true } }) : null;
     const ago = body.secondsAgo ?? 0;
     const good = version && page >= 1 && (through === page || through === page + 1) && through <= version.pages && typeof ago === "number" && ago >= 0 && ago < 1e9;
     if (!good) throw new AppError("validation");

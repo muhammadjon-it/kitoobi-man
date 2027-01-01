@@ -8,7 +8,7 @@ import { AppShell } from "@/ui/app-shell";
 import { MyBooks, PLAIN } from "./my-books";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getTranslations("reader"))("myBooks") };
+  return { title: (await getTranslations("common"))("myBooks") };
 }
 
 export default async function MyBooksPage() {

@@ -2,11 +2,12 @@
 
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { ApiFailure } from "@/data/api";
 import { readPicture } from "@/data/picture";
 import { Button } from "../button";
 import styles from "./reader.module.css";
+import { useReloadWhenClosed } from "./use-closed";
 
 const A4 = 595 / 842;
 const AGAIN = 5_000;
@@ -33,11 +34,7 @@ export function PagePicture({ bookId, version, n, title }: Props) {
   const { data, error, refetch } = useQuery(pagePicture(bookId, version, n));
   const [ratio, setRatio] = useState(A4);
   const failure = error && failureOf(error);
-  // Signed out, closed or replaced by a new version meanwhile: the page itself knows what to say.
-  const changed = !!failure && ["auth_required", "forbidden", "not_found", "conflict"].includes(failure.code);
-  useEffect(() => {
-    if (changed) window.location.reload();
-  }, [changed]);
+  const closed = useReloadWhenClosed(error);
 
   const size = { "--ratio": ratio } as CSSProperties;
   if (data) {
@@ -48,7 +45,7 @@ export function PagePicture({ bookId, version, n, title }: Props) {
       </div>
     );
   }
-  if (!failure || changed) {
+  if (!failure || closed) {
     return (
       <div className={styles.page} style={size} aria-busy="true">
         <p>{t("pageLoading", { n })}</p>

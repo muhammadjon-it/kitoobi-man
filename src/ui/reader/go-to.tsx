@@ -50,8 +50,11 @@ export function GoTo({ pages, chapters, chapter, onGo }: Props) {
       {chapters.length > 0 && (
         <label>
           <span>{t("chapter")}</span>
-          <select value={chapter} onChange={({ target }) => onGo(chapters[Number(target.value)]!.startPage)}>
-            {chapter < 0 && <option value={-1}>{t("chooseChapter")}</option>}
+          {/* The open chapter is only shown, so choosing it in the list leads to its beginning. */}
+          <select value="" onChange={({ target }) => onGo(chapters[Number(target.value)]!.startPage)}>
+            <option value="" hidden>
+              {chapters[chapter]?.title ?? t("chooseChapter")}
+            </option>
             {chapters.map(({ title, startPage }, index) => (
               <option key={index} value={index}>
                 {title} ({startPage})

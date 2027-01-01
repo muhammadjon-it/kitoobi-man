@@ -24,7 +24,6 @@
   "opens": "It opens for you on {day}.",
   "unavailable": "This book is not available now",
   "placeKept": "The page where you stopped is kept.",
-  "myBooks": "My books",
   "hello": "Hello, {name}! You are reading {count, plural, one {# book} other {# books}} now.",
   "helloDone": "Hello, {name}! You have read every book you started.",
   "stoppedAt": "Page {page} of {pages}",

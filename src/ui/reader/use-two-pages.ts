@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-// The same width at which the whole site changes to its phone look.
-const WIDE = "(min-width: 901px)";
+// The width at which the whole site changes to its phone look; a large phone held sideways is wide, but low.
+const WIDE = "(min-width: 901px) and (min-height: 500px)";
 
 const listen = (changed: () => void) => {
   const query = window.matchMedia(WIDE);
