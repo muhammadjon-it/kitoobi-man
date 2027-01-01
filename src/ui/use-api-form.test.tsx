@@ -38,6 +38,11 @@ describe("form after a failed request", () => {
     expect((screen.getByLabelText("login") as HTMLInputElement).value).toBe("ali@example.com");
     expect((screen.getByLabelText("password") as HTMLInputElement).value).toBe("");
 
+    // An empty password is not sent: it would count as a mistake. The person is asked to type it again.
+    fireEvent.click(screen.getByText("retry"));
+    expect(document.activeElement).toBe(screen.getByLabelText("password"));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
     fireEvent.change(screen.getByLabelText("password"), { target: { value: "secret-pass-1" } });
     fireEvent.click(screen.getByText("retry"));
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());

@@ -7,7 +7,7 @@ import { expectNoSideScroll } from "./helpers/walk";
 const failed = (page: Page) => page.getByRole("alert").filter({ hasText: "Not sent" });
 
 /** Presses the button without a connection, sees the message, and sends again with "Try again". */
-async function failsThenRetries(page: Page, button: string, kept: () => Promise<void>) {
+async function failsThenRetries(page: Page, button: string, kept: () => Promise<void>, before: () => Promise<void> = async () => {}) {
   let sent = 0;
   await page.route("**/api/**", (route) => (route.request().method() === "GET" ? route.continue() : route.abort()));
   await page.getByRole("button", { name: button, exact: true }).first().click();
@@ -19,6 +19,7 @@ async function failsThenRetries(page: Page, button: string, kept: () => Promise<
     if (route.request().method() !== "GET") sent++;
     return route.continue();
   });
+  await before();
   await failed(page).getByRole("button", { name: "Try again" }).click();
   await expect(failed(page)).toHaveCount(0);
   expect(sent).toBeGreaterThan(0);
@@ -26,6 +27,12 @@ async function failsThenRetries(page: Page, button: string, kept: () => Promise<
 }
 
 test("[001-AC15] keeps the typed values and offers a retry on the forms of a guest", async ({ page }) => {
+  // "Try again" without the password sends nothing and leads to its field.
+  const typeAgain = async () => {
+    await failed(page).getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByLabel("Password")).toBeFocused();
+    await page.keyboard.type("secret-pass-1");
+  };
   await inEnglish(page);
   await page.goto("/register");
   await page.getByLabel("First name").fill("Фирӯза");
@@ -35,7 +42,7 @@ test("[001-AC15] keeps the typed values and offers a retry on the forms of a gue
     await expect(page.getByLabel("First name")).toHaveValue("Фирӯза");
     await expect(page.getByLabel("Phone or e-mail")).toHaveValue("90 123");
     await expect(page.getByLabel("Password")).toHaveValue("");
-  });
+  }, typeAgain);
 
   await page.goto("/login");
   await page.getByLabel("Phone or e-mail").fill("nobody@example.com");
@@ -43,7 +50,7 @@ test("[001-AC15] keeps the typed values and offers a retry on the forms of a gue
   await failsThenRetries(page, "Sign in", async () => {
     await expect(page.getByLabel("Phone or e-mail")).toHaveValue("nobody@example.com");
     await expect(page.getByLabel("Password")).toHaveValue("");
-  });
+  }, typeAgain);
 
   await page.goto("/recover");
   await page.getByLabel("Phone or e-mail").fill("nobody@example.com");

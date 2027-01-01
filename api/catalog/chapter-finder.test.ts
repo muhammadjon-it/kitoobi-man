@@ -7,7 +7,7 @@ import { setQueueForTests, type Job } from "../jobs";
 import { takePdf } from "../pdf/intake";
 import { setAiForTests, type FoundChapter } from "../ports/ai";
 import { db, useApp } from "../test/app";
-import { createBook, findChaptersFor, requestChapters, saveEntry } from "../test/services";
+import { createBook, editorChapters, findChaptersFor, requestChapters, saveDraft, saveEntry } from "../test/services";
 
 
 let jobs: Job[] = [];
@@ -79,6 +79,19 @@ describe("finding chapters", () => {
     answer([{ title: "Ҳама", startPage: 1 }]);
     await findChaptersFor(versionId);
     expect(await state(versionId)).toBe("found");
+  });
+
+  it("[001-AC35] shows the chapters of a retry also after the owner saved an empty list, and never replaces typed ones", async () => {
+    const versionId = await uploadBook();
+    const { bookId } = (await db().bookVersion.findUnique({ where: { id: versionId } }))!;
+    await saveDraft(bookId, []);
+    answer([{ title: "Ҳама", startPage: 1 }]);
+    await findChaptersFor(versionId);
+    expect(await editorChapters(bookId)).toMatchObject({ state: "found", chapters: [{ title: "Ҳама", startPage: 1 }] });
+
+    await saveDraft(bookId, [{ title: "Дастӣ", startPage: 2 }]);
+    await findChaptersFor(versionId);
+    expect(await editorChapters(bookId)).toMatchObject({ chapters: [{ title: "Дастӣ", startPage: 2 }] });
   });
 
   it("[001-AC35] leaves the upload in place when the queue is down", async () => {

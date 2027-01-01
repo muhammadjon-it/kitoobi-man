@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { setNowForTests } from "@/shared/clock";
 import { assertProductionPorts } from "./env";
 import { readOutbox } from "./outbox";
+import { OutboxController } from "./outbox.controller";
 import { resetServicesForTests, setSmsForTests, smsService } from "./sms";
 
 
@@ -41,5 +42,14 @@ describe("outside services", () => {
   it("refuses to start in production with a stand-in", () => {
     expect(() => assertProductionPorts({ NODE_ENV: "production" })).toThrow(/SMS_PROVIDER/);
     expect(() => assertProductionPorts({ NODE_ENV: "development" })).not.toThrow();
+  });
+
+  it("[001-AC60] [001-AC61] refuses to start with a stand-in and hides its messages when nobody said that this is a developer's computer", async () => {
+    for (const NODE_ENV of [undefined, "", "prod"]) expect(() => assertProductionPorts({ NODE_ENV })).toThrow(/SMS_PROVIDER/);
+
+    for (const kind of ["", "production"]) {
+      vi.stubEnv("NODE_ENV", kind);
+      await expect(new OutboxController().list()).rejects.toMatchObject({ code: "not_found" });
+    }
   });
 });

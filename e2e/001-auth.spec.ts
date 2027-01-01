@@ -41,6 +41,39 @@ test("[001-AC5] signs in with phone or e-mail and returns to the previous page",
   await expect(page).toHaveURL("/register");
 });
 
+test("[001-AC5] returns to the page where the person pressed Sign in", async ({ page }) => {
+  const login = unique();
+  await register(page, login, "2000-01-01");
+  await expect(page.getByRole("heading", { name: "Catalogue" })).toBeVisible();
+
+  for (const from of ["/catalog?q=zzz", "/owner"]) {
+    await page.context().clearCookies({ name: "sid" });
+    await page.goto(from);
+    const menu = page.getByRole("button", { name: "Menu" });
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole("link", { name: "Sign in" }).first().click();
+    await page.getByLabel("Phone or e-mail").fill(login);
+    await page.getByLabel("Password").fill("secret-pass-1");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(from);
+  }
+});
+
+test("[001-AC52] [001-AC25] a reader under 18 sees the site in the language chosen at registration", async ({ page }) => {
+  await page.context().addCookies([{ name: "lang", value: "ru", url: "http://localhost:3000" }]);
+  await page.goto("/register");
+  await page.getByLabel("Имя").fill("Фирӯза");
+  await page.getByLabel("Фамилия").fill("Каримова");
+  await page.getByLabel("Дата рождения").fill("2015-01-01");
+  await page.getByLabel("Телефон или e-mail").fill(unique());
+  await page.getByLabel("Пароль").fill("secret-pass-1");
+  await page.locator("form").getByLabel("Язык сайта").selectOption("en");
+  await page.getByRole("button", { name: "Создать аккаунт" }).click();
+  await expect(page.getByText("parental control arrives")).toBeVisible();
+  await page.getByRole("link", { name: "To the catalogue" }).click();
+  await expect(page.getByRole("heading", { name: "Catalogue" })).toBeVisible();
+});
+
 test("[001-AC7] remembers the person after the browser is closed and forgets after sign-out", async ({ page, context, isMobile }) => {
   await register(page, unique(), "2000-01-01");
   await expect(page.getByRole("heading", { name: "Catalogue" })).toBeVisible();
