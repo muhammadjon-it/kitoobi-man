@@ -150,6 +150,12 @@ test("[003-AC4] opens a chosen chapter or page", async ({ page }) => {
   await expect(page.locator("header").getByText("Боби дуюм")).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await seePages(page, ...(isPhone(page) ? [6] : [6, 7]));
+  // Also while the list of chapters has the focus: no key may throw the reader to the beginning of the book.
+  await page.getByLabel("Chapter").focus();
+  await page.keyboard.press("ArrowRight");
+  await seePages(page, ...(isPhone(page) ? [7] : [8]));
+  await page.keyboard.press("ArrowLeft");
+  await seePages(page, ...(isPhone(page) ? [6] : [6, 7]));
 });
 
 test("[003-AC5] stays in place for a missing page and says how many pages there are", async ({ page }) => {
