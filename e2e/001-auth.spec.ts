@@ -123,8 +123,13 @@ test("[001-AC62] accepts only the new password and ends the other sessions", asy
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText("we sent a link")).toBeVisible();
 
-  await page.goto("/dev/outbox");
-  const text = await page.locator(`article[data-to="${login}"]`).first().innerText();
+  // The letter goes out after the answer.
+  const letter = page.locator(`article[data-to="${login}"]`).first();
+  await expect(async () => {
+    await page.goto("/dev/outbox");
+    await expect(letter).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const text = await letter.innerText();
   await page.goto(/http:\/\/localhost:3000(\/recover\?token=[\w-]+)/.exec(text)![1]!);
   await page.getByLabel("New password").fill("new-password-2");
   await expectNoSideScroll(page);
