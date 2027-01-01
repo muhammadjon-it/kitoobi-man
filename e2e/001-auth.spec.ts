@@ -70,6 +70,7 @@ test("[001-AC52] [001-AC25] a reader under 18 sees the site in the language chos
   await page.locator("form").getByLabel("Язык сайта").selectOption("en");
   await page.getByRole("button", { name: "Создать аккаунт" }).click();
   await expect(page.getByText("parental control arrives")).toBeVisible();
+  await expect(page.getByLabel("Site language")).toHaveValue("en");
   await page.getByRole("link", { name: "To the catalogue" }).click();
   await expect(page.getByRole("heading", { name: "Catalogue" })).toBeVisible();
 });

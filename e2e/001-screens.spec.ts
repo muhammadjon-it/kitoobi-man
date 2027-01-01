@@ -43,13 +43,19 @@ test("[001-AC2] names the wrong field and keeps the other values", async ({ page
   await fillRegistration(page, "ali@mail", "short", "2999-01-01");
   await expect(page.getByText("The password needs at least 8 characters")).toBeVisible();
   await expect(page.getByText("cannot be in the future")).toBeVisible();
+  await expect(page.getByText("Check the e-mail")).toBeVisible();
   await expect(page.getByLabel("First name")).toHaveValue("Фирӯза");
+  await expect(page.getByLabel("Phone or e-mail")).toHaveValue("ali@mail");
+  await expect(page.getByLabel("Password")).toHaveValue("");
 });
 
 test("[001-AC3] refuses a taken e-mail and offers sign-in or recovery", async ({ page }) => {
   const login = await account(page);
   await fillRegistration(page, login, PASSWORD);
   await expect(page.getByText("There is already an account")).toBeVisible();
+  const form = page.locator("form").filter({ hasText: "There is already an account" });
+  await expect(form.getByRole("link", { name: "Sign in" }).first()).toHaveAttribute("href", "/login");
+  await expect(form.getByRole("link", { name: "Password recovery" })).toHaveAttribute("href", "/recover");
 });
 
 test("[001-AC6] answers a wrong password with one message", async ({ page }) => {
@@ -68,7 +74,9 @@ test("[001-AC8] pauses sign-in after 5 mistakes and shows the time", async ({ pa
     await signIn(page, login, "wrong-pass-1");
     await answered;
   }
-  await expect(page.getByText("Too many mistakes. Try again after")).toBeVisible();
+  // 15 minutes from now on the clock of Dushanbe, whatever the clock of the computer shows.
+  const times = [14, 15].map((minutes) => new Date(Date.now() + minutes * 60_000).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dushanbe" }));
+  await expect(page.getByText(new RegExp(`Try again after (${times.join("|")})`))).toBeVisible();
 });
 
 test("[001-AC60] [001-AC63] sends a code by SMS and refuses a wrong one", async ({ page }) => {

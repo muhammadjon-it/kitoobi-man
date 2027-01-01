@@ -7,7 +7,7 @@ import { setQueueForTests, type Job } from "../jobs";
 import { takePdf } from "../pdf/intake";
 import { setAiForTests, type FoundChapter } from "../ports/ai";
 import { db, useApp } from "../test/app";
-import { createBook, editorChapters, findChaptersFor, requestChapters, saveDraft, saveEntry } from "../test/services";
+import { confirmChapters, createBook, editorChapters, findChaptersFor, readerChapters, requestChapters, saveDraft, saveEntry } from "../test/services";
 
 
 let jobs: Job[] = [];
@@ -92,6 +92,13 @@ describe("finding chapters", () => {
     await saveDraft(bookId, [{ title: "Дастӣ", startPage: 2 }]);
     await findChaptersFor(versionId);
     expect(await editorChapters(bookId)).toMatchObject({ chapters: [{ title: "Дастӣ", startPage: 2 }] });
+
+    // Readers keep the confirmed list; the found one waits as a draft.
+    await confirmChapters(bookId);
+    await saveDraft(bookId, []);
+    await findChaptersFor(versionId);
+    expect(await editorChapters(bookId)).toMatchObject({ confirmed: false, chapters: [{ title: "Ҳама", startPage: 1 }] });
+    expect(await readerChapters(bookId)).toEqual([{ title: "Дастӣ", startPage: 2 }]);
   });
 
   it("[001-AC35] leaves the upload in place when the queue is down", async () => {
