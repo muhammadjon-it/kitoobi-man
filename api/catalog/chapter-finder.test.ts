@@ -31,7 +31,7 @@ describe("finding chapters", () => {
   beforeEach(() => {
     vi.stubEnv("FILE_DIR", mkdtempSync(path.join(tmpdir(), "files-")));
     jobs = [];
-    setQueueForTests({ send: async (job) => void jobs.push(job) });
+    setQueueForTests({ send: async (job) => void (job.name === "book.findChapters" && jobs.push(job)) });
   });
   afterEach(() => {
     vi.unstubAllEnvs();

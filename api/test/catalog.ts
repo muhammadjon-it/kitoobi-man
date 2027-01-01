@@ -2,6 +2,8 @@
 import { SESSION_COOKIE } from "../common/cookies";
 import { takePdf } from "../pdf/intake";
 import { makePdf } from "./make-pdf";
+import { VersionsService } from "../catalog/versions.service";
+import { service } from "./app";
 import { createBook, createSession, register, saveEntry, setRole } from "./services";
 
 export async function ownerCookie(): Promise<string> {
@@ -23,3 +25,5 @@ export async function draftBook(over: Partial<Parameters<typeof createBook>[0]> 
   const categoryId = over.categoryId ?? String(await literature());
   return (await createBook({ uploadId: await upload(), title: "Китоб", author: "Муаллиф", year: "2024", lang: "tg", age: "6", grade: "", subjectId: "", ...over, categoryId })).id;
 }
+
+export const addVersion = (bookId: number, uploadId: string, note = "Тағйирот") => service(VersionsService).add(bookId, { uploadId, note });

@@ -30,7 +30,7 @@ describe("versions of a book", () => {
   beforeEach(async () => {
     vi.stubEnv("FILE_DIR", mkdtempSync(path.join(tmpdir(), "files-")));
     jobs = [];
-    setQueueForTests({ send: async (job) => void jobs.push(job) });
+    setQueueForTests({ send: async (job) => void (job.name === "book.findChapters" && jobs.push(job)) });
     setNowForTests("2026-11-02T08:00:00Z");
     owner = await ownerCookie();
     book = await draftBook();

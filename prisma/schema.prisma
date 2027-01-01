@@ -26,6 +26,8 @@ model User {
   recoveryRequests RecoveryRequest[]
   birthRequests    BirthRequest[]    @relation("asked")
   decidedRequests  BirthRequest[]    @relation("decided")
+  places           ReadingPlace[]
+  finished         FinishedBook[]
 
   @@map("users")
 }
@@ -131,6 +133,8 @@ model Book {
   category         Category      @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "books_category_id_categories_id_fk")
   subject          Subject?      @relation(fields: [subjectId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "books_subject_id_subjects_id_fk")
   versions         BookVersion[]
+  places           ReadingPlace[]
+  finished         FinishedBook[]
 
   @@index([searchText(ops: raw("gin_trgm_ops"))], map: "books_search", type: Gin)
   @@map("books")
@@ -150,6 +154,8 @@ model BookVersion {
   chaptersState String       @default("waiting") @map("chapters_state")
   book          Book         @relation(fields: [bookId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "book_versions_book_id_books_id_fk")
   chapterSets   ChapterSet[]
+  pictures      BookPage[]
+  places        ReadingPlace[]
 
   @@unique([bookId, n], map: "book_versions_n")
   @@map("book_versions")
@@ -178,4 +184,46 @@ model Chapter {
 
   @@unique([setId, n], map: "chapters_n")
   @@map("chapters")
+}
+
+/// One picture per page, made by the worker after an upload (003-D1)
+model BookPage {
+  versionId Int         @map("version_id")
+  n         Int
+  imageKey  String      @map("image_key")
+  width     Int
+  height    Int
+  version   BookVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "book_pages_version_id_fk")
+
+  @@id([versionId, n])
+  @@map("book_pages")
+}
+
+/// Where a person stopped in a book. The latest reading wins, whatever device it was on (003-D4).
+model ReadingPlace {
+  userId    Int         @map("user_id")
+  bookId    Int         @map("book_id")
+  /// The version that was open; `page` is a page of it
+  versionId Int         @map("version_id")
+  page      Int
+  readAt    DateTime    @map("read_at") @db.Timestamptz(6)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "reading_positions_user_id_fk")
+  book      Book        @relation(fields: [bookId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "reading_positions_book_id_fk")
+  version   BookVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "reading_positions_version_id_fk")
+
+  @@id([userId, bookId])
+  @@index([userId, readAt], map: "reading_positions_last")
+  @@map("reading_positions")
+}
+
+/// The last page of the book was opened (003-D8)
+model FinishedBook {
+  userId     Int      @map("user_id")
+  bookId     Int      @map("book_id")
+  finishedAt DateTime @map("finished_at") @db.Timestamptz(6)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "book_finished_user_id_fk")
+  book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "book_finished_book_id_fk")
+
+  @@id([userId, bookId])
+  @@map("book_finished")
 }

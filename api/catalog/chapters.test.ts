@@ -29,7 +29,7 @@ describe("chapter editor", () => {
   beforeEach(async () => {
     vi.stubEnv("FILE_DIR", mkdtempSync(path.join(tmpdir(), "files-")));
     jobs = [];
-    setQueueForTests({ send: async (job) => void jobs.push(job) });
+    setQueueForTests({ send: async (job) => void (job.name === "book.findChapters" && jobs.push(job)) });
     owner = await ownerCookie();
     book = await draftBook();
   });
