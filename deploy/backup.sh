@@ -12,7 +12,8 @@ trap 'rm -f "$FILE.part"' EXIT
 PGPASSWORD=$(sed 's#.*kitobi:\([^@]*\)@.*#\1#' <<< "$DATABASE") pg_dump --format=custom --file="$FILE.part" -h 127.0.0.1 -U kitobi kitobi
 pg_restore --list "$FILE.part" > /dev/null
 mv "$FILE.part" "$FILE"
+# Before the books: they may fail on a full disk, and then old copies must still go.
+find $TO -maxdepth 1 -name "kitobi-*.dump" -mtime +14 -delete
 # A book that was deleted on the site stays in the copy.
 rsync -a /var/lib/kitobi/files/ $TO/files/
-find $TO -maxdepth 1 -name "kitobi-*.dump" -mtime +14 -delete
 echo "Copy: $FILE"

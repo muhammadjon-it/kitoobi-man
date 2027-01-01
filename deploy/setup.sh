@@ -99,7 +99,13 @@ nginx -t
 systemctl reload nginx
 ufw allow OpenSSH
 # Some companies use another port for SSH; closing it would lock the owner out.
-for port in $(sshd -T 2> /dev/null | sed -n 's/^port //p'); do ufw allow "$port/tcp"; done
+mkdir -p /run/sshd
+ssh_ports() {
+  sshd -T 2> /dev/null | sed -n 's/^port //p'
+  systemctl show ssh.socket --property=Listen 2> /dev/null | sed -nE 's/.*:([0-9]+) \(Stream\).*/\1/p'
+  awk '{ print $4 }' <<< "${SSH_CONNECTION:-}"
+}
+for port in $(ssh_ports | sort -u); do ufw allow "$port/tcp"; done
 ufw allow "Nginx Full"
 ufw --force enable
 if [ -z "${NO_CERTIFICATE:-}" ]; then certbot --nginx --non-interactive --agree-tos --redirect --hsts -m "$EMAIL" -d "$DOMAIN"; fi
