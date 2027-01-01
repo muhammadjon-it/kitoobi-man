@@ -34,7 +34,7 @@ describe("what part 001 must not do", () => {
   it("[001-AC51] answers every address of a book that nobody may know of in the same way, and gives nobody the file", async () => {
     const about = allRoutes().filter(({ path }) => path.startsWith("/api/books/"));
     expect(about.length).toBeGreaterThan(1);
-    for (const { method, path } of about) expect((await at(method, path)(request("/x", { method }), { params: Promise.resolve({ id: "999999" }) })).status, path).toBe(404);
+    for (const { method, path } of about) expect((await at(method, path)(request("/x", { method, body: method === "GET" ? undefined : {} }), { params: Promise.resolve({ id: "999999" }) })).status, path).toBe(404);
     expect(controllers.filter(({ code }) => /fileKey|application\/pdf/.test(code)).map(({ name }) => name)).toEqual([]);
     // Controllers read only covers from the store; pages go through the reading service, which asks for access first (003-AC53).
     expect(controllers.flatMap(({ name, code }) => Array(code.match(/fileStore\(\)/g)?.length ?? 0).fill(name))).toEqual(["catalogue.controller.ts"]);

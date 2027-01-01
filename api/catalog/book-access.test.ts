@@ -111,7 +111,7 @@ describe("a book over the API", () => {
     const open = ["/api/books/:id", "/api/books/:id/cover"];
     for (const { method, path: address } of allRoutes().filter((route) => route.path.startsWith("/api/books/"))) {
       for (const cookie of [undefined, `${SESSION_COOKIE}=${await createSession(userId)}`]) {
-        const { status } = await at(method, address)(request("/x", { method, cookie }), { params: Promise.resolve({ id: String(id) }) });
+        const { status } = await at(method, address)(request("/x", { method, cookie, body: method === "GET" ? undefined : {} }), { params: Promise.resolve({ id: String(id) }) });
         expect(status, `${method} ${address}`).toBe(open.includes(address) ? 200 : cookie ? 403 : 401);
       }
     }
