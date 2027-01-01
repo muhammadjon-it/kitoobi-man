@@ -27,6 +27,8 @@ const ask = (login: string) => call(recoverRoute, { login });
 const confirm = (body: Record<string, string>) => call(confirmRoute, body);
 const signIn = (login: string, password: string) => call(loginRoute, { login, password });
 const lastCode = async () => /\d{6}/.exec((await readOutbox())[0]!.text)![0];
+/** A letter goes out after the answer. */
+const letters = (count: number) => vi.waitFor(async () => expect(await readOutbox()).toHaveLength(count));
 const lastToken = async () => /token=([\w-]+)/.exec((await readOutbox())[0]!.text)![1]!;
 const WRONG = { ok: false, error: { code: "validation", fields: { code: "wrong" } } };
 
@@ -65,6 +67,7 @@ describe("password recovery", () => {
   it("[001-AC61] sends a link that works once and for 1 hour", async () => {
     await person(MAIL);
     expect((await ask(MAIL)).body).toEqual({ ok: true, data: { kind: "email" } });
+    await letters(1);
     expect((await readOutbox())[0]).toMatchObject({ kind: "mail", to: MAIL });
     expect((await readOutbox())[0]!.text).toContain("http://localhost:3000/recover?token=");
     const token = await lastToken();
@@ -73,6 +76,7 @@ describe("password recovery", () => {
     expect((await confirm({ token, password: fresh })).body).toEqual(WRONG);
 
     await ask(MAIL);
+    await letters(2);
     const next = await lastToken();
     expect((await confirm({ token: next, password: fresh })).status).toBe(200);
     expect((await confirm({ token: next, password: "third-password" })).body).toEqual(WRONG);
@@ -104,9 +108,11 @@ describe("password recovery", () => {
   it("[001-AC63] ends the other links of the person once the password is new", async () => {
     await person(MAIL);
     await ask(MAIL);
+    await letters(1);
     const first = await lastToken();
     setNowForTests("2026-12-30T10:05:00Z");
     await ask(MAIL);
+    await letters(2);
     expect((await confirm({ token: await lastToken(), password: fresh })).status).toBe(200);
     expect((await confirm({ token: first, password: "third-password" })).body).toEqual(WRONG);
     expect((await signIn(MAIL, fresh)).status).toBe(200);
