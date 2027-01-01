@@ -13,6 +13,7 @@ import styles from "./book.module.css";
 export function Book({ id }: { id: string }) {
   const { book, colour, access, chapters, history } = useSuspenseQuery(queries.book(id)).data;
   const t = useTranslations("book");
+  const reader = useTranslations("reader");
   const locale = useLocale();
   const reasons = access.open ? [] : access.reasons;
   const tooYoung = reasons.find((reason) => reason.code === "age");
@@ -39,7 +40,13 @@ export function Book({ id }: { id: string }) {
             <h1>{book.title}</h1>
           </div>
           <p>{book.author}</p>
-          {access.open && <p className={styles.note}>{t("soon")}</p>}
+          {access.open && (
+            <ButtonLink href={`/books/${book.id}/read`} look="amber">
+              <Icon name="open" size={20} />
+              {t("read")}
+            </ButtonLink>
+          )}
+          {reasons.some((reason) => reason.code === "hidden_started") && <p className={styles.note}>{reader("unavailable")}</p>}
           {tooYoung && (
             <p className={styles.note}>
               <Icon name="lock" size={20} />

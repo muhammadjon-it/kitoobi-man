@@ -3,6 +3,7 @@ import type { AdminsController } from "@api/accounts/admins.controller";
 import type { MeController } from "@api/accounts/me.controller";
 import type { CatalogueController } from "@api/catalog/catalogue.controller";
 import type { OwnerBooksController } from "@api/catalog/owner-books.controller";
+import type { ReadingController } from "@api/reading/reading.controller";
 import type { OutboxController } from "@api/ports/outbox.controller";
 
 /** JSON has no dates: they arrive as text. */
@@ -20,6 +21,8 @@ export type OwnerBook = Answer<OwnerBooksController["one"]>;
 export type Chapters = Answer<OwnerBooksController["readChapters"]>;
 export type FileLimit = Answer<OwnerBooksController["fileLimit"]>;
 export type Uploaded = Answer<OwnerBooksController["upload"]>;
+export type Reading = Answer<ReadingController["open"]>;
+export type MyBooks = Answer<ReadingController["mine"]>;
 export type Admins = Answer<AdminsController["list"]>;
 export type Requests = Answer<AdminsController["waiting"]>;
 export type Outbox = Answer<OutboxController["list"]>;

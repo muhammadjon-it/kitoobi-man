@@ -30,6 +30,7 @@ export function Shell({ children, colour }: { children: ReactNode; colour?: stri
   const owner = hasRole(user, "owner");
 
   const items: NavItem[] = [
+    ...(user ? ([{ href: "/my-books", label: t("myBooks"), icon: "open" }] as const) : []),
     { href: "/catalog", also: "/books", label: t("catalog"), icon: "book" },
     ...(owner
       ? ([

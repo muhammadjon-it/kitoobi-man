@@ -1,0 +1,316 @@
+/* The reader in design v5: .rdr, .rt0, .dsk, .spr, .flb, .rb0. The pages are the pictures of the book itself. */
+.reader {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  background: #e9edf6;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 32px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+}
+
+.icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.title {
+  flex: 1;
+  line-height: 1.3;
+}
+
+.title h1,
+.title p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title h1 {
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.title p {
+  font-size: 14px;
+  color: var(--mut);
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  border-radius: 15px;
+  background: var(--pale);
+}
+
+.zoom output {
+  min-width: 46px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+  padding: 4px 20px;
+  background: var(--amber);
+}
+
+.note button {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.wait {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+}
+
+.desk {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 20px;
+  min-height: 0;
+  padding: 20px 28px;
+}
+
+.turn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(12 16 34 / 0.18);
+  cursor: pointer;
+}
+
+.turn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* The page always fits whole; `--zoom` makes it larger than the stage, which then scrolls. */
+.stage {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  overflow: auto;
+  container-type: size;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.zoomed {
+  touch-action: auto;
+  cursor: grab;
+}
+
+.spread {
+  display: flex;
+  flex: none;
+  margin: auto;
+  background: #fffefa;
+  box-shadow:
+    0 0 0 1px #d9d3c3,
+    0 10px 24px rgb(12 16 34 / 0.14);
+}
+
+.page {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: calc(min(100cqw / var(--columns), 100cqh * var(--ratio)) * var(--zoom));
+  aspect-ratio: var(--ratio);
+  text-align: center;
+}
+
+.page + .page {
+  border-left: 1px solid #e6e0d0;
+}
+
+.page p {
+  padding: 0 16px;
+}
+
+.page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 10px 32px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+
+.place {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bar {
+  flex: 1 1 120px;
+  height: 6px;
+  border-radius: 3px;
+  background: #dde3f5;
+}
+
+.bar i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--blue);
+}
+
+.goTo,
+.goTo form,
+.goTo label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.goTo {
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.goTo label span {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.goTo input,
+.goTo select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--field-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.goTo input {
+  width: 76px;
+}
+
+.goTo select {
+  max-width: 260px;
+  text-overflow: ellipsis;
+}
+
+.goTo [aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.goTo > p {
+  flex-basis: 100%;
+  font-size: 15px;
+  color: var(--danger);
+}
+
+@media (max-width: 900px) {
+  .top {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .title h1 {
+    font-size: 16px;
+  }
+
+  .title p {
+    font-size: 13px;
+  }
+
+  .zoom output {
+    min-width: 40px;
+    font-size: 14px;
+  }
+
+  .desk {
+    gap: 0;
+    padding: 10px;
+  }
+
+  /* On a phone the page turns by a swipe or by its edge; the buttons stay for the keyboard and a screen reader. */
+  .turn {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .bottom {
+    gap: 8px 12px;
+    padding: 8px 12px 10px;
+  }
+
+  .goTo {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .goTo > label {
+    flex: 1 1 180px;
+  }
+
+  .goTo select {
+    flex: 1;
+    max-width: none;
+  }
+
+  .goTo input {
+    width: 64px;
+  }
+}

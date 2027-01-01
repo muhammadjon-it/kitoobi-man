@@ -13,6 +13,7 @@ const PATHS = {
   lock: "M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3",
   file: "M12 4v12M7 11l5 5 5-5M4 20h16",
   link: "M9 15l6-6M10 7l2-2a4 4 0 0 1 6 6l-2 2M14 17l-2 2a4 4 0 0 1-6-6l2-2",
+  next: "M9 5l7 7-7 7",
   plus: "M12 5v14M5 12h14",
   minus: "M5 12h14",
   send: "M21 3 3 10.5l7 3 3 7z",

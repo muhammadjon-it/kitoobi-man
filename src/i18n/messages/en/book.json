@@ -19,7 +19,7 @@
     "other": "Other"
   },
   "coverOf": "Cover of {title}",
-  "soon": "Reading comes soon",
+  "read": "Read",
   "closed": "This book is for {age}+, it is closed for now",
   "signInToRead": "Sign in to read",
   "notFound": "Book not found",

@@ -12,6 +12,8 @@ export const queries = {
   dictionaries: from<Answers.Dictionaries>("/api/dictionaries"),
   books: (filters: Partial<FilterValues>) => from<Answers.Found>(`/api/books?${asQuery(filters)}`),
   book: (id: string) => from<Answers.BookPage>(`/api/books/${encodeURIComponent(id)}`),
+  reading: (id: string) => from<Answers.Reading>(`/api/books/${encodeURIComponent(id)}/read`),
+  myBooks: from<Answers.MyBooks>("/api/me/books"),
   ownerBooks: from<Answers.OwnerBooks>("/api/owner/books"),
   ownerBook: (id: string) => from<Answers.OwnerBook>(`/api/owner/books/${encodeURIComponent(id)}`),
   chapters: (id: string) => from<Answers.Chapters>(`/api/owner/books/${encodeURIComponent(id)}/chapters`),

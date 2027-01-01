@@ -1,0 +1,161 @@
+/* "My books" in design v5: .bn, .bw, .bl, .br, .rd. */
+.head {
+  overflow: hidden;
+  margin: -36px -48px 0;
+  padding-top: 34px;
+  border-bottom: 10px solid rgb(0 0 0 / 0.3);
+  color: #fff;
+}
+
+.hello {
+  padding: 0 48px 26px;
+}
+
+.hello p {
+  margin-top: 5px;
+  color: rgb(255 255 255 / 0.86);
+}
+
+.last {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+}
+
+.last li {
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  padding: 30px 32px 0 48px;
+}
+
+.last li + li {
+  padding-left: 36px;
+  border-radius: 28px 0 0 0;
+}
+
+.last a,
+.others li > a:first-child {
+  flex: none;
+}
+
+.head img,
+.others img {
+  display: block;
+  height: auto;
+  border-radius: 2px 6px 6px 2px;
+  box-shadow:
+    0 1px 2px rgb(12 16 34 / 0.3),
+    0 6px 14px rgb(12 16 34 / 0.2);
+}
+
+.last li:nth-child(2) img {
+  width: 164px;
+}
+
+.about {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.last .about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: center;
+  gap: 9px;
+  padding: 18px 0;
+}
+
+.last b {
+  font-size: 18px;
+  color: #ffe2a3;
+}
+
+.last h2 {
+  font-size: 30px;
+  line-height: 1.12;
+}
+
+.last p {
+  color: rgb(255 255 255 / 0.85);
+}
+
+.last .about a {
+  margin-top: 8px;
+}
+
+.last .state {
+  font-weight: 600;
+  color: #fff;
+}
+
+.others {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.others li {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.others p {
+  color: var(--mut);
+}
+
+.others .state {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .head {
+    margin: -22px -20px 0;
+    padding-top: 12px;
+    border-bottom: 0;
+  }
+
+  .hello {
+    padding: 0 20px 16px;
+  }
+
+  .last {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .last li,
+  .last li + li {
+    gap: 18px;
+    padding: 20px 20px 0;
+    border-radius: 0;
+  }
+
+  .last li img {
+    width: 132px;
+  }
+
+  .last li:nth-child(2) img {
+    width: 112px;
+  }
+
+  .last .about {
+    gap: 6px;
+    padding: 0 0 14px;
+  }
+
+  .last h2 {
+    font-size: 22px;
+  }
+
+  .last b {
+    font-size: 16px;
+  }
+
+  .others li {
+    flex-wrap: wrap;
+  }
+}
