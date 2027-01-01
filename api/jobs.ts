@@ -2,7 +2,12 @@ import { PgBoss } from "pg-boss";
 import { databaseUrl } from "./prisma/address";
 
 /** Work that must not make a page wait (ADR-0001). The worker picks it up. */
-export type Job = { name: "book.findChapters" | "book.preparePages"; data: { versionId: number } };
+export type Job = {
+  name: "book.findChapters" | "book.preparePages";
+  data: { versionId: number };
+  /** Old work that lets a new book go first. */
+  later?: boolean;
+};
 export interface JobQueue {
   send(job: Job): Promise<void>;
 }
@@ -16,7 +21,8 @@ export function boss(): Promise<PgBoss> {
     await queue.start();
     await queue.createQueue("book.findChapters");
     // A book of several hundred pages takes minutes to draw.
-    await queue.createQueue("book.preparePages", { expireInSeconds: 3 * 3600, retryLimit: 3, retryDelay: 30 });
+    // "short": a book waits in the queue only once.
+    await queue.createQueue("book.preparePages", { policy: "short", expireInSeconds: 3 * 3600, retryLimit: 3, retryDelay: 30 });
     return queue;
   })().catch((error) => {
     started = null;
@@ -27,7 +33,7 @@ export function boss(): Promise<PgBoss> {
 
 const real: JobQueue = {
   async send(job) {
-    await (await boss()).send(job.name, job.data);
+    await (await boss()).send(job.name, job.data, { singletonKey: String(job.data.versionId), priority: job.later ? 0 : 1 });
   },
 };
 

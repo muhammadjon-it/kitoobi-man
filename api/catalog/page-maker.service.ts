@@ -12,9 +12,9 @@ export class PageMaker {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Asks the worker. A queue that is down does not stop the upload: the worker looks for missing pages when it starts. */
-  async request(versionId: number): Promise<void> {
+  async request(versionId: number, later = false): Promise<void> {
     await jobQueue()
-      .send({ name: "book.preparePages", data: { versionId } })
+      .send({ name: "book.preparePages", data: { versionId }, later })
       .catch(() => console.error("Job queue is down"));
   }
 
@@ -24,7 +24,7 @@ export class PageMaker {
       select v.id from book_versions v
       where v.pages > (select count(*) from book_pages p where p.version_id = v.id)
       order by v.id desc`;
-    for (const { id } of behind) await this.request(id);
+    for (const { id } of behind) await this.request(id, true);
   }
 
   /** The worker's job. Done pages stay, so it can be repeated at any time. */
