@@ -34,14 +34,16 @@ export function LanguageSwitch({ signedIn = false }: { signedIn?: boolean }) {
   const current = useLocale();
   const t = useTranslations("common");
   const router = useRouter();
-  const [wanted, setWanted] = useState(current);
+  // Counts only while the page is still in the language it was made from: the page can also change without this switch.
+  const [choice, setChoice] = useState<{ from: string; to: string } | null>(null);
+  const wanted = choice?.from === current ? choice.to : current;
   const { mutate, isError: failed } = useMutation({
     mutationFn: async (lang: Language) => signedIn && callApi("/api/me", { method: "PATCH", body: { lang } }),
     onSuccess: (_, language) => {
       rememberLanguage(language);
       router.refresh();
     },
-    onError: () => setWanted(current),
+    onError: () => setChoice(null),
   });
 
   // The old words stay until the new ones are here.
@@ -54,7 +56,7 @@ export function LanguageSwitch({ signedIn = false }: { signedIn?: boolean }) {
 
   const choose = (language: string | undefined) => {
     if (!isLanguage(language) || language === current) return;
-    setWanted(language);
+    setChoice({ from: current, to: language });
     mutate(language);
   };
   const box = useTypedEarly<HTMLDivElement>((typed) => choose(typed.language));

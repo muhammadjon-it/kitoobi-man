@@ -53,7 +53,7 @@ describe("sign-in", () => {
     expect(set).toContain("HttpOnly");
     const cookie = cookieFrom(response);
 
-    // Each visit prolongs the cookie too, or a daily reader would be signed out a year after signing in.
+    // Using the site prolongs the cookie too, or a daily reader would be signed out a year after signing in.
     const visit = await at("GET", "/api/me")(request("/api/me", { cookie }));
     expect(cookieFrom(visit)).toBe(cookie);
     expect(visit.headers.getSetCookie().join()).toContain("Max-Age=31536000");

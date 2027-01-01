@@ -17,7 +17,7 @@ export class MeController {
     private readonly birthDates: BirthDateService,
   ) {}
 
-  /** The browser asks this on every visit, so the cookie moves forward together with the session (001-AC7, ADR-0003). */
+  /** The browser asks this again and again while a page is in use, and the cookie moves forward with the session (001-AC7, ADR-0003). */
   @Get()
   async me(@Me() { firstName, lastName, phone, email, birthDate, lang, role, id }: SessionUser, @Req() request: Request, @Res({ passthrough: true }) response: Response) {
     setSessionCookie(response, readCookie(request, SESSION_COOKIE)!);
