@@ -1,0 +1,9 @@
+[Unit]
+Description=Китоби ман: a copy every night
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Asia/Dushanbe
+Persistent=true
+
+[Install]
+WantedBy=timers.target

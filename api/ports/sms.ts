@@ -13,13 +13,14 @@ const outboxSms: SmsSender = {
   send: (to, text) => putInOutbox({ kind: "sms", to, text }),
 };
 
+const refuse = () => Promise.reject(new Error("There is no SMS company yet"));
+const noSms: SmsSender = { probe: refuse, send: refuse };
+
 let replacement: SmsSender | null = null;
 
 function adapter(): SmsSender {
   if (replacement) return replacement;
-  const name = provider("SMS_PROVIDER");
-  if (name !== "outbox") throw new Error(`No SMS adapter named ${name}`);
-  return outboxSms;
+  return provider("SMS_PROVIDER") === "none" ? noSms : outboxSms;
 }
 
 export function smsService(): SmsSender {

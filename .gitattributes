@@ -1,0 +1,2 @@
+# These files run on the Linux server, where a Windows line end breaks them.
+deploy/** text eol=lf

@@ -42,13 +42,14 @@ export class RecoveryService {
     const user = await this.accounts.findBy(identifier);
     const id = await this.remember(identifier, secret, user?.id ?? null);
     if (user) {
-      try {
-        await send(identifier, secret, chooseLanguage({ account: user.lang, cookie: language }));
-      } catch (error) {
+      const sent = send(identifier, secret, chooseLanguage({ account: user.lang, cookie: language })).catch(async (error: unknown) => {
         // Not sent, so it does not count towards the five (001-AC66).
         await this.prisma.recoveryRequest.deleteMany({ where: { id } });
         throw error;
-      }
+      });
+      // A letter takes a second or more: waiting for it would show that the account exists (001-AC64).
+      if (byPhone) await sent;
+      else sent.catch(() => console.error("A letter was not sent."));
     }
     return { kind: identifier.kind };
   }

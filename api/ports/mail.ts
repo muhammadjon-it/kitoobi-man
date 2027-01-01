@@ -1,6 +1,7 @@
 import { guarded } from "./breaker";
 import { provider } from "./env";
 import { putInOutbox } from "./outbox";
+import { smtpMail } from "./smtp";
 
 export interface Mailer {
   probe(): Promise<void>;
@@ -16,9 +17,7 @@ let replacement: Mailer | null = null;
 
 function adapter(): Mailer {
   if (replacement) return replacement;
-  const name = provider("MAIL_PROVIDER");
-  if (name !== "outbox") throw new Error(`No mail adapter named ${name}`);
-  return outboxMail;
+  return provider("MAIL_PROVIDER") === "smtp" ? smtpMail : outboxMail;
 }
 
 export function mailService(): Mailer {

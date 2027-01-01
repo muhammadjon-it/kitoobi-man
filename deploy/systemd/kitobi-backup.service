@@ -1,0 +1,7 @@
+[Unit]
+Description=Китоби ман: a copy of the database and the books
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kitobi-backup
