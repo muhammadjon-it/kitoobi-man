@@ -32,13 +32,13 @@ The rules already live in `src/server/<area>` apart from the screens (ADR-0006),
 - Modify: `package.json`, `scripts/dev.mjs`, `scripts/create-owner.ts`, the tests that call a route or the database directly.
 
 ## Tasks
-- [ ] T1 — NestJS runs next to Next.js: one command starts all parts and names the one that failed, `/api/*` is passed on, a file over 10 MB arrives whole · AC: 016-AC4, 016-AC7 · files: api, src/app/api, scripts/dev.mjs, package.json, vitest.config.ts, docs/env.md, e2e/016-stack.spec.ts
-- [ ] T2 — Prisma over the present tables: schema, baseline, a copy of the database before the first run, test databases · AC: 016-AC2 · files: prisma, prisma.config.ts, api/prisma, scripts/db.mjs, src/test
-- [ ] T3 — Accounts in NestJS: sign-in, registration, recovery, profile, birth date, roles, admins · AC: 016-AC1, 016-AC2, 016-AC3 · files: api/accounts, api/admin, src/app/api
-- [ ] T4 — Books in NestJS: catalogue, book, covers, upload, chapters, versions, categories, worker · AC: 016-AC1, 016-AC3, 016-AC4 · files: api/catalog, api/pdf, api/worker.ts, src/app/api
-- [ ] T5 — Screens of the guest and the reader through TanStack Query, the menu in Zustand · AC: 016-AC1, 016-AC5 · files: src/data, src/state, src/app, src/ui
-- [ ] T6 — Screens of the owner and the admin through TanStack Query, the upload and the dialogs in Zustand · AC: 016-AC1, 016-AC5, 016-AC6 · files: src/data, src/state, src/app/owner, src/app/admin, src/ui
-- [ ] T7 — The old code and packages go away, all suites run in three browsers, the owner's database is moved over · AC: 016-AC1, 016-AC2 · files: src/db, src/server, src/app/api, package.json, drizzle.config.ts, docs/adr
+- [x] T1 — NestJS runs next to Next.js: one command starts all parts and names the one that failed, `/api/*` is passed on, a file over 10 MB arrives whole · AC: 016-AC4, 016-AC7 · files: api, src/app/api, scripts/dev.mjs, package.json, vitest.config.ts, docs/env.md, e2e/016-stack.spec.ts
+- [x] T2 — Prisma over the present tables: schema, baseline, a copy of the database before the first run, test databases · AC: 016-AC2 · files: prisma, prisma.config.ts, api/prisma, scripts/db.mjs, src/test
+- [x] T3 — Accounts in NestJS: sign-in, registration, recovery, profile, birth date, roles, admins · AC: 016-AC1, 016-AC2, 016-AC3 · files: api/accounts, api/admin, src/app/api
+- [x] T4 — Books in NestJS: catalogue, book, covers, upload, chapters, versions, categories, worker · AC: 016-AC1, 016-AC3, 016-AC4 · files: api/catalog, api/pdf, api/worker.ts, src/app/api
+- [x] T5 — Screens of the guest and the reader through TanStack Query, the menu in Zustand · AC: 016-AC1, 016-AC5 · files: src/data, src/state, src/app, src/ui
+- [x] T6 — Screens of the owner and the admin through TanStack Query, the upload and the dialogs in Zustand · AC: 016-AC1, 016-AC5, 016-AC6 · files: src/data, src/state, src/app/owner, src/app/admin, src/ui
+- [x] T7 — The old code and packages go away, all suites run in three browsers, the owner's database is moved over · AC: 016-AC1, 016-AC2 · files: src/db, src/server, src/app/api, package.json, drizzle.config.ts, docs/adr
 
 ## Coverage matrix
 | AC | Task | Proven by |
