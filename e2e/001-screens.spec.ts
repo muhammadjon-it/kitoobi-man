@@ -1,6 +1,6 @@
 // Screens of 001 that no other screen test shows; each test leaves the picture of its criterion.
 import { expect, test, type Page } from "@playwright/test";
-import { rm, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { inEnglish, PASSWORD, signedIn, uniqueEmail } from "./helpers/account";
 import { publishedBook } from "./helpers/book";
 import { makePdf } from "../api/test/make-pdf";
@@ -179,12 +179,14 @@ test("[001-AC33] names the allowed size of a file that is too large and keeps th
   await signedIn(page, "owner");
   await page.goto("/owner/books/new");
   await page.getByLabel("Title").fill("Китоби калон");
-  // A real file over the limit, sent the whole way: browser, site, backend.
+  // The browser refuses it before sending; the server refuses it too, also through the site.
   const file = testInfo.outputPath("large.pdf");
   await writeFile(file, Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(101 * 1024 * 1024)]));
   await page.getByLabel("PDF file").setInputFiles(file);
   await expect(page.getByRole("alert").filter({ hasText: "The limit is 100 MB" })).toBeVisible({ timeout: 45_000 });
   await expect(page.getByLabel("Title")).toHaveValue("Китоби калон");
+  const answer = await page.request.post("/api/owner/books/file", { headers: { origin: "http://localhost:3000" }, data: await readFile(file) });
+  expect(await answer.json()).toEqual({ ok: false, error: { code: "validation", fields: { file: "tooLarge" }, maxMb: 100 } });
   await rm(file);
 });
 

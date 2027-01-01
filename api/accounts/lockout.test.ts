@@ -26,6 +26,8 @@ describe("pause after wrong passwords", () => {
       expect(await signIn(login, "wrong-password")).toEqual(locked);
       expect(await signIn(login, password)).toEqual(locked);
     }
+    // Also without a password the person still sees when to try again.
+    expect(await signIn("901234567", "")).toEqual({ status: 429, body: { ok: false, error: { code: "locked", until: "2026-12-30T10:15:00.000Z" } } });
     // The same number typed another way is paused too.
     expect((await signIn("+992 90 123 45 67", password)).status).toBe(429);
 

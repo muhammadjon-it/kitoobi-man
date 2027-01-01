@@ -68,14 +68,19 @@ test("[001-AC5] keeps the way back through the other pages of the account", asyn
     await page.locator("main").getByRole("link", { name: "Sign in" }).click();
     await expect(page).toHaveURL(way);
   }
-  await page.getByRole("link", { name: "Sign up" }).click();
-  await page.getByLabel("First name").fill("Фирӯза");
-  await page.getByLabel("Last name").fill("Каримова");
-  await page.getByLabel("Date of birth").fill("2000-01-01");
-  await page.getByLabel("Phone or e-mail").fill(unique());
-  await page.getByLabel("Password").fill("secret-pass-1");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL("/catalog?q=zzz");
+  // A new account is a reader's, so it is not led to a page of the owner.
+  for (const [from, to] of [["%2Fcatalog%3Fq%3Dzzz", "/catalog?q=zzz"], ["%2Fowner%2Fbooks%2Fnew", "/catalog"]]) {
+    await page.context().clearCookies({ name: "sid" });
+    await page.goto(`/login?next=${from}`);
+    await page.getByRole("link", { name: "Sign up" }).click();
+    await page.getByLabel("First name").fill("Фирӯза");
+    await page.getByLabel("Last name").fill("Каримова");
+    await page.getByLabel("Date of birth").fill("2000-01-01");
+    await page.getByLabel("Phone or e-mail").fill(unique());
+    await page.getByLabel("Password").fill("secret-pass-1");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page).toHaveURL(to!);
+  }
 });
 
 test("[001-AC52] [001-AC25] a reader under 18 sees the site in the language chosen at registration", async ({ page }) => {
