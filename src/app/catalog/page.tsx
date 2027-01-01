@@ -9,7 +9,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   return (
     <AppShell>
       <Loaded queries={[queries.books(filters), queries.dictionaries]}>
-        <Catalogue initial={filters} />
+        <Catalogue />
       </Loaded>
     </AppShell>
   );

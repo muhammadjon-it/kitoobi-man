@@ -61,7 +61,8 @@ describe("a database made before the move to Prisma", () => {
     rmSync(copy, { force: true });
   });
 
-  it("[016-AC2] keeps every row and session of a database made before the move", async () => {
+  // It copies the database and starts Prisma several times, which takes long on a busy computer.
+  it("[016-AC2] keeps every row and session of a database made before the move", { timeout: 120_000 }, async () => {
     const before = await everything();
     expect(Object.values(before).filter((rows) => rows !== "[]").length).toBeGreaterThanOrEqual(8);
 

@@ -51,6 +51,12 @@ export class LockoutService {
     };
   }
 
+  /** What to answer without counting an attempt: the pause while there is one. */
+  async refusal(login: string): Promise<AppError> {
+    const paused = await this.prisma.loginAttempt.findFirst({ where: { identifierHash: identifierHash(login), lockedUntil: { gt: now() } } });
+    return paused?.lockedUntil ? locked(paused.lockedUntil) : new AppError("auth_required");
+  }
+
   async clear(login: string): Promise<void> {
     await this.prisma.loginAttempt.deleteMany({ where: { identifierHash: identifierHash(login) } });
   }

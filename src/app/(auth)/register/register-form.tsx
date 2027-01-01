@@ -13,6 +13,8 @@ import { useApiForm } from "@/ui/use-api-form";
 import fields from "@/ui/field.module.css";
 
 export function RegisterForm({ next }: { next: string }) {
+  // A new account is a reader's: a page of the owner or the admin would only refuse it.
+  const after = /^\/(owner|admin)(\/|$)/.test(next) || next === "/" ? "/catalog" : next;
   const t = useTranslations("auth");
   const locale = useLocale();
   const router = useRouter();
@@ -23,7 +25,7 @@ export function RegisterForm({ next }: { next: string }) {
     secret: ["password"],
     onSuccess: (data) => {
       if (data.underAge) setUnderAge(true);
-      else router.push(next);
+      else router.push(after);
       // Reads the page again in the chosen language.
       router.refresh();
     },
@@ -38,7 +40,7 @@ export function RegisterForm({ next }: { next: string }) {
       <>
         <h1>{t("underAgeTitle")}</h1>
         <p>{t("underAge")}</p>
-        <ButtonLink href={next === "/" ? "/catalog" : next}>{t("continue")}</ButtonLink>
+        <ButtonLink href={after}>{t("continue")}</ButtonLink>
       </>
     );
   }
