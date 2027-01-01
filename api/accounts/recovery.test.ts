@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cookieFrom, request } from "../test/request";
 import { setNowForTests } from "@/shared/clock";
+import { setMailForTests } from "../ports/mail";
 import { readOutbox } from "../ports/outbox";
 import { resetServicesForTests, setSmsForTests } from "../ports/sms";
 import { at, useApp } from "../test/app";
@@ -41,6 +42,7 @@ describe("password recovery", () => {
   });
   afterEach(() => {
     setNowForTests(null);
+    setMailForTests(null);
     resetServicesForTests();
     vi.unstubAllEnvs();
   });
@@ -117,6 +119,12 @@ describe("password recovery", () => {
     expect((await confirm({ login: "909999999", code: "123456", password: fresh })).body).toEqual(WRONG);
     for (let i = 0; i < 4; i++) await ask("909999999");
     expect(await ask("909999999")).toMatchObject({ status: 429, body: { ok: false, error: { code: "limit" } } });
+  });
+
+  it("[001-AC64] does not show by its slowness that an e-mail has an account", async () => {
+    await person(MAIL);
+    setMailForTests({ probe: async () => {}, send: () => new Promise(() => {}) });
+    expect((await ask(MAIL)).body).toEqual({ ok: true, data: { kind: "email" } });
   });
 
   it("[001-AC65] stops after 5 codes for one number in a Dushanbe day", async () => {

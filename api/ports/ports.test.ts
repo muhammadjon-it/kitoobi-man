@@ -47,7 +47,7 @@ describe("outside services", () => {
   it("[001-AC60] [001-AC61] refuses to start with a stand-in and hides its messages when nobody said that this is a developer's computer", async () => {
     for (const NODE_ENV of [undefined, "", "prod"]) expect(() => assertProductionPorts({ NODE_ENV })).toThrow(/SMS_PROVIDER/);
 
-    const real = { NODE_ENV: "production", SMS_PROVIDER: "x", MAIL_PROVIDER: "x", SITE_URL: "https://kitob.example" };
+    const real = { NODE_ENV: "production", SMS_PROVIDER: "none", MAIL_PROVIDER: "smtp", SMTP_HOST: "mail.example", MAIL_FROM: "post@kitob.example", SITE_URL: "https://kitob.example" };
     expect(() => assertProductionPorts(real)).not.toThrow();
     // The stand-in of AI finds nothing, and a link to "localhost" in a letter opens nothing.
     expect(() => assertProductionPorts({ ...real, AI_PROVIDER: "off" })).toThrow(/AI_PROVIDER/);
