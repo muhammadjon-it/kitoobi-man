@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fileStore } from "../files/file-store";
 import { setQueueForTests, type Job } from "../jobs";
 import { db, service, useApp } from "../test/app";
-import { addVersion, draftBook, literature, upload } from "../test/catalog";
+import { addVersion, draftBook, literature, redOf, upload } from "../test/catalog";
 import { PageMaker } from "./page-maker.service";
 
 let jobs: Job[] = [];
@@ -40,6 +40,9 @@ describe("pictures of the pages", () => {
       expect({ format, width, height }).toEqual({ format: "webp", width: page.width, height: page.height });
       expect(page.width).toBe(1400);
     }
+    // Every picture shows its own page.
+    const reds = await Promise.all(pages.map(async ({ imageKey }) => redOf(await fileStore().readAll(imageKey))));
+    for (const [i, red] of reds.entries()) expect(Math.abs(red - (255 * (i + 1)) / 4), String(reds)).toBeLessThan(6);
 
     await addVersion(book, await upload(7));
     const second = await versionOf(book);
@@ -59,12 +62,13 @@ describe("pictures of the pages", () => {
 
     jobs = [];
     await service(PageMaker).catchUp();
-    expect(pageJobs().sort()).toEqual([ids[1], ids[2]]);
+    // The newest first, and all of them after a book that is uploaded now.
+    expect(jobs).toEqual([ids[2], ids[1]].map((versionId) => ({ name: "book.preparePages", data: { versionId }, later: true })));
 
-    const files = readdirSync(process.env.FILE_DIR!).length;
+    const put = vi.spyOn(fileStore(), "put");
     await service(PageMaker).make(ids[1]!);
     expect(await pagesOf(ids[1]!)).toHaveLength(4);
-    expect(readdirSync(process.env.FILE_DIR!)).toHaveLength(files);
+    expect(put).toHaveBeenCalledTimes(1);
   });
 
   it("[003-AC33] keeps the other pages when one cannot be drawn, and reports it so that the work is repeated", async () => {

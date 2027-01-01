@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setNowForTests, turnsOn } from "@/shared/clock";
 import { setQueueForTests } from "../jobs";
 import { allRoutes, at, db, useApp } from "../test/app";
-import { addVersion, confirmNewest, draftBook, drawPages, ownerCookie, readerCookie, readyBook, upload } from "../test/catalog";
+import { addVersion, confirmNewest, draftBook, drawPages, ownerCookie, readerCookie, readyBook, redOf, upload } from "../test/catalog";
 import { request } from "../test/request";
 import { hideBook } from "../test/services";
 
@@ -43,6 +43,8 @@ describe("reading a book over the API", () => {
     // Nothing stays in the browser when the page is closed.
     expect(answer.cache).toBe("private, no-store");
     expect((await sharp(answer.body).metadata()).width).toBe(1400);
+    expect(await redOf(answer.body)).toBeGreaterThan(245);
+    expect(await redOf((await ask(page(1), id, cookie)).body)).toBeLessThan(75);
     for (const n of [0, 5, "x", "1.5"]) expect((await ask(page(n), id, cookie)).status, String(n)).toBe(404);
   });
 

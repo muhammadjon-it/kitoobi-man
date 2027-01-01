@@ -47,8 +47,11 @@ test("[003-AC1] shows two pages on a computer and one on a phone", async ({ page
   if (!isPhone(page)) expect((await picture(page, 3).boundingBox())!.x).toBeGreaterThan(sheet.x);
   // Nothing of later parts, and no way to take the file (Must NOT).
   await expect(page.getByText(/listen|translat|test|ask ai|download/i)).toHaveCount(0);
-  await expect(page.locator('a[href$=".pdf"], a[download]')).toHaveCount(0);
+  await expect(page.locator('a[href$=".pdf"], a[download], [aria-label*="ownload"]')).toHaveCount(0);
   await expectNoSideScroll(page);
+  // A large phone held sideways is still a phone.
+  await page.setViewportSize({ width: 932, height: 430 });
+  await seePages(page, 2);
 });
 
 test("[003-AC2] turns pages by swipe, edge and arrow keys", async ({ page }) => {
@@ -79,6 +82,15 @@ test("[003-AC2] turns pages by swipe, edge and arrow keys", async ({ page }) => 
   await page.mouse.click(middle.x, middle.y);
   await seePages(page, ...third);
   await page.mouse.click(left.x, left.y);
+  await seePages(page, ...second);
+
+  // The edge of the page itself, also where the page does not fill the screen.
+  await page.keyboard.press("ArrowLeft");
+  await seePages(page, 1);
+  const cover = (await picture(page, 1).boundingBox())!;
+  await page.mouse.click(cover.x + cover.width * 0.5, cover.y + cover.height / 2);
+  await seePages(page, 1);
+  await page.mouse.click(cover.x + cover.width * 0.95, cover.y + cover.height / 2);
   await seePages(page, ...second);
 });
 
@@ -127,6 +139,17 @@ test("[003-AC4] opens a chosen chapter or page", async ({ page }) => {
   await page.getByLabel("Go to page").fill("3");
   await page.getByLabel("Go to page").press("Enter");
   await seePages(page, ...(isPhone(page) ? [3] : [2, 3]));
+  // The arrow keys turn pages again at once.
+  await page.keyboard.press("ArrowRight");
+  await seePages(page, ...(isPhone(page) ? [4] : [4, 5]));
+  for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowRight");
+  await expect(page.locator("header").getByText("Боби дуюм")).toBeVisible();
+  // The chapter that is open leads to its own beginning.
+  await page.getByLabel("Chapter").selectOption({ label: "Боби дуюм (5)" });
+  await seePages(page, ...(isPhone(page) ? [5] : [4, 5]));
+  await expect(page.locator("header").getByText("Боби дуюм")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await seePages(page, ...(isPhone(page) ? [6] : [6, 7]));
 });
 
 test("[003-AC5] stays in place for a missing page and says how many pages there are", async ({ page }) => {
@@ -157,19 +180,36 @@ test("[003-AC6] enlarges a page and lets it be moved", async ({ page }) => {
   const after = (await picture(page, 1).boundingBox())!;
   expect(after.width / before.width).toBeCloseTo(2, 1);
 
-  await swipe(page, 0.6, 0.3);
+  const scrolled = (side: "scrollLeft" | "scrollTop") => stage(page).evaluate((element, name) => element[name], side);
+  // A page wider than the screen moves sideways too.
+  if (isPhone(page)) {
+    const at = await scrolled("scrollLeft");
+    await swipe(page, 0.7, 0.3);
+    await expect.poll(() => scrolled("scrollLeft")).toBeGreaterThan(at + 50);
+  }
+  // A finger may move it in every direction, and the pages can still be turned.
+  expect(await stage(page).evaluate((element) => getComputedStyle(element).touchAction)).toBe("auto");
+  expect((await page.getByRole("button", { name: "Next page" }).boundingBox())!.width).toBeGreaterThan(40);
+
   const start = await pointAt(page, 0.5);
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(start.x, start.y - 150, { steps: 4 });
   await page.mouse.up();
-  await expect.poll(() => stage(page).evaluate((element) => element.scrollTop)).toBeGreaterThan(100);
+  await expect.poll(() => scrolled("scrollTop")).toBeGreaterThan(100);
+  // Let go outside the page: it does not stick to the mouse.
+  await page.mouse.down();
+  await page.mouse.move(start.x, 2, { steps: 4 });
+  await page.mouse.up();
+  const rest = await scrolled("scrollTop");
+  await page.mouse.move(start.x, start.y + 100, { steps: 4 });
+  expect(await scrolled("scrollTop")).toBe(rest);
   // Moving an enlarged page does not turn it, and the site itself does not scroll sideways.
   await seePages(page, 1);
   await expectNoSideScroll(page);
   await page.keyboard.press("ArrowRight");
   await seePages(page, ...(isPhone(page) ? [2] : [2, 3]));
-  await expect.poll(() => stage(page).evaluate((element) => element.scrollTop)).toBe(0);
+  await expect.poll(() => scrolled("scrollTop")).toBe(0);
   await page.getByRole("button", { name: "Smaller" }).click();
   await page.getByRole("button", { name: "Smaller" }).click();
   await expect(page.getByRole("button", { name: "Smaller" })).toBeDisabled();
@@ -179,15 +219,19 @@ test("[003-AC20] goes on from the same page on another device, and after Back", 
   const book = await readyBook();
   const login = await signedIn(page);
   await page.goto(`/books/${book.id}/read`);
-  await page.getByLabel("Go to page").fill("6");
+  await page.getByLabel("Go to page").fill("7");
   await page.getByLabel("Go to page").press("Enter");
-  await kept(book.id, 6);
+  await kept(book.id, 7);
 
   const other = await browser.newPage({ baseURL: "http://localhost:3000", viewport: { width: 1280, height: 800 } });
   await inEnglish(other);
   await other.request.post("/api/auth/login", { headers: { origin: "http://localhost:3000" }, data: { login, password: PASSWORD } });
+  // Two pages are shown here, but only looking at them does not move the place.
+  const sent = other.waitForResponse((answer) => answer.url().endsWith("/position"));
   await other.goto(`/books/${book.id}/read`);
   await seePages(other, 6, 7);
+  await sent;
+  await kept(book.id, 7);
   await other.keyboard.press("ArrowLeft");
   await seePages(other, 4, 5);
   await kept(book.id, 4);
@@ -213,9 +257,16 @@ test("[003-AC24] opens a new version on the same or the last page and says that 
   const shorter = await readyBook({ pages: 5 });
   await sql("update book_versions set book_id = $1, n = 2, note = 'x' where book_id = $2", [book.id, shorter.id]);
   await sql("update books set current_version_id = (select id from book_versions where book_id = $1 and n = 2) where id = $1", [book.id]);
-  // The open page notices it by itself.
-  await page.keyboard.press("ArrowLeft");
-  await page.reload();
+  // The open page notices it by itself on the first page that is not in its memory.
+  await page.getByLabel("Go to page").fill("2");
+  await page.getByLabel("Go to page").press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: "The book was updated" })).toBeVisible();
+  await seePages(page, ...(isPhone(page) ? [2] : [2, 3]));
+  await page.getByRole("button", { name: "Got it" }).click();
+  // A page the new version does not have leads to its last one.
+  await sql("update reading_positions set page = 8, version_id = (select min(id) from book_versions where book_id = $1) where book_id = $1", [book.id]);
+  await page.goto("/catalog");
+  await page.goto(`/books/${book.id}/read`);
   await expect(page.getByRole("status").filter({ hasText: "The book was updated" })).toBeVisible();
   await seePages(page, ...(isPhone(page) ? [5] : [4, 5]));
   await expectNoSideScroll(page);
@@ -254,7 +305,7 @@ test("[003-AC22] lists started books, the last one first, with cover, page and C
     await page.goto(`/books/${book.id}/read`);
     await page.getByLabel("Go to page").fill(String(n));
     await page.getByLabel("Go to page").press("Enter");
-    await expect.poll(async () => (await sql<{ page: number }>("select page from reading_positions where book_id = $1", [book.id]))[0]?.page).toBe(isPhone(page) || n % 2 === 0 ? n : n - 1);
+    await expect.poll(async () => (await sql<{ page: number }>("select page from reading_positions where book_id = $1", [book.id]))[0]?.page).toBe(n);
   }
   await page.goto("/catalog");
   const menu = page.getByRole("button", { name: "Menu" });
@@ -298,6 +349,7 @@ test("[003-AC52] says that a hidden started book is unavailable and keeps the pl
 
   await page.goto("/my-books");
   await expect(page.getByText("This book is not available now")).toBeVisible();
+  await expect(page.getByText("You have read every book you started")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Continue" })).toHaveCount(0);
   await page.goto(`/books/${book.id}`);
   await expect(page.getByText("This book is not available now")).toBeVisible();
@@ -306,6 +358,15 @@ test("[003-AC52] says that a hidden started book is unavailable and keeps the pl
   await expect(page.getByRole("heading", { level: 1, name: "This book is not available now" })).toBeVisible();
   await expect(page.getByText("The page where you stopped is kept.")).toBeVisible();
   await expectNoSideScroll(page);
+
+  // Hidden while the person is on another page: the button of the browser leads to the same words.
+  await sql("update books set status = 'published' where id = $1", [book.id]);
+  await page.goto(`/books/${book.id}/read`);
+  await page.getByRole("link", { name: "To the page of the book" }).click();
+  await expect(page).toHaveURL(`/books/${book.id}`);
+  await sql("update books set status = 'hidden' where id = $1", [book.id]);
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: "This book is not available now" })).toBeVisible();
 
   await signedIn(page);
   await page.goto(`/books/${book.id}/read`);

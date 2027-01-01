@@ -67,6 +67,9 @@ describe("the place in a book", () => {
     await save(id, cookie, { version, page: 7, through: 7 });
     await addVersion(id, await upload(8));
     expect(await place(id, cookie)).toEqual({ page: 7, updated: false });
+    // Readers do not know yet that there is a new version.
+    const { id: unseen } = (await db().bookVersion.findFirst({ where: { bookId: id, n: 2 } }))!;
+    expect(await save(id, cookie, { version: unseen, page: 8, through: 8 })).toBe(400);
     await confirmNewest(id);
     const second = await drawPages(id);
     expect(await place(id, cookie)).toEqual({ page: 7, updated: true });
