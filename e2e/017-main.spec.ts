@@ -37,6 +37,8 @@ test("[017-AC1] shows every section of the design in its order", async ({ page }
     await picture.scrollIntoViewIfNeeded();
     await expect.poll(() => picture.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   }
+  // Going to a cover beyond the edge must not move the page sideways under the title.
+  for (const title of ["Китоби худро", "Китоби аввалатонро"]) expect((await page.getByRole("heading", { name: title }).boundingBox())!.x).toBeGreaterThan(0);
 });
 
 test("[017-AC2] names readers only under sample covers and says it is an example", async ({ page }) => {

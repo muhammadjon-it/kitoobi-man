@@ -52,8 +52,9 @@
   display: none;
 }
 
+/* Not "hidden": that would let the page move sideways to a cover beyond the edge and cut off the title. */
 .hero {
-  overflow: hidden;
+  overflow: clip;
   background: var(--navy);
   color: #fff;
 }
@@ -293,7 +294,7 @@
 }
 
 .invite {
-  overflow: hidden;
+  overflow: clip;
   padding-top: 60px;
   background: var(--navy);
   color: #fff;

@@ -24,6 +24,8 @@ test("[014-AC8] takes a signed-in person to the catalogue, or back to the page t
 });
 
 test("[014-AC9] opens an old catalogue link with the same search and filters", async ({ page }) => {
+  // The catalogue has a search only when it has books, and other tests empty it.
+  await publishedBook();
   await inEnglish(page);
   await page.goto("/?q=no-such-book&age=12");
   await expect(page).toHaveURL("/catalog?q=no-such-book&age=12");
