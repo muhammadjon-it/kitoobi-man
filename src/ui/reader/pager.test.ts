@@ -26,9 +26,12 @@ describe("turning pages", () => {
       }
       expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7]);
       expect(view.through).toBe(7);
-      for (let i = 0; i < 10; i++) view = viewAt(previousPage(view), 7, two);
+      for (let i = 0; i < 10; i++) view = viewAt(previousPage(view, 7, two), 7, two);
       expect(view.page).toBe(1);
     }
+    // The left page is kept as the place, not the right one.
+    expect(previousPage({ page: 6, through: 7 }, 8, true)).toBe(4);
+    expect(previousPage({ page: 6, through: 6 }, 8, false)).toBe(5);
   });
 
   it("[003-AC5] stays in place for a missing page and says how many pages there are", () => {

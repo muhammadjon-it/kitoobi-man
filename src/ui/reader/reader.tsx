@@ -64,7 +64,7 @@ function OpenBook({ reading: { book, version, pages, chapters, place } }: { read
   const view = viewAt(page, pages, two);
   const shown = view.page === view.through ? [view.page] : [view.page, view.through];
   const chapter = chapterAt(chapters, page);
-  const back = () => setPage(previousPage(view));
+  const back = () => setPage(previousPage(view, pages, two));
   /** The arrow keys turn pages again right after a page or chapter was chosen. */
   const goTo = (n: number) => {
     setPage(n);

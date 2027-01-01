@@ -10,7 +10,8 @@ export function viewAt(page: number, pages: number, two: boolean): View {
 }
 
 export const nextPage = (view: View, pages: number): number => Math.min(view.through + 1, pages);
-export const previousPage = (view: View): number => Math.max(view.page - 1, 1);
+/** The first page of the view before this one. */
+export const previousPage = (view: View, pages: number, two: boolean): number => viewAt(view.page - 1, pages, two).page;
 
 /** The page typed by the reader, or null when the book has no such page. */
 export function askedPage(text: string, pages: number): number | null {
