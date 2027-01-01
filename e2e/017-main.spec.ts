@@ -146,7 +146,8 @@ test("[017-AC8] says that the market and the clubs open soon", async ({ page }) 
 
 test("[017-AC9] marks every section whose function does not work yet", async ({ page }) => {
   await openMain(page);
-  for (const name of ["Go on from the same page", "Ask the AI teacher right now", "When is a book finished?", "6 out of 10 is enough", "Why does the prince think", "Parents are in the picture", "Reading is free"]) {
+  await expect(part(page, "Go on from the same page").getByText("Coming soon", { exact: true })).toHaveCount(0);
+  for (const name of ["Ask the AI teacher right now", "When is a book finished?", "6 out of 10 is enough", "Why does the prince think", "Parents are in the picture", "Reading is free"]) {
     await expect(part(page, name).getByText("Coming soon", { exact: true })).toBeVisible();
   }
 });
