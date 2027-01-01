@@ -1,8 +1,9 @@
 import { createServer, type Socket } from "node:net";
 import type { AddressInfo } from "node:net";
 
-/** A mail server for tests, on this computer only. It refuses addresses at "nowhere.tj". */
+/** A mail server for tests, on this computer only. It refuses addresses at "nowhere.tj"; `refuse.with` refuses every address. */
 export async function smtpServer() {
+  const refuse = { with: "" };
   const letters: { to: string; text: string }[] = [];
   const sockets = new Set<Socket>();
   const server = createServer((socket) => {
@@ -23,7 +24,7 @@ export async function smtpServer() {
       if (command === "AUTH") return say(line.endsWith(Buffer.from("\0post\0right").toString("base64")) ? "235 welcome" : "535 wrong password");
       if (command === "RCPT") {
         to = /<(.*)>/.exec(line)![1]!;
-        return say(to.endsWith("@nowhere.tj") ? "550 no such person" : "250 ok");
+        return say(refuse.with || (to.endsWith("@nowhere.tj") ? "550 5.1.1 no such person" : "250 ok"));
       }
       if (command === "DATA") {
         text = "";
@@ -44,6 +45,7 @@ export async function smtpServer() {
   return {
     port: (server.address() as AddressInfo).port,
     letters,
+    refuse,
     close: () => {
       for (const socket of sockets) socket.destroy();
       return new Promise((resolve) => server.close(resolve));

@@ -44,6 +44,18 @@ describe("letters through a mail server", () => {
     expect(server.letters.map(({ to }) => to)).toEqual(["ali@example.com"]);
   });
 
+  it("[001-AC66] tells a bad address from a mail company that refuses us", async () => {
+    for (const answer of ["550 no such user here", "553 5.1.3 bad address", "552 5.2.2 mailbox full"]) {
+      server.refuse.with = answer;
+      await expect(mailService().send("ali@example.com", "Парол", "…"), answer).resolves.toBeUndefined();
+    }
+    for (const answer of ["451 4.7.1 quota exceeded", "550 5.7.1 relaying denied", "550 5.1.8 sender domain not verified", "554 relay access denied", "550 sender not allowed"]) {
+      server.refuse.with = answer;
+      await expect(mailService().send("ali@example.com", "Парол", "…"), answer).rejects.toMatchObject({ code: "service_down" });
+      resetServicesForTests();
+    }
+  });
+
   it("[001-AC66] says that codes cannot be sent while there is no SMS company", async () => {
     vi.stubEnv("SMS_PROVIDER", "none");
     await expect(smsService().probe()).rejects.toMatchObject({ code: "service_down" });
