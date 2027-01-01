@@ -1,5 +1,6 @@
 // Screens of 001 that no other screen test shows; each test leaves the picture of its criterion.
 import { expect, test, type Page } from "@playwright/test";
+import { rm, writeFile } from "node:fs/promises";
 import { inEnglish, PASSWORD, signedIn, uniqueEmail } from "./helpers/account";
 import { publishedBook } from "./helpers/book";
 import { makePdf } from "../api/test/make-pdf";
@@ -172,6 +173,19 @@ test("[001-AC33] names the reason of a wrong file", async ({ page }) => {
   await page.goto("/owner/books/new");
   await page.getByLabel("PDF file").setInputFiles({ name: "note.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });
   await expect(page.getByRole("alert").filter({ hasText: "This is not a PDF file" })).toBeVisible();
+});
+
+test("[001-AC33] names the allowed size of a file that is too large and keeps the typed values", async ({ page }, testInfo) => {
+  await signedIn(page, "owner");
+  await page.goto("/owner/books/new");
+  await page.getByLabel("Title").fill("Китоби калон");
+  // A real file over the limit, sent the whole way: browser, site, backend.
+  const file = testInfo.outputPath("large.pdf");
+  await writeFile(file, Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(101 * 1024 * 1024)]));
+  await page.getByLabel("PDF file").setInputFiles(file);
+  await expect(page.getByRole("alert").filter({ hasText: "The limit is 100 MB" })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByLabel("Title")).toHaveValue("Китоби калон");
+  await rm(file);
 });
 
 test("[001-AC38] says what is missing for publishing", async ({ page }) => {

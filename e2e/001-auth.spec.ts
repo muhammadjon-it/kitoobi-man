@@ -59,6 +59,25 @@ test("[001-AC5] returns to the page where the person pressed Sign in", async ({ 
   }
 });
 
+test("[001-AC5] keeps the way back through the other pages of the account", async ({ page }) => {
+  await page.context().addCookies([{ name: "lang", value: "en", url: "http://localhost:3000" }]);
+  const way = "/login?next=%2Fcatalog%3Fq%3Dzzz";
+  for (const other of ["I forgot my password", "Sign up"]) {
+    await page.goto(way);
+    await page.getByRole("link", { name: other }).click();
+    await page.locator("main").getByRole("link", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(way);
+  }
+  await page.getByRole("link", { name: "Sign up" }).click();
+  await page.getByLabel("First name").fill("Фирӯза");
+  await page.getByLabel("Last name").fill("Каримова");
+  await page.getByLabel("Date of birth").fill("2000-01-01");
+  await page.getByLabel("Phone or e-mail").fill(unique());
+  await page.getByLabel("Password").fill("secret-pass-1");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL("/catalog?q=zzz");
+});
+
 test("[001-AC52] [001-AC25] a reader under 18 sees the site in the language chosen at registration", async ({ page }) => {
   await page.context().addCookies([{ name: "lang", value: "ru", url: "http://localhost:3000" }]);
   await page.goto("/register");

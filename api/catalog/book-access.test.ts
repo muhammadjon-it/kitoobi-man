@@ -8,11 +8,12 @@ import { setNowForTests } from "@/shared/clock";
 import { SESSION_COOKIE } from "../common/cookies";
 import { setQueueForTests } from "../jobs";
 import { decideBookAccess } from "./book-access";
-import { at, db, useApp } from "../test/app";
+import { allRoutes, at, db, useApp } from "../test/app";
 import { confirmChapters, createSession, hideBook, publishBook, register, saveDraft } from "../test/services";
 
 const coverRoute = at("GET", "/api/books/:id/cover");
 const bookRoute = at("GET", "/api/books/:id");
+const listRoute = at("GET", "/api/books");
 
 const book = (age: number, status: "draft" | "published" | "hidden" = "published") => ({ age, status });
 const reader = (birthDate: string) => ({ role: "reader" as const, birthDate });
@@ -85,6 +86,34 @@ describe("a book over the API", () => {
         for (const answer of answers) expect(answer).toEqual({ status: 404, body: { ok: false, error: { code: "not_found" } } });
       }
       expect((await ask(route, draft, owner)).status).toBe(200);
+    }
+  });
+
+  it("[001-AC23] opens the book at midnight in Dushanbe, on the page and in the list", async () => {
+    await confirmChapters(id);
+    await publishBook(id, true);
+    setNowForTests("2026-12-30T18:00:00Z");
+    const { userId } = await register({ firstName: "Али", lastName: "Раҳимов", birthDate: "2010-12-31", login: "902222222", password: "secret-pass-1", lang: "tg" });
+    const cookie = `${SESSION_COOKIE}=${await createSession(userId)}`;
+    const open = async () => [(await ask(bookRoute, id, cookie)).body.data.access.open, !(await (await listRoute(request("/api/books", { cookie }))).json()).data.books[0].locked];
+
+    setNowForTests("2026-12-30T18:59:59Z");
+    expect(await open()).toEqual([false, false]);
+    // 31 December in Dushanbe, still the 30th in London.
+    setNowForTests("2026-12-30T19:00:00Z");
+    expect(await open()).toEqual([true, true]);
+  });
+
+  it("[001-AC21] [001-AC22] gives a guest and a younger reader only the data and the cover of a book, whatever address is asked", async () => {
+    await confirmChapters(id);
+    await publishBook(id, true);
+    const { userId } = await register({ firstName: "Али", lastName: "Раҳимов", birthDate: "2015-01-01", login: "902222222", password: "secret-pass-1", lang: "tg" });
+    const open = ["/api/books/:id", "/api/books/:id/cover"];
+    for (const { method, path: address } of allRoutes().filter((route) => route.path.startsWith("/api/books/"))) {
+      for (const cookie of [undefined, `${SESSION_COOKIE}=${await createSession(userId)}`]) {
+        const { status } = await at(method, address)(request("/x", { method, cookie }), { params: Promise.resolve({ id: String(id) }) });
+        expect(status, `${method} ${address}`).toBe(open.includes(address) ? 200 : cookie ? 403 : 401);
+      }
     }
   });
 

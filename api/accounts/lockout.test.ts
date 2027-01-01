@@ -34,6 +34,11 @@ describe("pause after wrong passwords", () => {
     expect((await signIn("909999999", "wrong-password")).status).toBe(401);
   });
 
+  it("[001-AC8] does not count a form sent without a password", async () => {
+    for (let i = 0; i < 6; i++) expect(await signIn("901234567", "")).toEqual({ status: 401, body: { ok: false, error: { code: "auth_required" } } });
+    expect((await signIn("901234567", "wrong-password")).status).toBe(401);
+  });
+
   it("[001-AC8] never lets parallel guesses pass the limit", async () => {
     setNowForTests("2026-12-30T10:00:00Z");
     const answers = await Promise.all(Array.from({ length: 12 }, () => signIn("901111111", "wrong-password")));

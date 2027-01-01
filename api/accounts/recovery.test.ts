@@ -99,6 +99,17 @@ describe("password recovery", () => {
     expect((await signIn(PHONE, old)).status).toBe(200);
   });
 
+  it("[001-AC63] ends the other links of the person once the password is new", async () => {
+    await person(MAIL);
+    await ask(MAIL);
+    const first = await lastToken();
+    setNowForTests("2026-12-30T10:05:00Z");
+    await ask(MAIL);
+    expect((await confirm({ token: await lastToken(), password: fresh })).status).toBe(200);
+    expect((await confirm({ token: first, password: "third-password" })).body).toEqual(WRONG);
+    expect((await signIn(MAIL, fresh)).status).toBe(200);
+  });
+
   it("[001-AC64] answers an unknown account exactly like a known one and sends nothing", async () => {
     expect((await ask("909999999")).body).toEqual({ ok: true, data: { kind: "phone" } });
     expect((await ask("nobody@example.com")).body).toEqual({ ok: true, data: { kind: "email" } });

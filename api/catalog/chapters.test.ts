@@ -50,7 +50,7 @@ describe("chapter editor", () => {
     expect((await save([{ title: "Дуюм", startPage: 3 }, { title: " Якум ", startPage: 1 }])).status).toBe(200);
     expect((await read()).chapters).toEqual([{ title: "Якум", startPage: 1 }, { title: "Дуюм", startPage: 3 }]);
 
-    for (const wrong of [{ title: "Берун", startPage: 5 }, { title: "Берун", startPage: 0 }, { title: " ", startPage: 1 }, { title: "А", startPage: "x" }]) {
+    for (const wrong of [{ title: "Берун", startPage: 5 }, { title: "Берун", startPage: 0 }, { title: " ", startPage: 1 }, { title: "А", startPage: "x" }, { title: "А", startPage: true }, { title: "А", startPage: [2] }]) {
       const answer = await save([{ title: "Якум", startPage: 1 }, wrong]);
       expect(answer.status).toBe(400);
       expect(Object.keys(answer.body.error.fields)).toEqual(["1"]);

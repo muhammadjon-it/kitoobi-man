@@ -9,6 +9,7 @@ import { setQueueForTests, type Job } from "../jobs";
 import { at, useApp } from "../test/app";
 import { allVersions, confirmChapters, editorChapters, findBook, publishBook, readerChapters, saveDraft, versionHistory } from "../test/services";
 
+const coverRoute = at("GET", "/api/books/:id/cover");
 const versionsRoute = at("POST", "/api/owner/books/:id/versions");
 
 let owner = "";
@@ -40,6 +41,25 @@ describe("versions of a book", () => {
     vi.unstubAllEnvs();
     setQueueForTests(null);
     setNowForTests(null);
+  });
+
+  it("[001-AC40] shows the cover of the new version at once, and sends an unchanged one only once", async () => {
+    const cover = (etag?: string) => {
+      const asked = request("/x", {});
+      if (etag) asked.headers.set("if-none-match", etag);
+      return coverRoute(asked, { params: Promise.resolve({ id: String(book) }) });
+    };
+    const first = await cover();
+    const etag = first.headers.get("etag")!;
+    // "no-cache" keeps the picture but asks each time whether it is still the same.
+    expect(first.headers.get("cache-control")).toBe("private, no-cache");
+    expect((await cover(etag)).status).toBe(304);
+
+    await add({ uploadId: await upload(7), note: "Муқоваи нав" });
+    await typeChapters("Нав");
+    const next = await cover(etag);
+    expect(next.status).toBe(200);
+    expect(next.headers.get("etag")).not.toBe(etag);
   });
 
   it("[001-AC40] shows the old version until the chapters of the new one are confirmed", async () => {

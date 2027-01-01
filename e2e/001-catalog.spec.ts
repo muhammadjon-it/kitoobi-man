@@ -111,6 +111,33 @@ test("[001-AC12] keeps the search and the filters when the address is opened aga
   await expect(page.getByRole("heading", { name: "Nothing was found" })).toBeVisible();
 });
 
+test("[001-AC12] filters by category, grade, subject and language on the screen, and the menu shows all books again", async ({ page }) => {
+  await emptyCatalogue();
+  const school = await publishedBook({ title: `Математика ${Date.now()}`, category: "Textbook", subject: "Mathematics", grade: "4", lang: "ru" });
+  const other = await publishedBook({ title: `Достон ${Date.now()}` });
+  await inEnglish(page);
+  const titles = page.getByRole("listitem").getByRole("heading");
+  const choose: [string, () => Promise<unknown>][] = [
+    ["grade", () => page.getByLabel("Grade", { exact: true }).selectOption("4")],
+    ["subject", () => page.getByLabel("Subject", { exact: true }).selectOption({ label: "Mathematics" })],
+    ["lang", () => page.locator("search").getByLabel("Language", { exact: true }).selectOption("ru")],
+    ["category", () => page.getByRole("button", { name: "Textbook" }).click()],
+  ];
+  await page.goto("/catalog");
+  for (const [name, act] of choose) {
+    await expect(titles).toHaveCount(2);
+    await act();
+    await expect(page).toHaveURL(new RegExp(`/catalog\\?${name}=`));
+    await expect(titles).toHaveText([school.title]);
+
+    const menu = page.getByRole("button", { name: "Menu" });
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole("navigation").getByRole("link", { name: "Catalogue" }).click();
+    await expect(page).toHaveURL("/catalog");
+  }
+  await expect(titles).toHaveText([other.title, school.title]);
+});
+
 test("[001-AC14] tells readers that books come soon and offers the owner the first upload", async ({ page }) => {
   await emptyCatalogue();
   await inEnglish(page);
