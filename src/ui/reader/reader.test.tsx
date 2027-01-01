@@ -17,18 +17,17 @@ describe("opening a book", () => {
     vi.unstubAllGlobals();
   });
 
-  it("[003-AC20] asks for the place again, even when an older answer is still in the memory of the browser", async () => {
+  /** Opens the book while page 1 is still in the memory; `answer` is what the server says now. */
+  function open(answer: unknown): number[] {
     const sent: number[] = [];
     vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
     Element.prototype.scrollTo = () => {};
     vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
       if (url.endsWith("/position")) sent.push(JSON.parse(init!.body as string).page);
-      if (url.endsWith("/read")) return Response.json({ ok: true, data: reading(4) });
-      return Response.json({ ok: true });
+      return Response.json(url.endsWith("/read") ? answer : { ok: true });
     });
     const client = newClient();
     client.setQueryData(queries.reading("1").queryKey, reading(1) as never);
-
     render(
       <StrictMode>
         <NextIntlClientProvider locale="en" timeZone="Asia/Dushanbe" messages={{ common, reader }}>
@@ -38,8 +37,20 @@ describe("opening a book", () => {
         </NextIntlClientProvider>
       </StrictMode>,
     );
+    return sent;
+  }
+
+  it("[003-AC20] asks for the place again, even when an older answer is still in the memory of the browser", async () => {
+    const sent = open({ ok: true, data: reading(4) });
     expect(await screen.findByText("Page 4 of 8")).toBeTruthy();
     await vi.waitFor(() => expect(sent).toContain(4));
     expect(sent).not.toContain(1);
+  });
+
+  it("[003-AC20] [003-AC90] offers a retry instead of the older place when the server does not answer", async () => {
+    const sent = open({ ok: false, error: { code: "service_down" } });
+    expect(await screen.findByRole("button", { name: "Try again" })).toBeTruthy();
+    expect(screen.queryByText("Page 1 of 8")).toBeNull();
+    expect(sent).toEqual([]);
   });
 });

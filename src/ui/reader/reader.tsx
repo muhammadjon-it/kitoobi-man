@@ -23,9 +23,10 @@ const AHEAD = 4;
 /** Opens the book anew each time it is shown: the place may have moved on another device (003-AC20). */
 export function Reader({ id, title }: { id: string; title: string }) {
   const t = useTranslations("reader");
-  const { data, error, refetch } = useQuery({ ...queries.reading(id), gcTime: 0, staleTime: Infinity });
+  const { data, error, refetch, isFetchedAfterMount } = useQuery({ ...queries.reading(id), gcTime: 0, staleTime: Infinity, refetchOnMount: "always" });
   const closed = useReloadWhenClosed(error);
-  if (data) return <OpenBook reading={data} />;
+  // After "Back" the older answer may still be in the memory for a moment; its place would be saved as the newest.
+  if (data && isFetchedAfterMount && !error) return <OpenBook reading={data} />;
   return (
     <Frame id={id} title={title}>
       <div className={styles.wait}>{error && !closed ? <ErrorState title={t("bookFailed")} onRetry={() => void refetch()} /> : <p role="status">{t("loading")}</p>}</div>
