@@ -5,6 +5,7 @@ import { ChaptersService } from "../catalog/chapters.service";
 import { AppError } from "../common/errors";
 import { fileStore } from "../files/file-store";
 import { isId, PrismaService } from "../prisma/prisma.service";
+import { PlacesService } from "./places.service";
 
 @Injectable()
 export class ReadingService {
@@ -12,13 +13,14 @@ export class ReadingService {
     private readonly prisma: PrismaService,
     private readonly access: AccessService,
     private readonly chapters: ChaptersService,
+    private readonly places: PlacesService,
   ) {}
 
   /** What the reader needs to show a book. */
   async open(reader: SessionUser | null, bookId: number) {
     await this.access.requireOpen(reader, bookId);
     const { title, version } = await this.current(bookId);
-    return { book: { id: bookId, title }, version: version.id, pages: version.pages, chapters: await this.chapters.forReaders(bookId), place: { page: 1, updated: false } };
+    return { book: { id: bookId, title }, version: version.id, pages: version.pages, chapters: await this.chapters.forReaders(bookId), place: await this.places.find(reader!.id, bookId, version) };
   }
 
   /** `opened` is the version on the reader's screen: pages of two versions must not mix. */
