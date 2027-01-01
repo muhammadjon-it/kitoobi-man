@@ -24,7 +24,7 @@ test("[001-AC21] offers a guest to sign in instead of reading", async ({ page })
   await inEnglish(page);
   await page.goto(`/books/${book.id}`);
   await expect(page.getByRole("link", { name: "Sign in to read" })).toHaveAttribute("href", `/login?next=${encodeURIComponent(`/books/${book.id}`)}`);
-  await expect(page.getByText("Reading comes soon")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Read", exact: true })).toHaveCount(0);
 });
 
 test("[001-AC22] locks a book older than the reader and names its age", async ({ page }) => {
@@ -32,15 +32,16 @@ test("[001-AC22] locks a book older than the reader and names its age", async ({
   await signedIn(page, "reader", `${new Date().getFullYear() - 13}-01-01`);
   await page.goto(`/books/${book.id}`);
   await expect(page.getByText("This book is for 16+, it is closed for now")).toBeVisible();
-  await expect(page.getByText("Reading comes soon")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Read", exact: true })).toHaveCount(0);
   await expectNoSideScroll(page);
 });
 
-test("[001-AC24] says that reading comes soon on an open book", async ({ page }) => {
+// Part 003 replaced "Reading comes soon" with the button (its delta to specs/catalog.md).
+test("[001-AC24] [003-AC1] offers to read an open book", async ({ page }) => {
   const book = await publishedBook({ age: "16" });
   await signedIn(page);
   await page.goto(`/books/${book.id}`);
-  await expect(page.getByText("Reading comes soon")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Read", exact: true })).toHaveAttribute("href", `/books/${book.id}/read`);
 });
 
 test("[001-AC51] says that a missing book was not found, with a way to the catalogue", async ({ page }) => {

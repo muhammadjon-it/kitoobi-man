@@ -36,7 +36,7 @@ test("[001-AC72] lets the reader apply the allowed date once and reopens books b
   await expect(page.getByText(`01.01.${year - 20}`)).toBeVisible();
   await expect(page.getByRole("button", { name: "Set the new date" })).toHaveCount(0);
   await page.goto(`/books/${book.id}`);
-  await expect(page.getByText("Reading comes soon")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Read", exact: true })).toBeVisible();
 });
 
 test("[001-AC73] shows the reader why the request was refused", async ({ page, browser }) => {

@@ -59,8 +59,8 @@ test("[015-AC3] shows icons, the open section, the person and the sign-out in th
   await page.goto("/owner/admins");
   const menu = await openMenu(page);
   const links = menu.getByRole("navigation").getByRole("link");
-  await expect(links).toHaveText(["Catalogue", "Books", "Categories", "Admins", "My profile"]);
-  await expect(links.locator("svg")).toHaveCount(5);
+  await expect(links).toHaveText(["My books", "Catalogue", "Books", "Categories", "Admins", "My profile"]);
+  await expect(links.locator("svg")).toHaveCount(6);
   await expect(menu.locator('[aria-current="page"]')).toHaveText("Admins");
   await expect(menu.getByText("Али Р.")).toBeVisible();
   await expect(menu.getByText("30 years old")).toBeVisible();
@@ -76,7 +76,7 @@ test("[015-AC3] shows icons, the open section, the person and the sign-out in th
 test("[015-AC3] shows a reader only the sections that work, and a guest the way in", async ({ page }) => {
   await signedIn(page);
   await page.goto("/catalog");
-  await expect((await openMenu(page)).getByRole("navigation").getByRole("link")).toHaveText(["Catalogue", "My profile"]);
+  await expect((await openMenu(page)).getByRole("navigation").getByRole("link")).toHaveText(["My books", "Catalogue", "My profile"]);
   await page.context().clearCookies({ name: "sid" });
   await page.reload();
   const menu = await openMenu(page);
