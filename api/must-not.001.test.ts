@@ -35,6 +35,8 @@ describe("what part 001 must not do", () => {
     const about = allRoutes().filter(({ path }) => path.startsWith("/api/books/"));
     expect(about.length).toBeGreaterThan(1);
     for (const { method, path } of about) expect((await at(method, path)(request("/x", { method, body: method === "GET" ? undefined : {} }), { params: Promise.resolve({ id: "999999" }) })).status, path).toBe(path.endsWith("/cover") ? 404 : 401);
+    const cookie = cookieFrom(await registerRoute(request("/x", { body: person })));
+    for (const { method, path } of about) expect((await at(method, path)(request("/x", { method, cookie, body: method === "GET" ? undefined : {} }), { params: Promise.resolve({ id: "999999", n: "1" }) })).status, path).toBe(404);
     expect(controllers.filter(({ code }) => /fileKey|application\/pdf/.test(code)).map(({ name }) => name)).toEqual([]);
     // Controllers read only covers from the store; pages go through the reading service, which asks for access first (003-AC53).
     expect(controllers.flatMap(({ name, code }) => Array(code.match(/fileStore\(\)/g)?.length ?? 0).fill(name))).toEqual(["catalogue.controller.ts"]);

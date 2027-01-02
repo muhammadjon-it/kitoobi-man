@@ -64,6 +64,16 @@ describe("password recovery", () => {
     expect((await confirm({ login: PHONE, code: next, password: "third-password" })).body).toEqual(WRONG);
   });
 
+  it("[018-AC4] puts the page a guest came for into the link, and no address of another site", async () => {
+    await person(MAIL);
+    const sent = [["/catalog?grade=9&q=a b", "&next=%2Fcatalog%3Fgrade%3D9%26q%3Da%20b"], ["//evil.example", ""], [undefined, ""]] as const;
+    for (const [n, [next, link]] of sent.entries()) {
+      await call(recoverRoute, { login: MAIL, ...(next && { next }) });
+      await letters(n + 1);
+      expect((await readOutbox())[0]!.text).toMatch(new RegExp(`/recover\\?token=[\\w-]+${link}$`));
+    }
+  });
+
   it("[001-AC61] sends a link that works once and for 1 hour", async () => {
     await person(MAIL);
     expect((await ask(MAIL)).body).toEqual({ ok: true, data: { kind: "email" } });

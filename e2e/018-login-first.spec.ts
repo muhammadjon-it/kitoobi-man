@@ -3,6 +3,7 @@ import { inEnglish, PASSWORD, signedIn, signInHere as signIn, someone, uniqueEma
 import { emptyCatalogue, publishedBook, readyBook } from "./helpers/book";
 import { sql } from "./helpers/db";
 import { expectNoSideScroll } from "./helpers/walk";
+import { holdScripts } from "./helpers/slow";
 
 const isPhone = (page: Page) => page.viewportSize()!.width <= 900;
 const window = (page: Page) => page.getByRole("dialog");
@@ -161,6 +162,15 @@ test("[018-AC4] [014-AC11] switches between signing in and registering and keeps
   await expectAim(page, "/catalog?grade=9");
   await window(page).getByRole("link", { name: "I forgot my password" }).click();
   await expect(page).toHaveURL("/recover?next=%2Fcatalog%3Fgrade%3D9");
+  // The letter brings the aim back (the server puts it into the link).
+  const asked = page.waitForRequest("**/api/auth/recover");
+  await page.getByLabel("Phone or e-mail").fill("nobody@example.com");
+  await page.getByRole("button", { name: "Send" }).click();
+  expect((await asked).postDataJSON()).toEqual({ login: "nobody@example.com", next: "/catalog?grade=9" });
+  await page.goto("/", { waitUntil: "networkidle" });
+  // The invitation at the end of the page leads to the same tab.
+  await page.getByRole("main").getByRole("link", { name: "Sign up" }).last().click();
+  await expect(tab("Sign up")).toHaveAttribute("aria-selected", "true");
 });
 
 test("[018-AC5] says what is wrong inside the window and keeps what was typed", async ({ page }) => {
@@ -287,6 +297,21 @@ test("[018-AC9] leads to the sign-in page without scripts", async ({ browser }) 
     await expect(page).toHaveURL(`/login?next=${encodeURIComponent(address)}`);
   }
   await context.close();
+});
+
+test("[018-AC9] keeps the aim of a direct address while the scripts are still on their way", async ({ page }) => {
+  const login = await someone(page);
+  const book = await publishedBook();
+  await holdScripts(page);
+  await page.goto(`/books/${book.id}`, { waitUntil: "commit" });
+  await page.getByRole("banner").getByRole("link", { name: "Sign in" }).click({ noWaitAfter: true });
+  await expect(page).toHaveURL(`/login?next=${encodeURIComponent(`/books/${book.id}`)}`);
+  await page.unroute(/\/_next\/static\/.*\.js/, undefined);
+  await page.reload();
+  await page.getByLabel("Phone or e-mail").fill(login);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(`/books/${book.id}`);
 });
 
 test("[018-AC10] keeps the sign-in button and the search in place", async ({ page }) => {
@@ -439,6 +464,7 @@ test('[018-AC13] chooses a class from the row and the rest under "Filter"', asyn
   await expect(titles).toHaveCount(4);
   if (isPhone(page)) {
     await expect(filter).toHaveAccessibleName("Filter, chosen: 2");
+    await expect(filter).toHaveText(/2$/);
     await filter.click();
     await expect(age).toBeHidden();
     await expect(titles).toHaveCount(4);
@@ -457,7 +483,7 @@ test("[018-AC14] speaks three languages and stays inside the screen", async ({ p
   const check = async () => {
     await expectNoSideScroll(page);
     expect(await page.locator("body").innerText()).not.toMatch(/\b(common|book|main|auth|reader)\.[a-z]\w*/);
-    const low = await page.locator("button:visible, dialog a:visible:not([data-link]), nav a:visible, header a:visible, select:visible").evaluateAll((all) => all.filter((one) => one.getBoundingClientRect().height < 43.9).map((one) => one.outerHTML.slice(0, 120)));
+    const low = await page.locator("button:visible, dialog a:visible:not([data-link]), nav a:visible, header a:visible, main [role=group] a:visible, main a[class*=button-module]:visible, select:visible").evaluateAll((all) => all.filter((one) => one.getBoundingClientRect().height < 43.9).map((one) => one.outerHTML.slice(0, 120)));
     expect(low).toEqual([]);
   };
   const inWindow = async () => {

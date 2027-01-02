@@ -26,8 +26,9 @@ test("[014-AC8] takes a signed-in person to the catalogue, or back to the page t
 test("[014-AC9] opens an old catalogue link with the same search and filters", async ({ page }) => {
   // The catalogue has a search only when it has books, and other tests empty it.
   await publishedBook();
-  await signedIn(page);
+  const login = await someone(page);
   await page.goto("/?q=no-such-book&age=12");
+  await signInHere(page, login);
   await expect(page).toHaveURL("/catalog?q=no-such-book&age=12");
   await expect(page.getByRole("searchbox")).toHaveValue("no-such-book");
   await expect(page.getByLabel("Age", { exact: true })).toHaveValue("12");

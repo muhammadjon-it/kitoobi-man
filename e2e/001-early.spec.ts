@@ -1,17 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { inEnglish, PASSWORD, signedIn } from "./helpers/account";
 import { publishedBook } from "./helpers/book";
-
-/** A slow connection: the page is visible, but its scripts wait until the returned function is called. */
-async function holdScripts(page: Page): Promise<() => void> {
-  let arrive = () => {};
-  const arrived = new Promise<void>((resolve) => (arrive = resolve));
-  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
-    await arrived;
-    await route.continue().catch(() => {});
-  });
-  return arrive;
-}
+import { holdScripts } from "./helpers/slow";
 
 test("[001-AC5] uses the login and the password that were typed before the page was ready", async ({ page }) => {
   const login = await signedIn(page);
