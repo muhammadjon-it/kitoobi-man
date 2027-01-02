@@ -4,17 +4,14 @@
   gap: 12px;
 }
 
-/* Many categories take more lines beside the search, not under it. */
 .row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) fit-content(55%);
-  align-items: center;
-  gap: 12px;
+  display: flex;
+  gap: 10px;
 }
 
 .search {
   position: relative;
-  align-self: start;
+  flex: 1;
 }
 
 .search svg {
@@ -60,13 +57,28 @@
   color: #fff;
 }
 
-.selects {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+/* Only on a phone: there the category, subject, language and age wait under it. */
+.row .filter {
+  display: none;
 }
 
-.selects select {
+.filter b {
+  min-width: 24px;
+  padding: 1px 6px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.more select {
   max-width: 240px;
   height: 44px;
   padding: 0 10px;
@@ -79,8 +91,43 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 28px 22px;
+}
+
+/* The book to go on with, in the colour of its cover (018-AC12). */
+.goOn {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  color: #fff;
+}
+
+.goOn img {
+  flex: none;
+  object-fit: cover;
+  border-radius: 2px 5px 5px 2px;
+}
+
+.goOn div {
+  flex: 1;
+}
+
+.goOn p {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.goOn h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .card {
@@ -154,18 +201,48 @@
     gap: 24px 16px;
   }
 
-  .row {
-    grid-template-columns: minmax(0, 1fr);
+  .row .filter {
+    display: inline-flex;
+    padding: 0 16px;
   }
 
-  .selects {
+  .more {
+    display: none;
+  }
+
+  .open {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
-  .selects select {
+  .more select {
     width: 100%;
     max-width: none;
+    height: 48px;
+  }
+
+  /* The classes move sideways, from one edge of the screen to the other. */
+  .grades {
+    position: relative;
+    flex-wrap: nowrap;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .grades button {
+    flex: none;
+  }
+
+  .goOn {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .goOn a {
+    flex-basis: 100%;
   }
 
   .tile {

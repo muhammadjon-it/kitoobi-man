@@ -34,5 +34,7 @@
   "reset": "Reset search and filters",
   "noBooks": "Books will appear here soon",
   "uploadFirst": "Upload the first book",
-  "all": "All"
+  "all": "All",
+  "filter": "Filter",
+  "filterChosen": "Filter, chosen: {n}"
 }

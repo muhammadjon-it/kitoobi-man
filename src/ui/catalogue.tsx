@@ -4,6 +4,7 @@ import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-qu
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { ApiFailure } from "@/data/api";
 import { queries } from "@/data/queries";
 import { useMe } from "@/data/use-me";
 import { hasRole } from "@/shared/roles";
@@ -11,6 +12,7 @@ import { BookCard } from "./book-card";
 import { Button, ButtonLink } from "./button";
 import { CatalogFilters } from "./catalog-filters";
 import styles from "./catalogue.module.css";
+import { ContinueCard } from "./continue-card";
 import { asQuery, catalogAddress, NO_FILTERS, readFilters } from "./filter-values";
 import { EmptyState, ErrorState } from "./states";
 
@@ -32,7 +34,7 @@ export function Catalogue() {
     }
   }
   const { data: dictionaries } = useSuspenseQuery(queries.dictionaries);
-  const { data: found, isError, refetch } = useQuery({ ...queries.books(asked), placeholderData: keepPreviousData });
+  const { data: found, error, refetch } = useQuery({ ...queries.books(asked), placeholderData: keepPreviousData });
   const owner = hasRole(useMe(), "owner");
 
   // The question and the address follow the typing after a short pause, any other choice at once.
@@ -58,13 +60,16 @@ export function Catalogue() {
           </p>
         )}
       </header>
+      {/* A search wants the list. */}
+      {!asQuery(filters) && !asQuery(asked) && <ContinueCard />}
       {found?.empty ? (
         <EmptyState title={t("noBooks")}>{owner && <ButtonLink href="/owner/books/new">{t("uploadFirst")}</ButtonLink>}</EmptyState>
       ) : (
         <>
           <CatalogFilters values={filters} dictionaries={dictionaries} onChange={setFilters} />
           {!found ? (
-            isError && <ErrorState onRetry={() => void refetch()} />
+            // Signed out in the meantime: only a fresh page can ask to sign in again.
+            error && <ErrorState onRetry={() => (error instanceof ApiFailure && error.code === "auth_required" ? window.location.reload() : void refetch())} />
           ) : found.books.length === 0 ? (
             <EmptyState icon="search" title={t("nothingFound")}>
               <p>{t("nothingFoundHint")}</p>

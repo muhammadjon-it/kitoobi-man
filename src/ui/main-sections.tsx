@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { ButtonLink } from "./button";
+import { GuestLink } from "./guest-link";
 import { Icon } from "./icon";
 import styles from "./main-sections.module.css";
 import { Soon } from "./soon";
@@ -63,9 +63,9 @@ export function ClubSection() {
           <b>{t("clubLabel")}</b>
           <h2 id="club">{t("clubTitle")}</h2>
           <p>{t("clubLead")}</p>
-          <ButtonLink href="/clubs" look="outline" className={styles.clear}>
+          <GuestLink next="/clubs" look="outline" className={styles.clear}>
             {t("clubOpen")}
-          </ButtonLink>
+          </GuestLink>
         </div>
         <img className={styles.cover} src="/covers/shoh.webp" alt="" width={600} height={848} loading="lazy" />
       </div>
@@ -119,18 +119,18 @@ export function PriceSection() {
           <div>
             <b>{t("priceFree")}</b>
             <span>{t("priceFreeText")}</span>
-            <ButtonLink href="/register" look="soft">
+            <GuestLink tab="register" look="soft">
               {common("signUp")}
-            </ButtonLink>
+            </GuestLink>
           </div>
           <div>
             <b>{t("pricePaid")}</b>
             <span>
               {t("pricePaidText")} <Soon />
             </span>
-            <ButtonLink href="/catalog" look="soft">
+            <GuestLink next="/catalog" look="soft">
               {t("priceCatalog")}
-            </ButtonLink>
+            </GuestLink>
           </div>
         </div>
       </div>

@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { MainPage as Data } from "@/data/answers";
-import { Button, ButtonLink } from "./button";
 import { GradePicker } from "./grade-picker";
+import { GuestLink, GuestSearch } from "./guest-link";
 import { LogoMark } from "./logo";
 import { ClubSection, ParentsSection, PlaceSection, PriceSection, QuestionsSection, ReadSection } from "./main-sections";
 import { AgeTry, AskTry, TestTry } from "./main-tries";
@@ -24,9 +23,8 @@ const DID = { read: "sampleRead", page: "samplePage", test: "sampleTest", exam: 
 const LAST = ["eng", "yod", "shoh", "tab", "rob", "zabon", "math"];
 
 /** What a guest sees first (design v5, screens Main and PhoneHome). */
-export function MainPage({ shelf, grade, empty }: Data) {
+export function MainPage({ shelf, ...classes }: Data) {
   const t = useTranslations("main");
-  const book = useTranslations("book");
   const common = useTranslations("common");
   return (
     <>
@@ -35,32 +33,18 @@ export function MainPage({ shelf, grade, empty }: Data) {
         <section className={styles.hero}>
           <div className={`${styles.in} ${styles.top}`}>
             <h1>{t("title")}</h1>
-            <div className={styles.find}>
-              <p>{t("lead")}</p>
-              {/* A plain form: it works before the scripts arrive. */}
-              <form action="/catalog" role="search">
-                <label className={styles.field}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="6.5" />
-                    <path d="m16 16 4.5 4.5" />
-                  </svg>
-                  <input type="search" name="q" aria-label={book("search")} placeholder={book("searchHint")} maxLength={200} />
-                </label>
-                <Button type="submit" look="amber">
-                  {t("find")}
-                </Button>
-              </form>
-            </div>
+            <p>{t("lead")}</p>
+            <GuestSearch />
           </div>
           {shelf.length > 0 ? (
             <div className={styles.shelf}>
               <ul className={`${styles.row} ${styles.real}`} aria-label={t("newBooks")}>
                 {shelf.map(({ id, title }) => (
                   <li key={id}>
-                    <Link href={`/books/${id}`} aria-label={title}>
+                    <GuestLink next={`/books/${id}`} book={{ id, title }} aria-label={title}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- served by our own checked route */}
                       <img src={`/api/books/${id}/cover`} alt="" width={600} height={848} />
-                    </Link>
+                    </GuestLink>
                   </li>
                 ))}
               </ul>
@@ -84,7 +68,7 @@ export function MainPage({ shelf, grade, empty }: Data) {
           )}
         </section>
         <PlaceSection />
-        <GradePicker first={grade} noBooks={empty} />
+        <GradePicker {...classes} />
         <AskTry />
         <ReadSection />
         <TestTry />
@@ -96,9 +80,9 @@ export function MainPage({ shelf, grade, empty }: Data) {
         <section className={styles.invite}>
           <div className={styles.in}>
             <h2>{t("invite")}</h2>
-            <ButtonLink href="/register" look="amber">
+            <GuestLink tab="register" look="amber">
               {common("signUp")}
-            </ButtonLink>
+            </GuestLink>
           </div>
           <div className={`${styles.row} ${styles.last}`}>
             {LAST.map((cover) => (
@@ -115,9 +99,9 @@ export function MainPage({ shelf, grade, empty }: Data) {
             <LogoMark light />
             {common("appName")}
           </span>
-          <Link href="/catalog">{common("catalog")}</Link>
-          <Link href="/market">{t("market")}</Link>
-          <Link href="/login">{common("signIn")}</Link>
+          <GuestLink next="/catalog">{common("catalog")}</GuestLink>
+          <GuestLink next="/market">{t("market")}</GuestLink>
+          <GuestLink>{common("signIn")}</GuestLink>
         </div>
       </footer>
     </>

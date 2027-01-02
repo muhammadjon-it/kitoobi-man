@@ -15,11 +15,12 @@ import { LanguageSwitch } from "./language-switch";
 import { LogoMark } from "./logo";
 import styles from "./shell.module.css";
 import { SignInLink } from "./sign-in-link";
+import { TabBar } from "./tab-bar";
 
-/** `also` is the beginning of other addresses that belong to the same section. */
-type NavItem = { href: string; also?: string; label: string; icon: IconName };
+/** `also` is the beginning of other addresses that belong to the same section; `inBar` is already in the bar of a phone. */
+type NavItem = { href: string; also?: string; label: string; icon: IconName; inBar?: boolean };
 
-/** Sidebar on a computer, a bar with a menu button on a phone (design v5). */
+/** Sidebar on a computer; on a phone a menu button above and the main parts below (design v5, 018-AC11). */
 export function Shell({ children, colour }: { children: ReactNode; colour?: string }) {
   const t = useTranslations("common");
   const path = usePathname();
@@ -30,8 +31,8 @@ export function Shell({ children, colour }: { children: ReactNode; colour?: stri
   const owner = hasRole(user, "owner");
 
   const items: NavItem[] = [
-    ...(user ? ([{ href: "/my-books", label: t("myBooks"), icon: "open" }] as const) : []),
-    { href: "/catalog", also: "/books", label: t("catalog"), icon: "book" },
+    ...(user ? ([{ href: "/my-books", label: t("myBooks"), icon: "open", inBar: true }] as const) : []),
+    { href: "/catalog", also: "/books", label: t("catalog"), icon: "book", inBar: !!user },
     ...(owner
       ? ([
           { href: "/owner", also: "/owner/books", label: t("ownerBooks"), icon: "open" },
@@ -41,7 +42,7 @@ export function Shell({ children, colour }: { children: ReactNode; colour?: stri
       : []),
     // The owner answers these requests on the page of the admins.
     ...(!owner && hasRole(user, "admin") ? ([{ href: "/admin/requests", label: t("birthDates"), icon: "date" }] as const) : []),
-    ...(user ? ([{ href: "/profile", label: t("profile"), icon: "person" }] as const) : []),
+    ...(user ? ([{ href: "/profile", label: t("profile"), icon: "person", inBar: true }] as const) : []),
   ];
 
   return (
@@ -65,6 +66,7 @@ export function Shell({ children, colour }: { children: ReactNode; colour?: stri
             <Link
               key={item.href}
               href={item.href}
+              className={item.inBar ? styles.inBar : undefined}
               aria-current={path === item.href || (item.also && path.startsWith(item.also)) ? "page" : undefined}
               onClick={() => setMenu(false)}
             >
@@ -98,7 +100,8 @@ export function Shell({ children, colour }: { children: ReactNode; colour?: stri
           </div>
         )}
       </aside>
-      <main className={styles.main}>{children}</main>
+      <main className={user ? `${styles.main} ${styles.overBar}` : styles.main}>{children}</main>
+      {user && <TabBar />}
     </div>
   );
 }

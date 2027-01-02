@@ -22,5 +22,7 @@
   "ownerBooks": "Books",
   "categories": "Categories",
   "birthDates": "Birth date changes",
-  "age": "{age, plural, one {# year old} other {# years old}}"
+  "age": "{age, plural, one {# year old} other {# years old}}",
+  "mainParts": "Main parts",
+  "profileShort": "Profile"
 }

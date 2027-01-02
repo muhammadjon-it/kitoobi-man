@@ -2,7 +2,10 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import type { Uploaded } from "@/data/answers";
 
-type OpenDialog = { name: "new-admin" } | { name: "refuse"; requestId: number };
+export type SignInTab = "login" | "register";
+/** What opens after signing in; the book is named in the window. */
+export type SignInAim = { tab: SignInTab; next: string; book?: { id: number; title: string } };
+type OpenDialog = { name: "new-admin" } | { name: "refuse"; requestId: number } | ({ name: "sign-in" } & SignInAim);
 type Ui = { menuOpen: boolean; dialog: OpenDialog | null; upload: Uploaded | null };
 
 /** What several parts of a screen share and the server does not know (ADR-0015). */

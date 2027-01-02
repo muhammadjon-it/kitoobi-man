@@ -4,7 +4,7 @@ import { OwnerBooks } from "./owner-books";
 
 export default function OwnerPage() {
   return (
-    <Loaded needs="owner" queries={[queries.ownerBooks]}>
+    <Loaded needs="owner" at="/owner" queries={[queries.ownerBooks]}>
       <OwnerBooks />
     </Loaded>
   );

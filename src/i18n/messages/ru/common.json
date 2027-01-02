@@ -22,5 +22,7 @@
   "ownerBooks": "Книги",
   "categories": "Категории",
   "birthDates": "Смена даты рождения",
-  "age": "{age, plural, one {# год} few {# года} other {# лет}}"
+  "age": "{age, plural, one {# год} few {# года} other {# лет}}",
+  "mainParts": "Главные разделы",
+  "profileShort": "Профиль"
 }

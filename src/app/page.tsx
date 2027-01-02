@@ -1,17 +1,28 @@
 import { redirect } from "next/navigation";
 import { queries } from "@/data/queries";
-import { currentUser, load, Loaded } from "@/data/server";
+import { currentUser, load } from "@/data/server";
+import { safeNext, withNext } from "@/shared/safe-next";
 import { catalogAddress, type Query, readFilters } from "@/ui/filter-values";
 import { MainPage } from "@/ui/main-page";
+import { SignInWindow } from "@/ui/sign-in-window";
 
 /** The main page is for guests; an address with filters is an old link to the catalogue (014-D1). */
 export default async function HomePage({ searchParams }: { searchParams: Promise<Query> }) {
-  const catalog = catalogAddress(readFilters(await searchParams));
-  if (catalog !== catalogAddress() || (await currentUser())) redirect(catalog);
-  const { shelf, grade, empty } = await load(queries.mainPage);
+  const query = await searchParams;
+  const next = safeNext(query.next);
+  const catalog = catalogAddress(readFilters(query));
+  if (await currentUser()) redirect(next === "/" ? catalog : next);
+  if (catalog !== catalogAddress()) redirect(catalog);
   return (
-    <Loaded queries={[queries.books({ grade: String(grade) })]}>
-      <MainPage shelf={shelf} grade={grade} empty={empty} />
-    </Loaded>
+    <>
+      {next !== "/" && (
+        // The window needs scripts; without them the page for signing in has the same aim (018-AC9).
+        <noscript>
+          <meta httpEquiv="refresh" content={`0;url=${withNext("/login", next)}`} />
+        </noscript>
+      )}
+      <MainPage {...await load(queries.mainPage)} />
+      <SignInWindow wanted={next} />
+    </>
   );
 }

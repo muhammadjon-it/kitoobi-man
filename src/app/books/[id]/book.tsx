@@ -53,11 +53,6 @@ export function Book({ id }: { id: string }) {
               {t("closed", { age: tooYoung.age })}
             </p>
           )}
-          {reasons.some((reason) => reason.code === "guest") && (
-            <ButtonLink href={`/login?next=${encodeURIComponent(`/books/${book.id}`)}`} look="amber">
-              {t("signInToRead")}
-            </ButtonLink>
-          )}
         </div>
       </header>
       <div className={styles.columns}>

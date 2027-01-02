@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { withNext } from "@/shared/safe-next";
 import { Button, ButtonLink } from "@/ui/button";
@@ -10,23 +9,21 @@ import { PasswordField } from "@/ui/password-field";
 import { SendFailed } from "@/ui/states";
 import { useApiForm } from "@/ui/use-api-form";
 
-export function LoginForm({ next }: { next: string }) {
+/** On its own page, or in the window of the main page, which has a title and tabs of its own. */
+export function LoginForm({ next, inWindow = false }: { next: string; inWindow?: boolean }) {
   const t = useTranslations("auth");
-  const router = useRouter();
   const form = useApiForm<Record<string, string>, { next: string }>({
     url: "/api/auth/login",
     initial: { login: "", password: "", next },
     secret: ["password"],
-    onSuccess: (data) => {
-      router.push(data.next);
-      router.refresh();
-    },
+    // A fresh page, so nothing that was read as a guest stays.
+    onSuccess: (data) => window.location.assign(data.next),
   });
   const until = form.error?.code === "locked" ? new Date(String(form.error.extra.until)) : null;
 
   return (
     <>
-      <h1>{t("signInTitle")}</h1>
+      {!inWindow && <h1>{t("signInTitle")}</h1>}
       <form {...form.form}>
         <Field label={t("loginFull")} autoComplete="username" {...form.field("login")} />
         <PasswordField label={t("password")} autoComplete="current-password" {...form.field("password")} />
@@ -40,9 +37,11 @@ export function LoginForm({ next }: { next: string }) {
         <Button type="submit" disabled={form.pending}>
           {t("signIn")}
         </Button>
-        <ButtonLink href={withNext("/register", next)} look="outline">
-          {t("noAccount")}
-        </ButtonLink>
+        {!inWindow && (
+          <ButtonLink href={withNext("/register", next)} look="outline">
+            {t("noAccount")}
+          </ButtonLink>
+        )}
         <p>
           <Link href={withNext("/recover", next)} data-link>
             {t("forgot")}

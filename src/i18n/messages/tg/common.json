@@ -22,5 +22,7 @@
   "ownerBooks": "Китобҳо",
   "categories": "Категорияҳо",
   "birthDates": "Ивази санаи таваллуд",
-  "age": "{age}-сола"
+  "age": "{age}-сола",
+  "mainParts": "Қисмҳои асосӣ",
+  "profileShort": "Профил"
 }

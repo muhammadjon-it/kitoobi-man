@@ -32,5 +32,6 @@
   "earlier": "Other started books",
   "nothingStarted": "You have not started a book yet",
   "nothingStartedHint": "Choose a book in the catalogue. The page where you stop is kept here.",
-  "closedAge": "Closed for your age for now"
+  "closedAge": "Closed for your age for now",
+  "goOn": "Go on reading"
 }

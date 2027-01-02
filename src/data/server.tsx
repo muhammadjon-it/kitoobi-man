@@ -1,7 +1,7 @@
 import "server-only";
 import { dehydrate, HydrationBoundary, type DataTag, type QueryKey } from "@tanstack/react-query";
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache, type ReactNode } from "react";
 import { hasRole, type Needed } from "@/shared/roles";
 import { ApiFailure } from "./api";
@@ -24,15 +24,27 @@ export async function load<T>({ queryKey }: { queryKey: DataTag<QueryKey, T, Err
 
 export const currentUser = () => load(queries.me);
 
-type LoadedProps = { queries: { queryKey: DataTag<QueryKey, unknown, Error> }[]; needs?: Needed; children: ReactNode };
+/** Closes a page to guests: they see the main page with the window for signing in, and then `next`, this page (018-AC7). */
+export async function signedInOr(next: string): Promise<void> {
+  if (!(await currentUser())) redirect(`/?next=${encodeURIComponent(next)}`);
+}
+
+type Query = { queryKey: DataTag<QueryKey, unknown, Error> };
+/** `needs` comes with the address of the page, for a guest who is not signed in yet. */
+type Closed = { needs: Needed; at: string } | { needs?: undefined; at?: undefined };
+type LoadedProps = Closed & { queries: Query[]; optional?: Query[]; children: ReactNode };
 
 /**
  * Reads what the screen inside shows, so the page is complete before its scripts arrive.
- * With `needs` it shows and reads nothing for anyone else; the layout says why.
+ * With `needs` it shows and reads nothing for anyone else; the layout says why. Without an `optional` part the page works too.
  */
-export async function Loaded({ queries: wanted, needs, children }: LoadedProps) {
-  if (needs && !hasRole(await currentUser(), needs)) return null;
+export async function Loaded({ queries: wanted, optional = [], needs, at, children }: LoadedProps) {
+  if (needs) {
+    await signedInOr(at);
+    if (!hasRole(await currentUser(), needs)) return null;
+  }
   const client = newClient();
-  await Promise.all(wanted.map(async (query) => client.setQueryData(query.queryKey, await load(query))));
+  const take = async (query: Query) => client.setQueryData(query.queryKey, await load(query));
+  await Promise.all([...wanted.map(take), ...optional.map((query) => take(query).catch(() => {}))]);
   return <HydrationBoundary state={dehydrate(client)}>{children}</HydrationBoundary>;
 }

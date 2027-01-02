@@ -6,7 +6,7 @@ import { NewBook } from "./new-book";
 export default async function NewBookPage() {
   const t = await getTranslations("owner");
   return (
-    <Loaded needs="owner" queries={[queries.dictionaries]}>
+    <Loaded needs="owner" at="/owner/books/new" queries={[queries.dictionaries]}>
       <h1>{t("newBook")}</h1>
       <NewBook />
     </Loaded>

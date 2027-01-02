@@ -4,7 +4,7 @@ import { Admins } from "./admins";
 
 export default function AdminsPage() {
   return (
-    <Loaded needs="owner" queries={[queries.admins, queries.requests]}>
+    <Loaded needs="owner" at="/owner/admins" queries={[queries.admins, queries.requests]}>
       <Admins />
     </Loaded>
   );

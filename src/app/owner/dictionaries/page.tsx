@@ -7,7 +7,7 @@ import { Dictionary } from "./dictionary";
 export default async function DictionariesPage() {
   const t = await getTranslations("owner");
   return (
-    <Loaded needs="owner" queries={[queries.dictionaries]}>
+    <Loaded needs="owner" at="/owner/dictionaries" queries={[queries.dictionaries]}>
       <h1>{t("dictionaries")}</h1>
       <div className={styles.two}>
         <Dictionary kind="categories" />

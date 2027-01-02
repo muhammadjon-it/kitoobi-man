@@ -2,7 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { type FormEvent, useRef, useState } from "react";
-import { Button, ButtonLink } from "./button";
+import { openDialog } from "@/state/ui";
+import { Button } from "./button";
+import { GuestLink } from "./guest-link";
 import { Icon } from "./icon";
 import styles from "./main-sections.module.css";
 import { SampleBook } from "./sample-book";
@@ -11,7 +13,7 @@ import { Soon } from "./soon";
 const QUESTIONS = 10;
 const TO_PASS = 6;
 
-/** A question to the AI teacher. It is not sent anywhere until that part exists (017-AC6). */
+/** A question to the AI teacher. It is not sent anywhere until that part exists (017-AC6); a guest is asked to sign in (018-AC1). */
 export function AskTry() {
   const t = useTranslations("main");
   const common = useTranslations("common");
@@ -19,8 +21,9 @@ export function AskTry() {
   const [asked, setAsked] = useState(false);
   const ask = (event: FormEvent) => {
     event.preventDefault();
-    if (field.current?.value.trim()) setAsked(true);
-    else field.current?.focus();
+    if (!field.current?.value.trim()) return field.current?.focus();
+    setAsked(true);
+    openDialog({ name: "sign-in", tab: "login", next: "/catalog" });
   };
   return (
     <section className={`${styles.section} ${styles.light}`} aria-labelledby="ask">
@@ -40,9 +43,9 @@ export function AskTry() {
             {asked && (
               <div className={styles.later}>
                 <p>{t("askSoon")}</p>
-                <ButtonLink href="/register" look="soft" small>
+                <GuestLink tab="register" look="soft" small>
                   {common("signUp")}
-                </ButtonLink>
+                </GuestLink>
               </div>
             )}
           </div>

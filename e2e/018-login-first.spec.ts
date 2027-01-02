@@ -147,7 +147,7 @@ test("[018-AC3] tells a new reader under 18 about closed books first", async ({ 
     await window(page).getByRole("button", { name: "Create account" }).click();
     await expect(window(page).getByText("parental control arrives")).toBeVisible();
     if (leave === "cross") await close(page);
-    else await window(page).getByRole("link", { name: "Go on" }).click();
+    else await window(page).getByRole("button", { name: "Go on" }).click();
     await expect(page).toHaveURL("/catalog?grade=3");
   }
 });

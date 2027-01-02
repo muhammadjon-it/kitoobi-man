@@ -32,3 +32,14 @@
   color: var(--mut);
   cursor: pointer;
 }
+
+@media (max-width: 600px) {
+  .sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    padding: 18px 18px 22px;
+    border-radius: 22px 22px 0 0;
+  }
+}

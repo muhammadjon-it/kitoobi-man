@@ -12,7 +12,10 @@ import { SendFailed } from "@/ui/states";
 import { useApiForm } from "@/ui/use-api-form";
 import fields from "@/ui/field.module.css";
 
-export function RegisterForm({ next }: { next: string }) {
+/** What the window of the main page does instead of the page: it has a title, tabs and a message of its own. */
+type InWindow = { toSignIn: () => void; onUnderAge: (after: string) => void };
+
+export function RegisterForm({ next, inWindow }: { next: string; inWindow?: InWindow }) {
   // A new account is a reader's: a page of the owner or the admin would only refuse it.
   const after = /^\/(owner|admin)(\/|$)/.test(next) || next === "/" ? "/catalog" : next;
   const t = useTranslations("auth");
@@ -24,8 +27,9 @@ export function RegisterForm({ next }: { next: string }) {
     initial: { firstName: "", lastName: "", birthDate: "", login: "", password: "", lang: locale },
     secret: ["password"],
     onSuccess: (data) => {
-      if (data.underAge) setUnderAge(true);
-      else router.push(after);
+      if (!data.underAge) return window.location.assign(after);
+      if (inWindow) return inWindow.onUnderAge(after);
+      setUnderAge(true);
       // Reads the page again in the chosen language.
       router.refresh();
     },
@@ -47,7 +51,7 @@ export function RegisterForm({ next }: { next: string }) {
 
   return (
     <>
-      <h1>{t("register")}</h1>
+      {!inWindow && <h1>{t("register")}</h1>}
       <form {...form.form}>
         <div className={fields.pair}>
           <Field label={t("firstName")} autoComplete="given-name" error={problem("firstName")} {...form.field("firstName")} />
@@ -57,9 +61,15 @@ export function RegisterForm({ next }: { next: string }) {
         <Field label={t("login")} autoComplete="username" error={problem("login")} {...form.field("login")} />
         {form.fieldError("login") === "taken" && (
           <p>
-            <Link href={withNext("/login", next)} data-link>
-              {t("signIn")}
-            </Link>
+            {inWindow ? (
+              <button type="button" data-link onClick={inWindow.toSignIn}>
+                {t("signIn")}
+              </button>
+            ) : (
+              <Link href={withNext("/login", next)} data-link>
+                {t("signIn")}
+              </Link>
+            )}
             {" · "}
             <Link href={withNext("/recover", next)} data-link>
               {t("recover")}
@@ -76,12 +86,14 @@ export function RegisterForm({ next }: { next: string }) {
         <Button type="submit" disabled={form.pending}>
           {t("create")}
         </Button>
-        <p style={{ textAlign: "center" }}>
-          {t("haveAccount")}{" "}
-          <Link href={withNext("/login", next)} data-link>
-            {t("enter")}
-          </Link>
-        </p>
+        {!inWindow && (
+          <p style={{ textAlign: "center" }}>
+            {t("haveAccount")}{" "}
+            <Link href={withNext("/login", next)} data-link>
+              {t("enter")}
+            </Link>
+          </p>
+        )}
       </form>
     </>
   );
