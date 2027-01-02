@@ -63,7 +63,11 @@ describe("reading a book over the API", () => {
     await drawPages(draft);
     await hideBook(id);
     for (const address of addresses) {
-      for (const book of [id, draft, 999_999]) for (const cookie of [undefined, grown]) expect((await ask(address, book, cookie)).status, `${address} ${book}`).toBe(404);
+      for (const book of [id, draft, 999_999]) {
+        expect((await ask(address, book, grown)).status, `${address} ${book}`).toBe(404);
+        // A guest does not even learn whether there is such a book (018-AC8).
+        expect((await ask(address, book)).status, `${address} ${book}`).toBe(401);
+      }
     }
     // Every address that gives something of a book is among the ones above.
     const given = allRoutes().filter(({ method, path }) => method === "GET" && path.startsWith("/api/books/"));

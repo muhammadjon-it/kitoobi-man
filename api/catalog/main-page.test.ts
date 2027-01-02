@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Prisma } from "../prisma/generated/client";
 import { literature } from "../test/catalog";
-import { db, useApp } from "../test/app";
+import { request } from "../test/request";
+import { at, db, useApp } from "../test/app";
 import { firstGrade, newestBooks, noBooks } from "../test/services";
 
 
@@ -44,6 +45,17 @@ describe("the main page", () => {
     await add("Химия", { grade: 8 });
     await add("Математика", { grade: 5 });
     expect(await firstGrade()).toBe(5);
+  });
+
+  it("[018-AC8] gives a guest the first five books of the starting class and of no other", async () => {
+    const page = async () => (await (await at("GET", "/api/main-page")(request("/x"))).json()).data;
+    expect(await page()).toEqual({ shelf: [], grade: 1, empty: true, books: [] });
+    for (const title of ["Ғ", "А", "Б", "В", "Г", "Д"]) await add(title, { grade: 4 });
+    await add("Дигар", { grade: 9 });
+    await add("Сиёҳнавис", { grade: 4, status: "draft" });
+    const { grade, books } = await page();
+    expect([grade, books.map((book: { title: string }) => book.title)]).toEqual([4, ["А", "Б", "В", "Г", "Ғ"]]);
+    expect(books[0]).toEqual({ id: expect.any(Number), title: "А", author: "Муаллиф", year: 2024, age: 6, grade: 4, subject: null, locked: false });
   });
 
   it("[017-AC3] is empty until a book is published", async () => {

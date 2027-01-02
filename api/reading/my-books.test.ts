@@ -77,7 +77,7 @@ describe("my books", () => {
     for (const address of ["/api/books/:id/read", "/api/books/:id/pages/3"]) {
       expect(await get(address, cookie, book.id), address).toEqual({ status: 403, body: closed });
       expect((await get(address, other, book.id)).status, address).toBe(404);
-      expect((await get(address, undefined, book.id)).status, address).toBe(404);
+      expect((await get(address, undefined, book.id)).status, address).toBe(401);
     }
     expect((await get("/api/books/:id", cookie, book.id)).body.data.access).toEqual({ open: false, reasons: [{ code: "hidden_started" }] });
     expect((await get("/api/books/:id/cover", cookie, book.id)).status).toBe(200);

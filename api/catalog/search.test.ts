@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { literature, ownerCookie, upload } from "../test/catalog";
+import { literature, ownerCookie, readerCookie, upload } from "../test/catalog";
 import { request } from "../test/request";
 import { SESSION_COOKIE } from "../common/cookies";
 import { setQueueForTests } from "../jobs";
@@ -16,6 +16,7 @@ let novel = 0;
 let textbook = 0;
 let maths = 0;
 let chemistry = 0;
+let reader = "";
 
 async function add(over: Partial<Parameters<typeof createBook>[0]>, publish = true): Promise<number> {
   const { id } = await createBook({ uploadId, title: "Китоб", author: "Муаллиф", year: "2024", lang: "tg", age: "6", categoryId: String(novel), grade: "", subjectId: "", ...over });
@@ -24,7 +25,7 @@ async function add(over: Partial<Parameters<typeof createBook>[0]>, publish = tr
   if (publish) await publishBook(id, true);
   return id;
 }
-const list = async (query: Record<string, string> = {}, cookie?: string) => (await (await GET(request(`/api/books?${new URLSearchParams(query)}`, { cookie }))).json()).data;
+const list = async (query: Record<string, string> = {}, cookie = reader) => (await (await GET(request(`/api/books?${new URLSearchParams(query)}`, { cookie }))).json()).data;
 const titles = async (query: Record<string, string> = {}) => (await list(query)).books.map((book: { title: string }) => book.title);
 
 describe("the catalogue", () => {
@@ -33,6 +34,7 @@ describe("the catalogue", () => {
     vi.stubEnv("FILE_DIR", mkdtempSync(path.join(tmpdir(), "files-")));
     setQueueForTests({ send: async () => {} });
     await ownerCookie();
+    reader = await readerCookie();
     uploadId = await upload(1);
     novel = await literature();
     const names = (name: string) => ({ nameTg: name, nameRu: name, nameEn: name });

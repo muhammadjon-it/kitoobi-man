@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { draftBook, ownerCookie } from "../test/catalog";
+import { draftBook, ownerCookie, readerCookie } from "../test/catalog";
 import { request } from "../test/request";
 import { setNowForTests } from "@/shared/clock";
 import { SESSION_COOKIE } from "../common/cookies";
@@ -81,7 +81,8 @@ describe("a book over the API", () => {
     const draft = await draftBook({ title: "Сиёҳнавис", categoryId: String(categoryId) });
 
     for (const route of [bookRoute, coverRoute]) {
-      for (const viewer of [undefined, cookie]) {
+      // A guest is refused before the book is looked for (018-AC8); the cover answers a guest too.
+      for (const viewer of route === coverRoute ? [undefined, cookie] : [cookie]) {
         const answers = await Promise.all([draft, hidden, 999_999, "abc"].map((bookId) => ask(route, bookId, viewer)));
         for (const answer of answers) expect(answer).toEqual({ status: 404, body: { ok: false, error: { code: "not_found" } } });
       }
@@ -104,16 +105,32 @@ describe("a book over the API", () => {
     expect(await open()).toEqual([true, true]);
   });
 
-  it("[001-AC21] [001-AC22] gives a guest and a younger reader only the data and the cover of a book, whatever address is asked", async () => {
+  it("[018-AC8] refuses every book route without a session, whether the book exists or not", async () => {
+    await confirmChapters(id);
+    await publishBook(id, true);
+    const draft = await draftBook({ title: "Сиёҳнавис", categoryId: String((await db().book.findUnique({ where: { id } }))!.categoryId) });
+    const closed = allRoutes().filter(({ path }) => path === "/api/dictionaries" || /^\/api\/books(\/|$)/.test(path)).filter(({ path }) => path !== "/api/books/:id/cover");
+    expect(closed.map(({ method, path }) => `${method} ${path}`).sort()).toEqual(["GET /api/books", "GET /api/books/:id", "GET /api/books/:id/pages/:n", "GET /api/books/:id/read", "GET /api/dictionaries", "PUT /api/books/:id/position"]);
+    for (const { method, path: address } of closed) {
+      for (const book of [id, draft, 999_999, "abc"]) {
+        const answer = await at(method, address)(request("/x", { method, body: method === "GET" ? undefined : {} }), { params: Promise.resolve({ id: String(book) }) });
+        expect({ status: answer.status, body: await answer.json() }, `${method} ${address} ${book}`).toEqual({ status: 401, body: { ok: false, error: { code: "auth_required" } } });
+      }
+    }
+    // The main page shows covers to everyone.
+    expect((await ask(coverRoute, id)).status).toBe(200);
+    expect((await ask(coverRoute, draft)).status).toBe(404);
+  });
+
+  it("[001-AC22] gives a younger reader only the data and the cover of a book, whatever address is asked", async () => {
     await confirmChapters(id);
     await publishBook(id, true);
     const { userId } = await register({ firstName: "Али", lastName: "Раҳимов", birthDate: "2015-01-01", login: "902222222", password: "secret-pass-1", lang: "tg" });
     const open = ["/api/books/:id", "/api/books/:id/cover"];
     for (const { method, path: address } of allRoutes().filter((route) => route.path.startsWith("/api/books/"))) {
-      for (const cookie of [undefined, `${SESSION_COOKIE}=${await createSession(userId)}`]) {
-        const { status } = await at(method, address)(request("/x", { method, cookie, body: method === "GET" ? undefined : {} }), { params: Promise.resolve({ id: String(id) }) });
-        expect(status, `${method} ${address}`).toBe(open.includes(address) ? 200 : cookie ? 403 : 401);
-      }
+      const cookie = `${SESSION_COOKIE}=${await createSession(userId)}`;
+      const { status } = await at(method, address)(request("/x", { method, cookie, body: method === "GET" ? undefined : {} }), { params: Promise.resolve({ id: String(id) }) });
+      expect(status, `${method} ${address}`).toBe(open.includes(address) ? 200 : 403);
     }
   });
 
@@ -121,12 +138,12 @@ describe("a book over the API", () => {
     setNowForTests("2026-11-02T08:00:00Z");
     await confirmChapters(id);
     await publishBook(id, true);
-    const { body } = await ask(bookRoute, id);
+    const { body } = await ask(bookRoute, id, await readerCookie());
     expect(body.data).toMatchObject({
       book: { id, title: "Китоб", author: "Муаллиф", year: 2024, age: 16, lang: "tg", pages: 4, category: { nameRu: "Литература" }, subject: null },
       chapters: [{ title: "Якум", startPage: 2 }],
       history: [{ n: 1, note: null, date: "2026-11-02T08:00:00.000Z" }],
-      access: { open: false, reasons: [{ code: "guest" }] },
+      access: { open: true },
     });
     expect(JSON.stringify(body)).not.toMatch(/\.pdf|\.webp|Key/);
   });
