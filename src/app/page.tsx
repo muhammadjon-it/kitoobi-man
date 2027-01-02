@@ -21,7 +21,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <meta httpEquiv="refresh" content={`0;url=${withNext("/login", next)}`} />
         </noscript>
       )}
-      <MainPage {...await load(queries.mainPage)} />
+      <MainPage wanted={next} {...await load(queries.mainPage)} />
       <SignInWindow wanted={next} />
     </>
   );

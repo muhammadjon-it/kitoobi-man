@@ -51,7 +51,7 @@ export class AuthController {
 
   @Post("recover")
   recover(@JsonBody() body: Body, @Req() request: Request) {
-    return this.recovery.request(text(body.login), readCookie(request, "lang"));
+    return this.recovery.request(text(body.login), readCookie(request, "lang"), text(body.next));
   }
 
   @Post("recover/confirm")

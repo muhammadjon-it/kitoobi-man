@@ -23,12 +23,12 @@ const DID = { read: "sampleRead", page: "samplePage", test: "sampleTest", exam: 
 const LAST = ["eng", "yod", "shoh", "tab", "rob", "zabon", "math"];
 
 /** What a guest sees first (design v5, screens Main and PhoneHome). */
-export function MainPage({ shelf, ...classes }: Data) {
+export function MainPage({ wanted, shelf, ...classes }: Data & { wanted: string }) {
   const t = useTranslations("main");
   const common = useTranslations("common");
   return (
     <>
-      <MainHeader />
+      <MainHeader wanted={wanted} />
       <main>
         <section className={styles.hero}>
           <div className={`${styles.in} ${styles.top}`}>

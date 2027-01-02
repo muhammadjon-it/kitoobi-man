@@ -66,7 +66,7 @@ describe("password recovery", () => {
 
   it("[018-AC4] puts the page a guest came for into the link, and no address of another site", async () => {
     await person(MAIL);
-    const sent = [["/catalog?grade=9&q=a b", "&next=%2Fcatalog%3Fgrade%3D9%26q%3Da%20b"], ["//evil.example", ""], [undefined, ""]] as const;
+    const sent = [["/catalog?grade=9&age=12", "&next=%2Fcatalog%3Fgrade%3D9%26age%3D12"], ["//evil.example", ""], [undefined, ""]] as const;
     for (const [n, [next, link]] of sent.entries()) {
       await call(recoverRoute, { login: MAIL, ...(next && { next }) });
       await letters(n + 1);

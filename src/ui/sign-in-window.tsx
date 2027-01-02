@@ -38,7 +38,7 @@ export function SignInWindow({ wanted }: { wanted: string }) {
   const title = after ? t("underAgeTitle") : asked?.book ? book("signInToRead") : asked && asked.next !== "/" ? t("signInToGoOn") : t(asked?.tab === "register" ? "register" : "signInTitle");
 
   return (
-    <Dialog open={asked !== null} title={title} sheet onClose={close}>
+    <Dialog open={asked !== null || after !== null} title={title} sheet onClose={close}>
       {after ? (
         <div className={styles.window}>
           <p>{t("underAge")}</p>

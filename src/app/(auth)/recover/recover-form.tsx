@@ -53,7 +53,7 @@ export function RecoverForm({ token, next }: { token: string; next: string }) {
   const [sent, setSent] = useState<"phone" | "email" | null>(null);
   const form = useApiForm<Record<string, string>, { kind: "phone" | "email" }>({
     url: "/api/auth/recover",
-    initial: { login: "" },
+    initial: { login: "", next },
     onSuccess: (data) => setSent(data.kind),
   });
   const problem = form.fieldError("login");

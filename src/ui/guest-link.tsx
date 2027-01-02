@@ -10,13 +10,16 @@ import { catalogAddress } from "./filter-values";
 import { Icon } from "./icon";
 import styles from "./main-page.module.css";
 
-type Props = Omit<ComponentProps<typeof ButtonLink>, "href" | "onClick"> & Partial<SignInAim>;
+type Props = Omit<ComponentProps<typeof ButtonLink>, "href" | "onClick"> & Partial<SignInAim> & { early?: string };
 
-/** A way inside from the main page. It opens the window; before the scripts arrive it is a link to the sign-in page (018-AC9). */
-export function GuestLink({ next = "/", tab = "login", book, look, small, ...props }: Props) {
+/**
+ * A way inside from the main page. It opens the window; before the scripts arrive it is a link to the sign-in page (018-AC9),
+ * which leads to `early` when the guest came for a page by its address.
+ */
+export function GuestLink({ next = "/", tab = "login", early = next, book, look, small, ...props }: Props) {
   const link = {
     ...props,
-    href: withNext(tab === "login" ? "/login" : "/register", next),
+    href: withNext(tab === "login" ? "/login" : "/register", early),
     prefetch: false,
     onClick: (event: MouseEvent) => {
       // With a key held down the person wants another tab of the browser.

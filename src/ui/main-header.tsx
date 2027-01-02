@@ -10,7 +10,7 @@ import { LogoMark } from "./logo";
 import styles from "./main-page.module.css";
 
 /** One row on a computer; on a phone only the name, signing in and a menu button, and the rest under it (018-AC10). */
-export function MainHeader() {
+export function MainHeader({ wanted }: { wanted: string }) {
   const t = useTranslations("common");
   const main = useTranslations("main");
   const open = useUi((state) => state.menuOpen);
@@ -27,14 +27,14 @@ export function MainHeader() {
           <GuestLink next="/market">{main("market")}</GuestLink>
           <GuestLink next="/clubs">{main("clubs")}</GuestLink>
           <LanguageSwitch />
-          <GuestLink tab="register" look="amber" small className={styles.inMenu}>
+          <GuestLink tab="register" early={wanted} look="amber" small className={styles.inMenu}>
             {t("signUp")}
           </GuestLink>
         </nav>
-        <GuestLink look="outline" small className={styles.signIn}>
+        <GuestLink early={wanted} look="outline" small className={styles.signIn}>
           {t("signIn")}
         </GuestLink>
-        <GuestLink tab="register" look="amber" small className={styles.signUp}>
+        <GuestLink tab="register" early={wanted} look="amber" small className={styles.signUp}>
           {t("signUp")}
         </GuestLink>
         <button type="button" className={styles.burger} aria-label={t("menu")} aria-expanded={open} onClick={() => setMenu(!open)}>

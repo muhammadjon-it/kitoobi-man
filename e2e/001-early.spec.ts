@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { inEnglish, PASSWORD, signedIn } from "./helpers/account";
 import { publishedBook } from "./helpers/book";
 import { holdScripts } from "./helpers/slow";

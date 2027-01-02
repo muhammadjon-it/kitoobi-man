@@ -4,6 +4,7 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { chooseLanguage } from "@/i18n/choose-language";
 import { loadMessages } from "@/i18n/load-messages";
 import { dushanbeDay, now } from "@/shared/clock";
+import { safeNext } from "@/shared/safe-next";
 import { AppError } from "../common/errors";
 import { mailService } from "../ports/mail";
 import { smsService } from "../ports/sms";
@@ -30,8 +31,8 @@ export class RecoveryService {
     private readonly lockout: LockoutService,
   ) {}
 
-  /** Sends a code to a phone or a link to an e-mail. An unknown one gets the same answer as a known one. */
-  async request(login: string, language: string | null): Promise<{ kind: "phone" | "email" }> {
+  /** Sends a code to a phone or a link to an e-mail. An unknown one gets the same answer as a known one. `next` opens after the new password (018-AC4). */
+  async request(login: string, language: string | null, next: string): Promise<{ kind: "phone" | "email" }> {
     const identifier = parseIdentifier(login);
     if (!identifier) throw new AppError("validation", { login: login.includes("@") ? "email" : "phone" });
     const byPhone = identifier.kind === "phone";
@@ -42,7 +43,7 @@ export class RecoveryService {
     const user = await this.accounts.findBy(identifier);
     const id = await this.remember(identifier, secret, user?.id ?? null);
     if (user) {
-      const sent = send(identifier, secret, chooseLanguage({ account: user.lang, cookie: language })).catch(async (error: unknown) => {
+      const sent = send(identifier, secret, chooseLanguage({ account: user.lang, cookie: language }), safeNext(next)).catch(async (error: unknown) => {
         // Not sent, so it does not count towards the five (001-AC66).
         await this.prisma.recoveryRequest.deleteMany({ where: { id } });
         throw error;
@@ -104,8 +105,8 @@ export class RecoveryService {
   }
 }
 
-async function send({ kind, value }: Identifier, secret: string, language: Parameters<typeof loadMessages>[0]): Promise<void> {
+async function send({ kind, value }: Identifier, secret: string, language: Parameters<typeof loadMessages>[0], next: string): Promise<void> {
   const { auth } = (await loadMessages(language)) as { auth: Record<"smsCode" | "mailSubject" | "mailText", string> };
   if (kind === "phone") await smsService().send(value, `${auth.smsCode} ${secret}`);
-  else await mailService().send(value, auth.mailSubject, `${auth.mailText}\n${siteUrl()}/recover?token=${secret}`);
+  else await mailService().send(value, auth.mailSubject, `${auth.mailText}\n${siteUrl()}/recover?token=${secret}${next === "/" ? "" : `&next=${encodeURIComponent(next)}`}`);
 }
