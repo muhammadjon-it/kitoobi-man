@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { inEnglish, PASSWORD, signedIn } from "./helpers/account";
+import { inEnglish, PASSWORD, signedIn, signInHere } from "./helpers/account";
 import { drawn, publishedBook, readyBook } from "./helpers/book";
 import { sql } from "./helpers/db";
 import { expectNoSideScroll } from "./helpers/walk";
@@ -279,10 +279,8 @@ test("[003-AC50] asks a guest to sign in and then opens the same book", async ({
   const login = await signedIn(page);
   await page.context().clearCookies({ name: "sid" });
   await page.goto(`/books/${book.id}/read`);
-  await expect(page).toHaveURL(/\/login\?next=/);
-  await page.getByLabel("Phone or e-mail").fill(login);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(`/?next=${encodeURIComponent(`/books/${book.id}/read`)}`);
+  await signInHere(page, login);
   await expect(page).toHaveURL(`/books/${book.id}/read`);
   await seePages(page, 1);
 });

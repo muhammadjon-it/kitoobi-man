@@ -7,9 +7,10 @@ import { makePdf } from "../api/test/make-pdf";
 
 test("[001-AC50] refuses guests, readers and admins on the server and says who the page is for", async ({ page }) => {
   await inEnglish(page);
+  // Since part 018 a guest meets the window for signing in, which says nothing about the page.
   await page.goto("/owner");
-  await expect(page.getByRole("heading", { name: "This page is for the owner of the site" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sign in", includeHidden: true }).first()).toBeAttached();
+  await expect(page).toHaveURL("/?next=%2Fowner");
+  await expect(page.getByRole("dialog", { name: "Sign in to go on" })).toBeVisible();
   await expectNoSideScroll(page);
 
   await signedIn(page, "admin");
