@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "018"
 spec: changes/018-login-first/spec.md
 created: 2027-01-01
