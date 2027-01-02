@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { inEnglish } from "./helpers/account";
+import { inEnglish, signedIn, signInHere, someone } from "./helpers/account";
 import { emptyCatalogue, publishedBook } from "./helpers/book";
 import { chooseLanguage, languageList } from "./helpers/language";
 import { expectNoSideScroll } from "./helpers/walk";
@@ -59,9 +59,8 @@ test("[017-AC3] shows five sample books of class 1 while the site has no books",
   const classes = part(page, "Choose your grade");
   await expect(classes.getByText("These books are only an example.")).toBeVisible();
   await expect(classes.locator("h3")).toHaveCount(5);
-  await expect(classes.getByRole("link")).toHaveCount(1);
-  await classes.getByRole("button", { name: "2", exact: true }).click();
-  await expect(classes.getByText("Books of this grade are being added")).toBeVisible();
+  // The classes and "All books" lead on, the samples do not.
+  await expect(classes.getByRole("link")).toHaveCount(12);
   await publishedBook();
   await page.reload();
   await expect(classes.getByText("Books of this grade are being added")).toBeVisible();
@@ -110,8 +109,10 @@ test("[017-AC6] keeps the question and says that AI opens soon", async ({ page }
   await expect(ask.getByRole("status")).toContainText("The AI teacher opens soon");
   await expect(field).toHaveValue("unusualquestion");
   expect(sent.filter((request) => request.includes("unusualquestion"))).toEqual([]);
+  // Since part 018 the window for signing in opens too.
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
   await ask.getByRole("link", { name: "Sign up" }).click();
-  await expect(page).toHaveURL("/register");
+  await expect(page.getByRole("dialog").getByRole("tab", { name: "Sign up" })).toHaveAttribute("aria-selected", "true");
 });
 
 test("[017-AC7] opens and closes an answer without scripts", async ({ browser }) => {
@@ -129,16 +130,13 @@ test("[017-AC7] opens and closes an answer without scripts", async ({ browser })
 });
 
 test("[017-AC8] says that the market and the clubs open soon", async ({ page }) => {
+  const login = await someone(page);
   await openMain(page);
   await page.getByRole("link", { name: "See the clubs" }).click();
+  await signInHere(page, login);
   await expect(page).toHaveURL("/clubs");
   await expect(page.getByRole("heading", { level: 1, name: "The clubs open soon" })).toBeVisible();
-  await openMain(page);
-  const menu = page.getByRole("button", { name: "Menu" });
-  if (await menu.isVisible()) await menu.click();
-  await expect(page.getByRole("banner").getByRole("link", { name: "Clubs" })).toHaveAttribute("href", "/clubs");
-  await page.getByRole("banner").getByRole("link", { name: "Book market" }).click();
-  await expect(page).toHaveURL("/market");
+  await page.goto("/market");
   await expect(page.getByRole("heading", { level: 1, name: "The book market opens soon" })).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: "To the catalogue" }).click();
   await expect(page).toHaveURL("/catalog");
@@ -158,11 +156,19 @@ test("[017-AC10] speaks three languages and has no sideways scroll", async ({ pa
   for (const lang of ["tg", "ru", "en"]) {
     await page.context().addCookies([{ name: "lang", value: lang, url: "http://localhost:3000" }]);
     for (const address of ["/", "/market", "/clubs"]) {
+      // The market and the clubs are for people who are signed in (018).
+      await page.context().clearCookies({ name: "sid" });
+      if (address !== "/") {
+        await signedIn(page);
+        await page.request.patch("/api/me", { headers: { origin: "http://localhost:3000" }, data: { lang } });
+        await page.context().addCookies([{ name: "lang", value: lang, url: "http://localhost:3000" }]);
+      }
       await page.goto(address);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       expect(await page.locator("body").innerText()).not.toMatch(/\b(common|book|main)\.[a-z]\w*/);
       await expectNoSideScroll(page);
     }
+    await page.context().clearCookies({ name: "sid" });
     await page.goto("/");
     seen.push(...(await page.locator("main h2").allInnerTexts()));
   }

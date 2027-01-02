@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { inEnglish, PASSWORD, signedIn, uniqueEmail } from "./helpers/account";
+import { inEnglish, PASSWORD, signedIn, signInHere as signIn, someone, uniqueEmail } from "./helpers/account";
 import { emptyCatalogue, publishedBook, readyBook } from "./helpers/book";
 import { sql } from "./helpers/db";
 import { expectNoSideScroll } from "./helpers/walk";
@@ -12,17 +12,6 @@ const textbook = (title: string, grade: string) => publishedBook({ title: `${tit
 async function openMain(page: Page, address = "/"): Promise<void> {
   await inEnglish(page);
   await page.goto(address, { waitUntil: "networkidle" });
-}
-/** An account that is not signed in here. */
-async function someone(page: Page, role: "reader" | "owner" = "reader"): Promise<string> {
-  const login = await signedIn(page, role);
-  await page.context().clearCookies({ name: "sid" });
-  return login;
-}
-async function signIn(page: Page, login: string, password = PASSWORD): Promise<void> {
-  await window(page).getByLabel("Phone or e-mail").fill(login);
-  await window(page).getByLabel("Password", { exact: true }).fill(password);
-  await window(page).getByRole("button", { name: "Sign in" }).click();
 }
 async function fillRegistration(page: Page, login: string, birthDate = "2000-01-01"): Promise<void> {
   await window(page).getByLabel("First name").fill("Фирӯза");
@@ -42,7 +31,7 @@ async function openMenu(page: Page): Promise<void> {
   if ((await button.isVisible()) && (await button.getAttribute("aria-expanded")) === "false") await button.click();
 }
 
-test("[018-AC1] opens the window from every way inside on the main page", async ({ page }) => {
+test("[018-AC1] [014-AC3] opens the window from every way inside on the main page", async ({ page }) => {
   await emptyCatalogue();
   const books = [];
   for (const name of ["А", "Б", "В", "Г", "Д"]) books.push(await textbook(name, "4"));
@@ -84,7 +73,7 @@ test("[018-AC1] opens the window from every way inside on the main page", async 
   expect(sent.filter((request) => request.includes("unusualquestion"))).toEqual([]);
 });
 
-test("[018-AC2] searches after signing in", async ({ page }) => {
+test("[018-AC2] [014-AC2] searches after signing in", async ({ page }) => {
   const login = await someone(page);
   const { title } = await publishedBook({ title: `Ҷустуҷӯ ${Date.now()}` });
   await openMain(page);
@@ -152,7 +141,7 @@ test("[018-AC3] tells a new reader under 18 about closed books first", async ({ 
   }
 });
 
-test("[018-AC4] switches between signing in and registering and keeps the aim", async ({ page }) => {
+test("[018-AC4] [014-AC11] switches between signing in and registering and keeps the aim", async ({ page }) => {
   await openMain(page);
   const tab = (name: string) => window(page).getByRole("tab", { name });
   await openMenu(page);

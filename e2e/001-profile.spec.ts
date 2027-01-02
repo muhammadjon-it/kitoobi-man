@@ -74,7 +74,8 @@ test("[001-AC75] tells the admin that there are no new requests", async ({ page 
 test("[001-AC7] sends a guest from the profile to sign-in and back", async ({ page }) => {
   await inEnglish(page);
   await page.goto("/profile");
-  await expect(page).toHaveURL("/login?next=%2Fprofile");
+  await expect(page).toHaveURL("/?next=%2Fprofile");
+  await expect(page.getByRole("dialog")).toBeVisible();
 });
 
 test("[001-AC52] keeps the language a signed-in reader chooses", async ({ page }) => {

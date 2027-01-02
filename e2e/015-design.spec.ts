@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { inEnglish, signedIn, uniqueEmail } from "./helpers/account";
 import { emptyCatalogue, publishedBook } from "./helpers/book";
 import { sql } from "./helpers/db";
+import { openFilters } from "./helpers/filters";
 import { expectNoSideScroll } from "./helpers/walk";
 import { makePdf } from "../api/test/make-pdf";
 
@@ -59,13 +60,15 @@ test("[015-AC3] shows icons, the open section, the person and the sign-out in th
   await page.goto("/owner/admins");
   const menu = await openMenu(page);
   const links = menu.getByRole("navigation").getByRole("link");
-  await expect(links).toHaveText(["My books", "Catalogue", "Books", "Categories", "Admins", "My profile"]);
-  await expect(links.locator("svg")).toHaveCount(6);
+  // On a phone the three main parts stand in the bar below (018-AC11).
+  const names = isPhone(page) ? ["Books", "Categories", "Admins"] : ["My books", "Catalogue", "Books", "Categories", "Admins", "My profile"];
+  await expect(links).toHaveText(names);
+  await expect(links.locator("svg")).toHaveCount(names.length);
   await expect(menu.locator('[aria-current="page"]')).toHaveText("Admins");
   await expect(menu.getByText("Али Р.")).toBeVisible();
   await expect(menu.getByText("30 years old")).toBeVisible();
   await expect(menu.getByText("А", { exact: true })).toBeVisible();
-  await menu.getByRole("link", { name: "My profile" }).click();
+  await page.getByRole("link", { name: isPhone(page) ? "Profile" : "My profile", exact: true }).click();
   await expect(page).toHaveURL("/profile");
 
   await page.goto("/catalog");
@@ -76,32 +79,38 @@ test("[015-AC3] shows icons, the open section, the person and the sign-out in th
 test("[015-AC3] shows a reader only the sections that work, and a guest the way in", async ({ page }) => {
   await signedIn(page);
   await page.goto("/catalog");
-  await expect((await openMenu(page)).getByRole("navigation").getByRole("link")).toHaveText(["My books", "Catalogue", "My profile"]);
+  const own = (await openMenu(page)).getByRole("navigation");
+  if (isPhone(page)) await expect(own.getByRole("link")).toHaveCount(0);
+  await expect((isPhone(page) ? page.getByRole("navigation", { name: "Main parts" }) : own).getByRole("link")).toHaveText(["My books", "Catalogue", isPhone(page) ? "Profile" : "My profile"]);
   await page.context().clearCookies({ name: "sid" });
-  await page.reload();
+  // A guest sees the menu only on a page that does not exist (018).
+  await page.goto("/no-such-page");
   const menu = await openMenu(page);
   await expect(menu.getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Sign up" })).toBeVisible();
 });
 
-test("[015-AC4] puts four books in a row on a computer and two on a phone", async ({ page }) => {
+test("[015-AC4] [018-AC13] puts five books in a row on a computer and two on a phone", async ({ page }) => {
   await emptyCatalogue();
-  for (const title of ["А", "Б", "В", "Г", "Д"]) await publishedBook({ title: `${title} ${Date.now()}` });
-  await inEnglish(page);
+  for (const title of ["А", "Б", "В", "Г", "Д", "Е"]) await publishedBook({ title: `${title} ${Date.now()}` });
+  await signedIn(page);
   await page.goto("/catalog");
   const tops = await page.getByRole("main").getByRole("listitem").evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().top)));
-  expect(tops).toHaveLength(5);
-  expect(tops.filter((top) => top === tops[0])).toHaveLength(isPhone(page) ? 2 : 4);
+  expect(tops).toHaveLength(6);
+  expect(tops.filter((top) => top === tops[0])).toHaveLength(isPhone(page) ? 2 : 5);
   await expect.poll(() => allLoaded(page)).toBe(true);
 
   const search = page.getByRole("search");
   await expect(search.locator("label svg")).toBeVisible();
   const field = (await search.getByRole("searchbox").boundingBox())!;
-  const chip = (await search.getByRole("button", { name: "All" }).boundingBox())!;
-  const filter = (await search.getByRole("combobox").first().boundingBox())!;
-  if (isPhone(page)) expect(chip.y).toBeGreaterThan(field.y + field.height);
-  else expect(chip.y).toBeLessThan(field.y + field.height);
-  expect(filter.y).toBeGreaterThan(chip.y);
+  await openFilters(page);
+  // Under the search the categories, subject, language and age, and under them the classes.
+  const chip = (await search.getByRole("group", { name: "Category" }).boundingBox())!;
+  const filter = (await search.getByRole("combobox").last().boundingBox())!;
+  const classes = (await search.getByRole("group", { name: "Grade" }).boundingBox())!;
+  expect(chip.y).toBeGreaterThan(field.y + field.height);
+  expect(filter.y).toBeGreaterThan(field.y + field.height);
+  expect(classes.y).toBeGreaterThan(Math.max(chip.y + chip.height, filter.y + filter.height));
 });
 
 test("[015-AC5] shows the book in the colour of its cover and leads back to the catalogue", async ({ page }) => {

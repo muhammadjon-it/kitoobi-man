@@ -134,7 +134,7 @@ test("[001-AC70] [001-AC71] shows no way to change the date but a request, and t
 
 test("[001-AC11] finds Tajik letters by their plain pairs", async ({ page }) => {
   const { title } = await publishedBook({ title: `Химия ва ҳаёт ${Date.now()}` });
-  await inEnglish(page);
+  await signedIn(page);
   await page.goto(`/catalog?q=${encodeURIComponent(title.replace("ҳаёт", "хаёт").toLowerCase())}`);
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 });

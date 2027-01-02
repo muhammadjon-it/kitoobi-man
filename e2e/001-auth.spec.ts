@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signInHere } from "./helpers/account";
 import { expectNoSideScroll } from "./helpers/walk";
 
 const unique = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
@@ -41,7 +42,7 @@ test("[001-AC5] signs in with phone or e-mail and returns to the previous page",
   await expect(page).toHaveURL("/register");
 });
 
-test("[001-AC5] returns to the page where the person pressed Sign in", async ({ page }) => {
+test("[001-AC5] returns to the page a guest came for", async ({ page }) => {
   const login = unique();
   await register(page, login, "2000-01-01");
   await expect(page.getByRole("heading", { name: "Catalogue" })).toBeVisible();
@@ -49,12 +50,8 @@ test("[001-AC5] returns to the page where the person pressed Sign in", async ({ 
   for (const from of ["/catalog?q=zzz", "/owner"]) {
     await page.context().clearCookies({ name: "sid" });
     await page.goto(from);
-    const menu = page.getByRole("button", { name: "Menu" });
-    if (await menu.isVisible()) await menu.click();
-    await page.getByRole("link", { name: "Sign in" }).first().click();
-    await page.getByLabel("Phone or e-mail").fill(login);
-    await page.getByLabel("Password").fill("secret-pass-1");
-    await page.getByRole("button", { name: "Sign in" }).click();
+    // Since part 018 a guest signs in in the window over the main page.
+    await signInHere(page, login, "secret-pass-1");
     await expect(page).toHaveURL(from);
   }
 });

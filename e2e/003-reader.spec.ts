@@ -308,8 +308,6 @@ test("[003-AC22] lists started books, the last one first, with cover, page and C
     await expect.poll(async () => (await sql<{ page: number }>("select page from reading_positions where book_id = $1", [book.id]))[0]?.page).toBe(n);
   }
   await page.goto("/catalog");
-  const menu = page.getByRole("button", { name: "Menu" });
-  if (await menu.isVisible()) await menu.click();
   await page.getByRole("link", { name: "My books" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "My books" })).toBeVisible();
   const books = page.getByRole("main").getByRole("listitem");
@@ -335,7 +333,7 @@ test("[003-AC23] offers the catalogue when nothing was started", async ({ page }
   await expect(page).toHaveURL("/catalog");
   await page.context().clearCookies({ name: "sid" });
   await page.goto("/my-books");
-  await expect(page).toHaveURL(/\/login\?next=%2Fmy-books/);
+  await expect(page).toHaveURL("/?next=%2Fmy-books");
 });
 
 test("[003-AC52] says that a hidden started book is unavailable and keeps the place", async ({ page }) => {

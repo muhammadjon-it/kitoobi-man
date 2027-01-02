@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { inEnglish, signedIn } from "./helpers/account";
 import { publishedBook } from "./helpers/book";
+import { openFilters } from "./helpers/filters";
 import { expectNoSideScroll } from "./helpers/walk";
 import { makePdf } from "../api/test/make-pdf";
 
@@ -185,6 +186,7 @@ test("[001-AC42] shows a new or renamed category or subject in the book form and
   await page.goto("/owner/books/new");
   await expect(page.getByLabel("Category").getByRole("option", { name: `${name} new` })).toBeAttached();
   await page.goto("/catalog");
+  await openFilters(page);
   await page.getByRole("button", { name: `${name} new` }).click();
   await expect(page.getByRole("heading", { name: "Nothing was found" })).toBeVisible();
   await expectNoSideScroll(page);

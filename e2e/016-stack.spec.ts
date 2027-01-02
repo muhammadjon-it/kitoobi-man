@@ -95,6 +95,7 @@ test("[016-AC6] shows a change everywhere on the open page", async ({ page, brow
 test("[016-AC7] starts all parts and names the one that failed", async ({ page }) => {
   test.skip(test.info().project.name !== "desktop", "Nothing here depends on the browser.");
   // The site and the backend answer, and the worker has read the new book: with AI off it finds nothing.
+  await signedIn(page);
   await page.goto("/");
   expect((await page.request.get("/api/books")).ok()).toBe(true);
   const { id } = await publishedBook();

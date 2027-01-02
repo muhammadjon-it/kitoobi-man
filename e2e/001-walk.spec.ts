@@ -14,8 +14,8 @@ async function screens(page: Page) {
   const guest = async () => page.context().clearCookies({ name: "sid" });
   const child = () => signedIn(page, "reader", `${new Date().getFullYear() - 13}-01-01`);
   return [
-    { as: guest, paths: ["/catalog", "/catalog?q=nothing-like-this", `/books/${id}`, "/books/999999", "/no-such-page", "/login", "/register", "/recover", "/recover?token=x", "/owner"] },
-    { as: child, paths: ["/catalog", `/books/${id}`, "/profile", "/admin"] },
+    { as: guest, paths: ["/", "/?next=%2Fcatalog", "/no-such-page", "/login", "/register", "/recover", "/recover?token=x"] },
+    { as: child, paths: ["/catalog", "/catalog?q=nothing-like-this", `/books/${id}`, "/books/999999", "/profile", "/owner", "/admin"] },
     {
       as: async () => {
         await signedIn(page, "owner");
@@ -62,10 +62,10 @@ test("[001-AC52] shows the whole interface in the chosen language and remembers 
 });
 
 test("[001-AC54] speaks the language of the browser on the first visit", async ({ browser }) => {
-  for (const [locale, title] of [["ru-RU", "Каталог"], ["en-US", "Catalogue"], ["de-DE", "Каталог"]] as const) {
+  for (const [locale, title] of [["ru-RU", "Найдите свою книгу"], ["en-US", "Find your book"], ["de-DE", "Китоби худро ёбед"]] as const) {
     const context = await browser.newContext({ locale, baseURL: "http://localhost:3000" });
     const page = await context.newPage();
-    await page.goto("/catalog");
+    await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", locale === "de-DE" ? "tg" : locale.slice(0, 2));
     await context.close();

@@ -40,12 +40,16 @@ test("[001-AC5] never puts the password into the address", async ({ page }) => {
 
 test("[001-AC12] applies a filter that was chosen before the page was ready", async ({ page }) => {
   const { title } = await publishedBook({ age: "6" });
-  await inEnglish(page);
+  await signedIn(page);
   const arrive = await holdScripts(page);
   await page.goto("/catalog", { waitUntil: "commit" });
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
-  await page.getByLabel("Age", { exact: true }).selectOption("18");
+  // On a phone the filters open with a button, which needs the scripts (018-AC13); the search stands there at once.
+  const age = page.getByLabel("Age", { exact: true });
+  const onPhone = !(await age.isVisible());
+  if (onPhone) await page.getByRole("searchbox").fill("zzz");
+  else await age.selectOption("18");
   arrive();
-  await expect(page).toHaveURL("/catalog?age=18");
+  await expect(page).toHaveURL(onPhone ? "/catalog?q=zzz" : "/catalog?age=18");
   await expect(page.getByRole("heading", { name: title })).toHaveCount(0);
 });

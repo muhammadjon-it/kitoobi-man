@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { inEnglish, signedIn } from "./helpers/account";
 import { emptyCatalogue, publishedBook } from "./helpers/book";
+import { openFilters } from "./helpers/filters";
 import { expectNoSideScroll } from "./helpers/walk";
 
 test("[001-AC20] shows the data, the chapters and the history with the first version", async ({ page }) => {
   const book = await publishedBook({ category: "Textbook", subject: "Mathematics", grade: "4" });
-  await inEnglish(page);
+  await signedIn(page);
   await page.goto(`/books/${book.id}`);
   await expect(page.getByRole("heading", { name: book.title })).toBeVisible();
   await expect(page.getByText("Садриддин Айнӣ")).toBeVisible();
@@ -23,8 +24,9 @@ test("[001-AC21] offers a guest to sign in instead of reading", async ({ page })
   const book = await publishedBook();
   await inEnglish(page);
   await page.goto(`/books/${book.id}`);
-  await expect(page.getByRole("link", { name: "Sign in to read" })).toHaveAttribute("href", `/login?next=${encodeURIComponent(`/books/${book.id}`)}`);
-  await expect(page.getByRole("link", { name: "Read", exact: true })).toHaveCount(0);
+  await expect(page).toHaveURL(`/?next=${encodeURIComponent(`/books/${book.id}`)}`);
+  await expect(page.getByRole("dialog", { name: "Sign in to go on" })).toBeVisible();
+  await expect(page.getByText(book.title)).toHaveCount(0);
 });
 
 test("[001-AC22] locks a book older than the reader and names its age", async ({ page }) => {
@@ -45,7 +47,7 @@ test("[001-AC24] [003-AC1] offers to read an open book", async ({ page }) => {
 });
 
 test("[001-AC51] says that a missing book was not found, with a way to the catalogue", async ({ page }) => {
-  await inEnglish(page);
+  await signedIn(page);
   const answer = await page.goto("/books/999999");
   expect(answer!.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Book not found" })).toBeVisible();
@@ -60,7 +62,7 @@ test("[001-AC10] lists published books by the alphabet with all their data", asy
   const mark = Date.now();
   const last = await publishedBook({ title: `Ҷашн ${mark}`, author: "Лоиқ Шералӣ", age: "12" });
   await publishedBook({ title: `Чашма ${mark}`, category: "Textbook", subject: "Mathematics", grade: "4" });
-  await inEnglish(page);
+  await signedIn(page);
   await page.goto("/catalog");
   const cards = page.getByRole("listitem").filter({ has: page.getByRole("img") });
   await expect(cards).toHaveCount(2);
@@ -84,9 +86,10 @@ test("[001-AC22] shows a lock on a card for a reader who is too young", async ({
 test("[001-AC13] says that nothing was found and resets the search", async ({ page }) => {
   await emptyCatalogue();
   const { title } = await publishedBook();
-  await inEnglish(page);
+  await signedIn(page);
   await page.goto("/catalog");
   await page.getByRole("searchbox").fill("no such book");
+  await openFilters(page);
   await page.getByLabel("Age", { exact: true }).selectOption("18");
   await expect(page.getByRole("heading", { name: "Nothing was found" })).toBeVisible();
   await expectNoSideScroll(page);
@@ -99,8 +102,9 @@ test("[001-AC12] keeps the search and the filters when the address is opened aga
   await emptyCatalogue();
   const { title } = await publishedBook({ age: "12" });
   await publishedBook({ age: "16" });
-  await inEnglish(page);
+  await signedIn(page);
   await page.goto("/catalog");
+  await openFilters(page);
   await page.getByLabel("Age", { exact: true }).selectOption("12");
   await expect(page).toHaveURL("/catalog?age=12");
   await page.reload();
@@ -108,6 +112,7 @@ test("[001-AC12] keeps the search and the filters when the address is opened aga
   await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading") })).toHaveCount(1);
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   // Back from a book: the address, the filters and the list still agree.
+  await openFilters(page);
   await page.getByLabel("Age", { exact: true }).selectOption("");
   await expect(page).toHaveURL("/catalog");
   await page.getByRole("searchbox").fill(title);
@@ -128,10 +133,10 @@ test("[001-AC12] filters by category, grade, subject and language on the screen,
   await emptyCatalogue();
   const school = await publishedBook({ title: `Математика ${Date.now()}`, category: "Textbook", subject: "Mathematics", grade: "4", lang: "ru" });
   const other = await publishedBook({ title: `Достон ${Date.now()}` });
-  await inEnglish(page);
+  await signedIn(page);
   const titles = page.getByRole("listitem").getByRole("heading");
   const choose: [string, () => Promise<unknown>][] = [
-    ["grade", () => page.getByLabel("Grade", { exact: true }).selectOption("4")],
+    ["grade", () => page.getByRole("group", { name: "Grade" }).getByRole("button", { name: "4", exact: true }).click()],
     ["subject", () => page.getByLabel("Subject", { exact: true }).selectOption({ label: "Mathematics" })],
     ["lang", () => page.locator("search").getByLabel("Language", { exact: true }).selectOption("ru")],
     ["category", () => page.getByRole("button", { name: "Textbook" }).click()],
@@ -139,12 +144,11 @@ test("[001-AC12] filters by category, grade, subject and language on the screen,
   await page.goto("/catalog");
   for (const [name, act] of choose) {
     await expect(titles).toHaveCount(2);
+    await openFilters(page);
     await act();
     await expect(page).toHaveURL(new RegExp(`/catalog\\?${name}=`));
     await expect(titles).toHaveText([school.title]);
 
-    const menu = page.getByRole("button", { name: "Menu" });
-    if (await menu.isVisible()) await menu.click();
     await page.getByRole("navigation").getByRole("link", { name: "Catalogue" }).click();
     await expect(page).toHaveURL("/catalog");
   }
@@ -153,7 +157,7 @@ test("[001-AC12] filters by category, grade, subject and language on the screen,
 
 test("[001-AC14] tells readers that books come soon and offers the owner the first upload", async ({ page }) => {
   await emptyCatalogue();
-  await inEnglish(page);
+  await signedIn(page);
   await page.goto("/catalog");
   await expect(page.getByRole("heading", { name: "Books will appear here soon" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Upload the first book" })).toHaveCount(0);
@@ -166,7 +170,7 @@ test("[001-AC14] tells readers that books come soon and offers the owner the fir
 test("[001-AC15] says that the catalogue did not load and keeps the search for a retry", async ({ page }) => {
   await emptyCatalogue();
   const { title } = await publishedBook();
-  await inEnglish(page);
+  await signedIn(page);
   await page.goto("/catalog");
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await page.route("**/api/books?*", (route) => route.abort());
