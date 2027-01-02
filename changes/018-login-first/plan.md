@@ -29,7 +29,7 @@ The server closes the book routes to everyone who is not signed in. The pages se
 - Modify: `api/catalog/*.controller.ts`, `api/catalog/catalogue.service.ts`, `api/reading/reading.controller.ts`, `src/data/server.tsx`, `src/state/ui.ts`, `src/app/page.tsx` and the closed pages, `src/ui/main-*.tsx`, `src/ui/grade-picker.tsx`, `src/ui/dialog.tsx`, `src/ui/shell.tsx`, `src/ui/catalogue.tsx`, `src/ui/catalog-filters.tsx`, their CSS, `src/i18n/messages/*`, and the older tests of the criteria the spec replaces.
 
 ## Tasks
-- [ ] T1 — The server refuses the book routes without a session; the main page gets its books from its own route · AC: 018-AC8 · files: api/catalog, api/reading
+- [x] T1 — The server refuses the book routes without a session; the main page gets its books from its own route · AC: 018-AC8 · files: api/catalog, api/reading
 - [ ] T2 — The window with its two tabs, its errors, closing and the way on after it · AC: 018-AC3, 018-AC4, 018-AC5, 018-AC6 · files: src/ui/sign-in-window.tsx, src/ui/dialog.tsx, src/state/ui.ts, src/app/(auth)
 - [ ] T3 — Every way inside opens the window: links and search of the main page, direct addresses, no scripts · AC: 018-AC1, 018-AC2, 018-AC7, 018-AC9 · files: src/ui/guest-link.tsx, src/ui/main-page.tsx, src/ui/grade-picker.tsx, src/data/server.tsx, src/app
 - [ ] T4 — The header and the search of the main page, the bar of a phone · AC: 018-AC10, 018-AC11 · files: src/ui/main-header.tsx, src/ui/main-page.module.css, src/ui/shell.tsx, src/ui/tab-bar.tsx

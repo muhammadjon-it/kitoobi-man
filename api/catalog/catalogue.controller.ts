@@ -2,6 +2,7 @@ import { Controller, Get, Headers, Param, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
 import { createHash } from "node:crypto";
 import type { SessionUser } from "@/shared/roles";
+import { Needs } from "../common/access.guard";
 import { AppError } from "../common/errors";
 import { Me } from "../common/request";
 import { fileStore } from "../files/file-store";
@@ -10,6 +11,7 @@ import { BooksService } from "./books.service";
 import { CatalogueService, type Filters } from "./catalogue.service";
 import { DictionariesService } from "./dictionaries.service";
 
+const ON_MAIN = 5;
 const FILTERS = ["q", "category", "grade", "subject", "lang", "age"] as const;
 
 @Controller("api")
@@ -21,26 +23,31 @@ export class CatalogueController {
     private readonly access: AccessService,
   ) {}
 
+  /** The only books a guest sees: the shelf and the first ones of the lowest class (018-D4). */
   @Get("main-page")
   async mainPage() {
     const [shelf, grade, empty] = await Promise.all([this.catalogue.shelf(), this.catalogue.firstGrade(), this.catalogue.empty()]);
-    return { shelf, grade, empty };
+    const { books } = await this.catalogue.search(null, { grade: String(grade) });
+    return { shelf, grade, empty, books: books.slice(0, ON_MAIN) };
   }
 
   @Get("dictionaries")
+  @Needs("user")
   lists() {
     return this.dictionaries.list();
   }
 
   @Get("books")
-  search(@Me() viewer: SessionUser | null, @Query() query: Record<string, unknown>) {
+  @Needs("user")
+  search(@Me() viewer: SessionUser, @Query() query: Record<string, unknown>) {
     // The same name twice comes as a list; the first one counts.
     const filters = Object.fromEntries(FILTERS.map((name) => [name, [query[name]].flat()[0]])) as Filters;
     return this.catalogue.search(viewer, filters);
   }
 
   @Get("books/:id")
-  page(@Me() viewer: SessionUser | null, @Param("id") id: string) {
+  @Needs("user")
+  page(@Me() viewer: SessionUser, @Param("id") id: string) {
     return this.catalogue.page(viewer, Number(id));
   }
 
