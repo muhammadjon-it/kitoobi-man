@@ -38,8 +38,11 @@ export function Dialog({ open, title, sheet = false, onClose = closeDialog, chil
     },
   };
 
+  // The browser tells about a closing a moment later: by then the window may be open again with another aim.
+  const closed = () => open && !ref.current!.open && onClose();
+
   return (
-    <dialog ref={ref} className={sheet ? `${styles.dialog} ${styles.sheet}` : styles.dialog} aria-labelledby={titleId} onClose={onClose} {...press}>
+    <dialog ref={ref} className={sheet ? `${styles.dialog} ${styles.sheet}` : styles.dialog} aria-labelledby={titleId} onClose={closed} {...press}>
       <header>
         <h2 id={titleId}>{title}</h2>
         <button type="button" className={styles.close} aria-label={t("close")} onClick={onClose}>

@@ -203,6 +203,20 @@ test("[018-AC5] says what is wrong inside the window and keeps what was typed", 
   await expectAim(page, "/catalog");
 });
 
+test("[018-AC6] stays when it is opened again right after it was closed", async ({ page }) => {
+  await openMain(page);
+  await page.getByRole("button", { name: "Find" }).click();
+  await expect(window(page)).toBeVisible();
+  // Quicker than a hand: the browser tells about the first closing only after the second opening.
+  await page.evaluate(async () => {
+    document.querySelector<HTMLButtonElement>("dialog[open] header button")!.click();
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    document.querySelector<HTMLButtonElement>("form[role=search] button")!.click();
+  });
+  await page.waitForTimeout(300);
+  await expect(window(page)).toBeVisible();
+});
+
 test("[018-AC6] closes with the cross, Escape and a press beside it", async ({ page }) => {
   await openMain(page);
   const way = page.getByRole("region", { name: "Choose your grade" }).getByRole("link", { name: "5", exact: true });
