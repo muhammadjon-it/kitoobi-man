@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 change: "019"
 spec: changes/019-real-book/spec.md
 created: 2027-01-02
@@ -72,3 +72,4 @@ The pages stay pictures; only the way they lie on the screen changes. A book is 
 
 ## Log
 - 2027-01-02 — created.
+- 2027-01-02 — approved by the owner («Утверждаю»).

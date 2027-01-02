@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 size: L
 branch: work/2027-01-02-019-real-book
 created: 2027-01-02
@@ -75,3 +75,4 @@ created: 2027-01-02
 
 ## Log
 - 2027-01-02 — created.
+- 2027-01-02 — approved by the owner («Утверждаю»).

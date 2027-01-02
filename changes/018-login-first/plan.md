@@ -30,11 +30,11 @@ The server closes the book routes to everyone who is not signed in. The pages se
 
 ## Tasks
 - [x] T1 — The server refuses the book routes without a session; the main page gets its books from its own route · AC: 018-AC8 · files: api/catalog, api/reading
-- [ ] T2 — The window with its two tabs, its errors, closing and the way on after it · AC: 018-AC3, 018-AC4, 018-AC5, 018-AC6 · files: src/ui/sign-in-window.tsx, src/ui/dialog.tsx, src/state/ui.ts, src/app/(auth)
-- [ ] T3 — Every way inside opens the window: links and search of the main page, direct addresses, no scripts · AC: 018-AC1, 018-AC2, 018-AC7, 018-AC9 · files: src/ui/guest-link.tsx, src/ui/main-page.tsx, src/ui/grade-picker.tsx, src/data/server.tsx, src/app
-- [ ] T4 — The header and the search of the main page, the bar of a phone · AC: 018-AC10, 018-AC11 · files: src/ui/main-header.tsx, src/ui/main-page.module.css, src/ui/shell.tsx, src/ui/tab-bar.tsx
-- [ ] T5 — The catalogue: continue, classes in a row, "Filter" on a phone · AC: 018-AC12, 018-AC13 · files: src/ui/catalogue.tsx, src/ui/catalog-filters.tsx, src/ui/continue-card.tsx
-- [ ] T6 — Three languages, 360 px, pictures beside the design, all suites in three browsers · AC: 018-AC14 · files: src/i18n/messages, e2e
+- [x] T2 — The window with its two tabs, its errors, closing and the way on after it · AC: 018-AC3, 018-AC4, 018-AC5, 018-AC6 · files: src/ui/sign-in-window.tsx, src/ui/dialog.tsx, src/state/ui.ts, src/app/(auth)
+- [x] T3 — Every way inside opens the window: links and search of the main page, direct addresses, no scripts · AC: 018-AC1, 018-AC2, 018-AC7, 018-AC9 · files: src/ui/guest-link.tsx, src/ui/main-page.tsx, src/ui/grade-picker.tsx, src/data/server.tsx, src/app
+- [x] T4 — The header and the search of the main page, the bar of a phone · AC: 018-AC10, 018-AC11 · files: src/ui/main-header.tsx, src/ui/main-page.module.css, src/ui/shell.tsx, src/ui/tab-bar.tsx
+- [x] T5 — The catalogue: continue, classes in a row, "Filter" on a phone · AC: 018-AC12, 018-AC13 · files: src/ui/catalogue.tsx, src/ui/catalog-filters.tsx, src/ui/continue-card.tsx
+- [x] T6 — Three languages, 360 px, pictures beside the design, all suites in three browsers · AC: 018-AC14 · files: src/i18n/messages, e2e
 
 ## Coverage matrix
 | AC | Task | Proven by |
